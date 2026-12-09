@@ -8,7 +8,7 @@ import { HomeQuestion } from "./home-question";
  * Phones stack the pitch first (headline, sub and the start button fit the first screen) and the card below.
  *
  * The headline is in the server HTML and painted at first paint on every visit (it is the LCP element).
- * Each line sits in a mask (.hl-line) so the first-visit intro can lift the lines in with a transform only;
+ * Each line is its own block (.hl-line) so the first-visit intro can lift the lines with a transform only;
  * repeat visits and reduced motion get no headline motion at all (see home-sky.css).
  *
  * `backdrop` replaces the photo (for a canvas background); the shade stays above it.

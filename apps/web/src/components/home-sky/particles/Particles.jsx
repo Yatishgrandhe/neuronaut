@@ -240,17 +240,19 @@ void main() {
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+// Shaders are compiled and linked without asking for their status straight away: asking forces the
+// main thread to wait for the GPU driver (~250 ms on a throttled phone). With KHR_parallel_shader_compile
+// the effect polls COMPLETION_STATUS_KHR once per frame and only then reads the result (see the effect).
 const compile = (gl, type, source) => {
   const shader = gl.createShader(type);
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-  gl.deleteShader(shader);
-  return null;
+  return shader;
 };
 
-const link = (gl, vertexSource, fragmentSource) => {
+/** Start compiling and linking; returns the pending program, or null. Status is read in finishLink. */
+const beginLink = (gl, vertexSource, fragmentSource) => {
   const vertex = compile(gl, gl.VERTEX_SHADER, vertexSource);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
   const program = gl.createProgram();
@@ -260,6 +262,11 @@ const link = (gl, vertexSource, fragmentSource) => {
   gl.linkProgram(program);
   gl.deleteShader(vertex);
   gl.deleteShader(fragment);
+  return program;
+};
+
+/** Read the link result and the uniform locations of a program from beginLink. */
+const finishLink = (gl, program) => {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program);
     return null;
@@ -374,9 +381,12 @@ const Particles = ({
     });
     if (!container || !canvas || !gl) return undefined;
 
-    const dots = link(gl, PARTICLE_VERTEX, PARTICLE_FRAGMENT);
-    const lines = link(gl, LINE_VERTEX, LINE_FRAGMENT);
-    if (!dots || !lines) return undefined;
+    const dotsPending = beginLink(gl, PARTICLE_VERTEX, PARTICLE_FRAGMENT);
+    const linesPending = beginLink(gl, LINE_VERTEX, LINE_FRAGMENT);
+    if (!dotsPending || !linesPending) return undefined;
+
+    /** Everything that needs the linked programs. Returns its own cleanup. */
+    const start = (dots, lines) => {
 
     const corners = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, corners);
@@ -877,6 +887,36 @@ const Particles = ({
       gl.deleteVertexArray(dotVao);
       gl.deleteVertexArray(lineVao);
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
+    };
+    };
+
+    // Wait for the GPU to finish the programs without blocking the main thread, then start.
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    const ready = program => !parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR);
+    let cancelled = false;
+    let waitRaf = 0;
+    let teardown = null;
+    const begin = () => {
+      if (cancelled) return;
+      if (!ready(dotsPending) || !ready(linesPending)) {
+        waitRaf = requestAnimationFrame(begin);
+        return;
+      }
+      const dots = finishLink(gl, dotsPending);
+      const lines = finishLink(gl, linesPending);
+      if (!dots || !lines) return;
+      teardown = start(dots, lines);
+    };
+    waitRaf = requestAnimationFrame(begin);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(waitRaf);
+      if (teardown) teardown();
+      else {
+        gl.deleteProgram(dotsPending);
+        gl.deleteProgram(linesPending);
+      }
     };
   }, []);
 

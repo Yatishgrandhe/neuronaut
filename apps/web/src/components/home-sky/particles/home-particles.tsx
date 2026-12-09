@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 // Particles is React Bits (MIT + Commons Clause), vendored next to this file.
 // It is loaded after hydration (ssr:false), so the hero text is in the server HTML and the
@@ -27,9 +27,22 @@ const readNarrowOnServer = () => false;
 /** Particle backdrop for the home hero. Fills the absolutely positioned .home-sky-backdrop parent. */
 export function HomeParticles() {
   const narrow = useSyncExternalStore(subscribeNarrow, readNarrow, readNarrowOnServer);
+  // Start WebGL when the main thread is idle, not during hydration, so it never blocks the first
+  // interaction (Total Blocking Time). The solid background shows until then.
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    const ric = window.requestIdleCallback;
+    if (ric) {
+      const id = ric(() => setIdle(true), { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = window.setTimeout(() => setIdle(true), 600);
+    return () => window.clearTimeout(t);
+  }, []);
 
   return (
     <div className="home-particles" aria-hidden>
+      {idle && (
       <ParticlesCanvas
         particleCount={narrow ? 150 : 200}
         particleSpread={4}
@@ -48,6 +61,7 @@ export function HomeParticles() {
         hoverEffect="parallax"
         clickBurst={false}
       />
+      )}
     </div>
   );
 }

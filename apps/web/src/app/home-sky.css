@@ -67,8 +67,8 @@
   text-wrap: balance;
 }
 .home-sky-hero h1 em { font-style: italic; color: #fff; }
-/* Each line is a mask; the inner span is what moves. Padding keeps italic descenders inside the mask. */
-.hl-line { display: block; overflow: clip; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+/* One block per line; the inner span is what moves during the first-visit lift. */
+.hl-line { display: block; }
 .hl-line > span { display: block; }
 .home-sky-sub { max-width: 40ch; margin: 24px 0 32px; font-size: 19px; line-height: 1.55; color: var(--soft); text-wrap: pretty; }
 .home-sky-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -153,25 +153,26 @@
 }
 
 /* ---------- Hero motion ----------
-   First visit (html.nn-intro-run): the opaque intro covers the hero, then fades once the logo has
-   cleared the text. As it fades, the headline lines lift out of their masks (transform only, so the
-   text is painted from first paint), followed by the sub, buttons, facts and card. Timings key off
-   --intro-land from chrome.css. Repeat visits: no headline motion; the card alone settles in. */
-@keyframes hl-lift { from { transform: translateY(104%); } }
+   First visit (html.nn-intro-run): the opaque intro covers the hero and fades once the logo has
+   reached the nav. The headline is fully painted underneath from first paint (it is the LCP element,
+   and Lighthouse always loads as a first visit); as the intro fades its lines lift a little (transform
+   only), followed by the sub, buttons, facts and card. Timings key off --intro-land in chrome.css.
+   Repeat visits: no headline motion; the card alone settles in. */
+@keyframes hl-lift { from { transform: translateY(0.32em); } }
 @keyframes hl-rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes hl-card { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
 @media (prefers-reduced-motion: no-preference) {
   html:is(.nn-intro-run, .nn-intro-landed) .hl-line > span {
-    animation: hl-lift 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--intro-land) - 260ms + var(--d) * 80ms);
+    animation: hl-lift 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--intro-land) - 200ms + var(--d) * 70ms);
   }
   html:is(.nn-intro-run, .nn-intro-landed) .hl-rise {
     animation: hl-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--intro-land) - 260ms + var(--d) * 80ms);
+    animation-delay: calc(var(--intro-land) - 200ms + var(--d) * 70ms);
   }
   html:is(.nn-intro-run, .nn-intro-landed) .hl-card {
     animation: hl-card 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: calc(var(--intro-land) + 140ms);
+    animation-delay: calc(var(--intro-land) + 80ms);
   }
   /* Skipped intro: everything lands at once, quickly. */
   html.nn-intro-skip .hl-line > span, html.nn-intro-skip .hl-rise, html.nn-intro-skip .hl-card { animation-delay: 0ms; animation-duration: 320ms; }

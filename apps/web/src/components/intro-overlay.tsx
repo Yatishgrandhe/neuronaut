@@ -31,8 +31,8 @@ export function IntroOverlay() {
     const html = document.documentElement;
     if (!html.classList.contains("nn-intro-run")) return;
     const mobile = html.classList.contains("nn-intro-m");
-    const HAND = mobile ? 850 : 950; // hand-off starts (matches --intro-hand)
-    const LAND = mobile ? 1450 : 1600; // hand-off ends (matches --intro-land)
+    const HAND = mobile ? 480 : 520; // hand-off starts (matches --intro-hand)
+    const LAND = mobile ? 940 : 1020; // hand-off ends (matches --intro-land)
     const timers: number[] = [];
     let handed = false;
     let landed = false;
