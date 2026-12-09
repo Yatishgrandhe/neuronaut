@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Flame, Zap } from "lucide-react";
 import { allLessons, dayKey, levelForXp, nextLesson, visibleStreak } from "@neuronaut/core";
 import { Wordmark } from "./brand";
@@ -43,7 +42,6 @@ function StatPills({ className = "" }: { className?: string }) {
 export function Header() {
   const path = usePathname();
   const { state, ready } = useProgress();
-  const reduced = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [heroCtaGone, setHeroCtaGone] = useState(false);
   const [open, setOpen] = useState(false);
@@ -125,42 +123,26 @@ export function Header() {
         </div>
       </header>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="menu-sheet"
-            className="menu-sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0.15 : 0.25, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <nav aria-label="Menu" className="wrap menu-links">
-              {NAV.map(({ href, label }, i) => (
-                <motion.div
-                  key={href}
-                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1], delay: reduced ? 0 : 0.04 + i * 0.04 }}
-                >
-                  <Link href={href} aria-current={path.startsWith(href) ? "page" : undefined} onClick={() => setOpen(false)}>
-                    {label}
-                  </Link>
-                </motion.div>
-              ))}
-            </nav>
-            <div className="wrap menu-foot">
-              <StatPills />
-              <Link className="btn btn-primary btn-lg btn-block" href={`/lesson/${next.id}`} onClick={() => setOpen(false)}>
-                Start lesson {allLessons.indexOf(next) + 1}
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Menu sheet: CSS entrance (chrome.css), no animation library on the page. */}
+      {open && (
+        <div id="menu-sheet" className="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+          <nav aria-label="Menu" className="wrap menu-links">
+            {NAV.map(({ href, label }, i) => (
+              <div key={href} className="menu-link" style={{ "--i": i } as React.CSSProperties}>
+                <Link href={href} aria-current={path.startsWith(href) ? "page" : undefined} onClick={() => setOpen(false)}>
+                  {label}
+                </Link>
+              </div>
+            ))}
+          </nav>
+          <div className="wrap menu-foot">
+            <StatPills />
+            <Link className="btn btn-primary btn-lg btn-block" href={`/lesson/${next.id}`} onClick={() => setOpen(false)}>
+              Start lesson {allLessons.indexOf(next) + 1}
+            </Link>
+          </div>
+        </div>
+      )}
     </>
   );
 }

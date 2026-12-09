@@ -61,7 +61,7 @@
 .home-sky-hero h1 {
   max-width: 13ch;
   margin: 0;
-  font: 400 clamp(46px, 6.4vw, 92px) / 0.98 var(--serif);
+  font: 400 clamp(46px, 6vw, 80px) / 0.98 var(--serif); /* 4 fixed lines: 80px keeps the block about as tall as the card */
   letter-spacing: -0.015em;
   color: var(--fg);
   text-wrap: balance;
@@ -131,7 +131,9 @@
 }
 
 @media (min-width: 960px) {
-  .home-sky-hero-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: center; }
+  /* Card column holds a steady width (403px at 960, 460px from ~1100) instead of 5fr, so its options stop
+     re-wrapping as the viewport grows; the headline column takes the rest. */
+  .home-sky-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(400px, 42vw, 460px)); gap: clamp(48px, 5vw, 72px); align-items: center; }
 }
 
 /* Phones: start near the top so the headline, sub and start button fill the first screen; the card follows. */
@@ -139,6 +141,12 @@
   .home-sky-hero { align-items: start; min-height: 0; padding: calc(var(--nav-h) + 32px) 0 48px; }
   .home-sky-hero-grid { gap: 32px; }
   .home-sky-hero-card { max-width: 560px; }
+}
+/* Tablet (640-959): one column, so the card spans the same width as the text above it instead of
+   stopping at 560px with a gap beside it. */
+@media (min-width: 640px) and (max-width: 959px) {
+  .home-sky-hero-card { max-width: none; }
+  .home-sky-hero h1 { max-width: 14ch; font-size: clamp(52px, 8vw, 72px); }
 }
 @media (max-width: 480px) {
   .home-sky-eyebrow { margin-bottom: 14px; font-size: 14px; }
@@ -182,9 +190,9 @@
 /* ---------- Body: sticky index and ledger ---------- */
 .home-sky-body {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 64px;
-  width: min(1160px, 100% - 40px);
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: clamp(40px, 5vw, 64px);
+  width: min(1200px, 100% - 40px); /* same measure as the hero grid, so both edges line up */
   margin: 0 auto;
   padding: 64px 0 0;
 }
@@ -214,11 +222,14 @@
 .home-sky-index a:hover { color: var(--fg); }
 .home-sky-index a[aria-current="true"] { color: var(--glow); border-left-color: var(--glow); }
 .home-sky-main { min-width: 0; }
-.home-sky-section { padding-bottom: 80px; scroll-margin-top: 88px; }
+.home-sky-section { --sec-gap: clamp(72px, 7vw, 104px); padding-bottom: var(--sec-gap); scroll-margin-top: 88px; }
+/* The last FAQ row brings its own 24px; with this the closing rule sits ~80px below the text and 56px above its own. */
+#home-qa { padding-bottom: 56px; }
 .home-sky-section h2 { margin: 0 0 28px; font: 400 clamp(34px, 4vw, 52px) / 1.05 var(--serif); color: var(--fg); }
 
 /* Course: one ledger row per unit. */
 .home-sky-unit { display: grid; gap: 16px; padding: 28px 0; border-top: 1px solid var(--line); }
+.home-sky-unit:last-child { padding-bottom: 0; } /* the section gap alone separates it from the next heading */
 .home-sky-unit-n { margin: 0; font-size: 16px; color: var(--glow); }
 .home-sky-unit h3 { margin: 4px 0 8px; font: 400 32px / 1.1 var(--serif); color: var(--fg); }
 .home-sky-unit-desc { margin: 0; max-width: 60ch; color: var(--muted); font-size: 17px; line-height: 1.6; }
@@ -246,7 +257,7 @@
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);
   gap: 0 16px;
-  padding: 22px 0;
+  padding: 24px 0;
   border-bottom: 1px solid var(--line);
   counter-increment: home-s;
 }
@@ -373,7 +384,7 @@
 
 /* Questions */
 .home-sky-faq { margin: 0; }
-.home-sky-faq > div { padding: 20px 0; border-top: 1px solid var(--line); }
+.home-sky-faq > div { padding: 24px 0; border-top: 1px solid var(--line); }
 .home-sky-faq dt { margin: 0; font: 400 26px / 1.2 var(--serif); color: var(--fg); }
 .home-sky-faq dd { margin: 6px 0 0; max-width: 62ch; color: var(--muted); font-size: 17px; line-height: 1.6; }
 
@@ -382,21 +393,21 @@
   display: grid;
   justify-items: start;
   gap: 24px;
-  padding: 40px 0 96px;
+  padding: 56px 0 clamp(64px, 7vw, 88px);
   border-top: 1px solid var(--line);
 }
-.home-sky-close p { margin: 0; max-width: 40ch; font: 400 clamp(30px, 4vw, 44px) / 1.1 var(--serif); color: var(--fg); }
+.home-sky-close p { margin: 0; max-width: 40ch; font: 400 clamp(30px, 4vw, 44px) / 1.1 var(--serif); color: var(--fg); text-wrap: balance; }
 
-/* Wide enough for two columns in each unit row. */
-@media (min-width: 900px) {
-  .home-sky-unit { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; }
+/* Wide enough for two columns in each unit row (beside the index, the main column is ~750px at 1024). */
+@media (min-width: 1024px) {
+  .home-sky-unit { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 4vw, 56px); align-items: start; }
   .home-sky-lessons { margin-top: 4px; }
 }
 
 /* Tablet and phone: the index becomes a wrapping row of links above the body. */
 @media (max-width: 820px) {
   .home-sky-body { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 40px; }
-  .home-sky-index { position: static; max-height: none; overflow: visible; display: flex; flex-wrap: wrap; gap: 0 12px; border-left: 0; }
+  .home-sky-index { position: static; max-height: none; overflow: visible; display: flex; flex-wrap: wrap; gap: 0 12px; margin-left: -4px; border-left: 0; } /* -4px: link text lines up with the headings */
   .home-sky-index a { min-height: 44px; margin: 0; padding: 0 4px; border-left: 0; }
   .home-sky-index a[aria-current="true"] { box-shadow: inset 0 -2px 0 var(--glow); }
 }
@@ -417,13 +428,14 @@
     font-size: 14px;
     text-align: left;
   }
-  .home-sky-section { padding-bottom: 56px; }
+  .home-sky-section { --sec-gap: 56px; }
+  #home-qa { padding-bottom: 32px; }
   .home-sky-section h2 { margin-bottom: 20px; }
   .home-sky-unit { padding: 22px 0; }
   .home-sky-steps li { grid-template-columns: 40px minmax(0, 1fr); }
   .home-sky-steps li::before { font-size: 32px; }
   .home-sky-sq { padding: 20px; }
-  .home-sky-close { padding-bottom: 72px; }
+  .home-sky-close { padding-top: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

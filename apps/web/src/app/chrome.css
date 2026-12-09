@@ -105,6 +105,15 @@ a.card:hover { text-decoration: none; }
   position: fixed; inset: var(--nav-h) 0 0 0; z-index: 59; overflow-y: auto; display: flex; flex-direction: column;
   background: var(--surface); padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
+/* Entrance only (closing is instant): the sheet fades in, the links rise in 40ms steps. */
+.menu-sheet { animation: menu-in 250ms var(--ease) both; }
+.menu-link { animation: menu-link-in 350ms var(--ease) calc(40ms + var(--i) * 40ms) both; }
+@keyframes menu-in { from { opacity: 0; } }
+@keyframes menu-link-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  .menu-sheet { animation-duration: 150ms; }
+  .menu-link { animation: menu-in 150ms ease both; }
+}
 .menu-links { display: grid; gap: 2px; padding-block: 16px 24px; }
 .menu-links a { display: flex; align-items: center; min-height: 52px; font: 600 32px/1.15 var(--font-display); color: var(--ink); }
 .menu-links a:hover { text-decoration: none; color: var(--accent-ink); }
