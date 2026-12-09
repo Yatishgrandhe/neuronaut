@@ -31,8 +31,8 @@ export function IntroOverlay() {
     const html = document.documentElement;
     if (!html.classList.contains("nn-intro-run")) return;
     const mobile = html.classList.contains("nn-intro-m");
-    const HAND = mobile ? 1250 : 1350; // hand-off starts (matches --intro-hand)
-    const LAND = mobile ? 2100 : 2350; // hand-off ends (matches --intro-land)
+    const HAND = mobile ? 850 : 950; // hand-off starts (matches --intro-hand)
+    const LAND = mobile ? 1450 : 1600; // hand-off ends (matches --intro-land)
     const timers: number[] = [];
     let handed = false;
     let landed = false;
@@ -120,6 +120,7 @@ export function IntroOverlay() {
           </div>
         </div>
       </div>
+      <p className="intro-skip">Tap or press any key to skip</p>
     </div>
   );
 }

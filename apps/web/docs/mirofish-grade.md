@@ -1,5 +1,7 @@
 # MiroFish grade: Neuronaut + Software Dev entry (2026-11-26)
 
+> **Update (Dec 9, 2026): hero v2 grade.** Five Haiku personas (Webmaster judge, student, teacher/advisor, design-a11y-perf critic, AI-template detector), 2 rounds, graded a split hero with an answerable lesson-1 card. Average 5.6 in round 1, 6.8 in round 2. Verdict: build, with conditions: the headline is painted at first paint on every visit (not gated behind the intro), the intro never crosses legible text, the headline, sub and start button fit 375x667, the card uses radio semantics with icon-and-text states, and every claim on the card is true. All five were applied; see the 2026-12-09 work log entry. Research for this pass came from a Claude Fable agent (split product-preview hero, transform-only line reveal, scroll-driven animations as progressive enhancement).
+
 > **Update (Nov 26, 2026):** the word-planet hero recommended in rounds 1 to 8 is no longer on the home page. The home page hero is now an animated 3D particle field, the React Bits "Particles" background, which replaced an earlier Milky Way photo version the same day. The planet renderer code is still in `apps/web/planet/`. The rounds below are kept as written.
 
 Method: the mirofish-simulation skill run locally. One shared scenario seed, five Haiku personas with conflicting interests, three rounds. Each persona kept its memory between rounds and saw the others' critiques.

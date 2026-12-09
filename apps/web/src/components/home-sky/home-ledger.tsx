@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { faq, firstLessonHref, first, lessonLength, steps, units } from "./content";
+import { faq, firstLessonHref, first, lessonLength, steps, tryQuestion, units } from "./content";
 import { HomeIndex } from "./home-index";
 import { HomeQuestion } from "./home-question";
 
@@ -13,7 +13,7 @@ export function HomeLedger() {
         <section id="home-course" className="home-sky-section">
           <h2>The course</h2>
           {units.map((u) => (
-            <article key={u.id} className="home-sky-unit">
+            <article key={u.id} className="home-sky-unit sky-reveal">
               <div>
                 <p className="home-sky-unit-n">Unit {u.n}</p>
                 <h3>{u.title}</h3>
@@ -40,7 +40,7 @@ export function HomeLedger() {
           <h2>How a lesson works</h2>
           <ol className="home-sky-steps">
             {steps.map((s) => (
-              <li key={s.title}>
+              <li key={s.title} className="sky-reveal">
                 <h3>{s.title}</h3>
                 <p>{s.body}</p>
               </li>
@@ -50,7 +50,7 @@ export function HomeLedger() {
 
         <section id="home-try" className="home-sky-section">
           <h2>Try a question</h2>
-          <HomeQuestion />
+          <HomeQuestion q={tryQuestion} />
         </section>
 
         <section id="home-qa" className="home-sky-section">

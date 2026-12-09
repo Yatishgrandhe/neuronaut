@@ -249,4 +249,12 @@ export const WORK_LOG: LogEntry[] = [
     minutes: null,
     ai: "AI-assisted (Claude Code); Haiku agents searched component libraries and 3D tools and tried the options in the lab.",
   },
+  {
+    date: "2026-12-09",
+    task: "Hero redesign and animation fixes",
+    detail: "Rebuilt the home hero as a split layout: the pitch on the left, and on the right the real first question of lesson 1 as a lesson-player card you can answer in place (radio group with arrow keys, right and wrong shown with icons and words, nothing saved). The lower \"Try a question\" section now uses a question from Unit 3 so the page doesn't repeat itself. Fixed the intro: the logo flew over the legible headline; now the intro stays opaque until the logo has cleared the text, and the headline lines lift out of masks with a transform only. The whole intro is 1.6 s instead of 2.35 s and shows a skip hint. Ledger rows slide in with CSS scroll-driven animations where supported. On the home page the scrolled header stays dark and its start button matches the hero. Styles are now inlined in the HTML. Production build, mobile, 4x CPU slowdown and Slow 4G: LCP 994 ms (was 2.47 s), TBT 32 ms, CLS 0.03. Lighthouse accessibility, best practices and SEO 100 on mobile and desktop.",
+    who: null,
+    minutes: null,
+    ai: "AI-assisted (Claude Code). Research by a Claude Fable agent; the plan was graded by a MiroFish simulation (five Haiku reviewer personas, 2 rounds, 5.6 to 6.8 average, verdict \"build\" with conditions that were applied). Measurements from Chrome DevTools.",
+  },
 ];

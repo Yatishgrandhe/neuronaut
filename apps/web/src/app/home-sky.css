@@ -19,42 +19,65 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  align-items: end;
-  min-height: min(100svh, 920px);
-  /* Pull the photo up under the sticky header so the transparent header sits over the image, not a flat band. */
+  align-items: center;
+  min-height: min(100svh, 940px);
+  /* Pull the backdrop up under the sticky header so the transparent header sits over it, not a flat band. */
   margin-top: calc(var(--nav-h) * -1);
-  padding-top: calc(var(--nav-h) + 64px);
+  padding: calc(var(--nav-h) + 56px) 0 72px;
   overflow: clip;
 }
 .home-sky-photo { position: absolute; inset: 0; z-index: 0; display: block; }
 .home-sky-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .home-sky-backdrop { position: absolute; inset: 0; z-index: 0; overflow: clip; pointer-events: auto; }
+/* Shade: darker behind the text column so the copy holds AA over moving particles; fades into the page at the bottom. */
 .home-sky-shade {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgb(11 13 18 / 0.55) 0%, rgb(11 13 18 / 0) 65%),
-    linear-gradient(180deg, rgb(11 13 18 / 0.2) 0%, rgb(11 13 18 / 0.1) 45%, var(--bg) 100%);
+    radial-gradient(ellipse 60% 70% at 22% 55%, rgb(11 13 18 / 0.78) 0%, rgb(11 13 18 / 0.35) 55%, rgb(11 13 18 / 0) 80%),
+    linear-gradient(180deg, rgb(11 13 18 / 0.25) 0%, rgb(11 13 18 / 0) 35%, rgb(11 13 18 / 0) 70%, var(--bg) 100%);
 }
-.home-sky-hero-text { position: relative; z-index: 2; width: min(1160px, 100% - 40px); margin: 0 auto; padding-bottom: 96px; }
+.home-sky-hero-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  width: min(1200px, 100% - 40px);
+  margin: 0 auto;
+  pointer-events: none; /* let hover reach the particles between the columns */
+}
+.home-sky-hero-grid > * { pointer-events: auto; }
+.home-sky-hero-text { min-width: 0; }
+.home-sky-eyebrow {
+  margin: 0 0 20px;
+  color: var(--glow);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
 .home-sky-hero h1 {
-  max-width: min(15ch, 100%);
+  max-width: 13ch;
   margin: 0;
-  font: 400 clamp(44px, 6.6vw, 96px) / 1 var(--serif);
-  letter-spacing: -0.01em;
+  font: 400 clamp(46px, 6.4vw, 92px) / 0.98 var(--serif);
+  letter-spacing: -0.015em;
   color: var(--fg);
-  overflow-wrap: break-word;
+  text-wrap: balance;
 }
-.home-sky-hero h1 em { font-style: italic; }
-.home-sky-sub { max-width: 46ch; margin: 24px 0 32px; font-size: 19px; line-height: 1.55; color: var(--soft); }
-.home-sky-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.home-sky-hero h1 em { font-style: italic; color: #fff; }
+/* Each line is a mask; the inner span is what moves. Padding keeps italic descenders inside the mask. */
+.hl-line { display: block; overflow: clip; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.hl-line > span { display: block; }
+.home-sky-sub { max-width: 40ch; margin: 24px 0 32px; font-size: 19px; line-height: 1.55; color: var(--soft); text-wrap: pretty; }
+.home-sky-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .home-sky-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
+  gap: 10px;
+  min-height: 54px;
   padding: 0 26px;
   border-radius: 999px;
   background: var(--fg);
@@ -62,29 +85,37 @@
   font-size: 17px;
   font-weight: 700;
   text-decoration: none;
-  transition: background-color 160ms ease;
+  transition: background-color 160ms ease, transform 160ms var(--ease);
 }
 .home-sky-btn:hover { background: #fff; }
-.home-sky-ask {
+.home-sky-btn:active { transform: scale(0.98); }
+.home-sky-btn-meta { padding: 3px 9px; border-radius: 999px; background: rgb(11 13 18 / 0.1); font-size: 14px; font-weight: 600; }
+.home-sky-ghost {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 54px;
+  padding: 0 22px;
+  border-radius: 999px;
   color: var(--fg);
   font-size: 17px;
-  text-underline-offset: 4px;
-  text-decoration-color: rgb(255 255 255 / 0.4);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32);
+  transition: box-shadow 160ms ease, background-color 160ms ease;
 }
-.home-sky-ask:hover { text-decoration-color: var(--glow); }
+.home-sky-ghost:hover { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px var(--glow); }
 .home-sky-facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
+  gap: 8px 0;
   margin: 28px 0 0;
   padding: 0;
   list-style: none;
-  color: var(--muted);
-  font-size: 16px;
+  color: var(--soft);
+  font-size: 15px;
 }
+.home-sky-facts li + li::before { content: "·"; margin: 0 10px; color: var(--muted); }
+.home-sky-hero-card { min-width: 0; }
 .home-sky-credit {
   position: absolute;
   z-index: 2;
@@ -97,6 +128,54 @@
   text-align: right;
   color: var(--soft);
   text-shadow: 0 1px 8px rgb(0 0 0 / 0.7);
+}
+
+@media (min-width: 960px) {
+  .home-sky-hero-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: center; }
+}
+
+/* Phones: start near the top so the headline, sub and start button fill the first screen; the card follows. */
+@media (max-width: 959px) {
+  .home-sky-hero { align-items: start; min-height: 0; padding: calc(var(--nav-h) + 32px) 0 48px; }
+  .home-sky-hero-grid { gap: 32px; }
+  .home-sky-hero-card { max-width: 560px; }
+}
+@media (max-width: 480px) {
+  .home-sky-eyebrow { margin-bottom: 14px; font-size: 14px; }
+  .home-sky-hero h1 { font-size: clamp(40px, 11.4vw, 52px); }
+  .home-sky-sub { margin: 16px 0 22px; font-size: 17px; }
+  .home-sky-actions { gap: 10px; }
+  .home-sky-btn, .home-sky-ghost { min-height: 50px; font-size: 16px; }
+  .home-sky-btn { flex: 1 1 100%; }
+  .home-sky-ghost { flex: 1 1 100%; justify-content: center; }
+  .home-sky-facts { gap: 6px 18px; margin-top: 18px; font-size: 14px; }
+  .home-sky-facts li + li::before { content: none; }
+}
+
+/* ---------- Hero motion ----------
+   First visit (html.nn-intro-run): the opaque intro covers the hero, then fades once the logo has
+   cleared the text. As it fades, the headline lines lift out of their masks (transform only, so the
+   text is painted from first paint), followed by the sub, buttons, facts and card. Timings key off
+   --intro-land from chrome.css. Repeat visits: no headline motion; the card alone settles in. */
+@keyframes hl-lift { from { transform: translateY(104%); } }
+@keyframes hl-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes hl-card { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
+@media (prefers-reduced-motion: no-preference) {
+  html:is(.nn-intro-run, .nn-intro-landed) .hl-line > span {
+    animation: hl-lift 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--intro-land) - 260ms + var(--d) * 80ms);
+  }
+  html:is(.nn-intro-run, .nn-intro-landed) .hl-rise {
+    animation: hl-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--intro-land) - 260ms + var(--d) * 80ms);
+  }
+  html:is(.nn-intro-run, .nn-intro-landed) .hl-card {
+    animation: hl-card 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--intro-land) + 140ms);
+  }
+  /* Skipped intro: everything lands at once, quickly. */
+  html.nn-intro-skip .hl-line > span, html.nn-intro-skip .hl-rise, html.nn-intro-skip .hl-card { animation-delay: 0ms; animation-duration: 320ms; }
+  html.nn-no-intro .hl-card { animation: hl-card 700ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
 }
 
 /* ---------- Body: sticky index and ledger ---------- */
@@ -174,42 +253,96 @@
 .home-sky-steps h3 { margin: 0 0 6px; font: 400 26px / 1.15 var(--serif); color: var(--fg); }
 .home-sky-steps p { margin: 0; max-width: 62ch; color: var(--muted); font-size: 17px; line-height: 1.6; }
 
-/* Sample question */
+/* Answer card (home-question.tsx): the hero's lesson-player card and the lower "Try a question" card. */
 .home-sky-sq {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   max-width: 620px;
-  padding: 32px;
-  border-radius: 20px;
+  padding: 28px;
+  border-radius: 22px;
   background: rgb(255 255 255 / 0.04);
   box-shadow: inset 0 0 0 1px var(--line);
 }
+.home-sky-sq[data-variant="hero"] {
+  max-width: none;
+  background: rgb(18 21 28 / 0.86);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 30px 80px -30px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(6px);
+}
 .home-sky-sq p { margin: 0; }
+.home-sky-sq-head { display: grid; gap: 12px; padding-bottom: 4px; }
+.home-sky-sq-lesson { color: var(--soft); font-size: 15px; }
+.home-sky-sq-lesson-n { margin-right: 6px; color: var(--glow); font-weight: 600; }
+.home-sky-sq-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.home-sky-sq-bar span { height: 5px; border-radius: 99px; background: rgb(255 255 255 / 0.12); transition: background-color 300ms var(--ease); }
+.home-sky-sq-bar span[data-now] { background: rgb(243 201 139 / 0.4); }
+.home-sky-sq-bar span[data-on] { background: var(--glow); }
+.home-sky-sq-count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .home-sky-sq-label { font-size: 16px; color: var(--glow); }
-.home-sky-sq-prompt { font: 400 clamp(26px, 3.4vw, 30px) / 1.15 var(--serif); color: var(--fg); }
-.home-sky-sq-options { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.home-sky-sq-prompt { font: 400 clamp(25px, 3vw, 30px) / 1.15 var(--serif); color: var(--fg); text-wrap: balance; }
+.home-sky-sq-options { display: grid; gap: 8px; }
 .home-sky-sq-options button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  min-height: 48px;
-  padding: 10px 16px;
+  min-height: 50px;
+  padding: 10px 14px;
   border: 0;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
   color: var(--fg);
   font: inherit;
   font-size: 16px;
   line-height: 1.4;
   text-align: left;
   cursor: pointer;
-  transition: background-color 160ms ease, box-shadow 160ms ease;
+  transition: background-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease, transform 160ms var(--ease);
 }
-.home-sky-sq-options button:not(:disabled):hover { background: rgb(255 255 255 / 0.1); }
-.home-sky-sq-options button:disabled { cursor: default; }
-.home-sky-sq-options [data-state="right"] { box-shadow: inset 0 0 0 2px #6ee7a8; }
-.home-sky-sq-options [data-state="wrong"] { box-shadow: inset 0 0 0 2px #fca5a5; }
-.home-sky-sq-feedback { color: var(--soft); font-size: 17px; line-height: 1.55; }
+.home-sky-sq-options button:not([aria-disabled]):hover { background: rgb(255 255 255 / 0.09); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); }
+.home-sky-sq-options button:not([aria-disabled]):active { transform: scale(0.99); }
+.home-sky-sq-options button[aria-disabled] { cursor: default; }
+.home-sky-sq[data-done] .home-sky-sq-options [data-state="idle"] { opacity: 0.55; }
+.home-sky-sq-key {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+.home-sky-sq-text { flex: 1 1 auto; min-width: 0; }
+.home-sky-sq-tag { flex: none; font-size: 13px; font-weight: 700; white-space: nowrap; }
+/* Right and wrong: icon + words + border. Text colours hold 4.5:1+ on the card. */
+.home-sky-sq-options [data-state="right"] { background: rgb(110 231 168 / 0.1); box-shadow: inset 0 0 0 2px #6ee7a8; }
+.home-sky-sq-options [data-state="right"] .home-sky-sq-key { background: #6ee7a8; color: #0b0d12; }
+.home-sky-sq-options [data-state="right"] .home-sky-sq-tag { color: #8ef0bd; }
+.home-sky-sq-options [data-state="wrong"] { background: rgb(252 165 165 / 0.08); box-shadow: inset 0 0 0 2px #fca5a5; }
+.home-sky-sq-options [data-state="wrong"] .home-sky-sq-key { background: #fca5a5; color: #0b0d12; }
+.home-sky-sq-options [data-state="wrong"] .home-sky-sq-tag { color: #fdbcbc; }
+.home-sky-sq-feedback { display: grid; gap: 12px; color: var(--soft); font-size: 16px; line-height: 1.55; }
 .home-sky-sq-feedback:empty { display: none; }
+.home-sky-sq-feedback > p:first-child:not(.home-sky-sq-hint) { animation: sq-in 260ms var(--ease) both; }
+.home-sky-sq-hint { color: var(--muted); font-size: 14px; }
+.home-sky-sq-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.home-sky-sq-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--glow);
+  color: #0b0d12;
+  font-weight: 700;
+  text-decoration: none;
+}
+.home-sky-sq-go:hover { background: #f7d8a8; }
 .home-sky-sq-again {
   min-height: 44px;
   border: 0;
@@ -218,8 +351,24 @@
   color: var(--fg);
   font: inherit;
   text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
+@keyframes sq-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* Ledger rows slide up as they scroll into view. Progressive: content is visible by default, and
+   browsers without scroll-driven animations (or with reduced motion) simply show it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sky-reveal {
+      animation: sky-reveal 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+/* Transform only: text keeps its full colour (and contrast) at every point of the reveal. */
+@keyframes sky-reveal { from { transform: translateY(28px); } }
 
 /* Questions */
 .home-sky-faq { margin: 0; }
@@ -252,8 +401,6 @@
 }
 
 @media (max-width: 760px) {
-  .home-sky-hero { align-content: end; }
-  .home-sky-hero-text { padding-bottom: 24px; }
   /* Phone: the credit sits in flow under the facts, never over them. Its bottom padding clears the floating Pip button. */
   .home-sky-credit {
     position: relative;
@@ -274,12 +421,12 @@
   .home-sky-unit { padding: 22px 0; }
   .home-sky-steps li { grid-template-columns: 40px minmax(0, 1fr); }
   .home-sky-steps li::before { font-size: 32px; }
-  .home-sky-sq { padding: 22px; }
+  .home-sky-sq { padding: 20px; }
   .home-sky-close { padding-bottom: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-sky * { transition: none; }
+  .home-sky * { transition: none; animation: none !important; }
 }
 
 /* Site footer on "/" only: carry the night-sky colours down so the page ends in one dark block, not a warm step.
@@ -293,3 +440,20 @@ body:has(.home-sky) .ft {
 
 /* Particle backdrop (src/components/home-sky/particles). Same solid colour as the canvas, so there is no flash. */
 .home-particles { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0d12; }
+
+/* Header on "/" once scrolled: the page under it is always dark, so the bar stays dark too, and the
+   "Start lesson 1" pill matches the hero's off-white button instead of the app's orange one.
+   Not while the menu sheet is open (the sheet keeps the app's paper colours). */
+html:not(.menu-open) body:has(.home-sky) .site-header[data-over-hero="false"] {
+  background: rgb(11 13 18 / 0.86);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+  color: #ece9e2;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08);
+}
+html:not(.menu-open) body:has(.home-sky) .site-header[data-over-hero="false"] .main-nav a { color: rgb(236 233 226 / 0.78); }
+html:not(.menu-open) body:has(.home-sky) .site-header[data-over-hero="false"] .main-nav a:hover { color: #ece9e2; }
+html:not(.menu-open) body:has(.home-sky) .site-header[data-over-hero="false"] .chip { background: rgb(255 255 255 / 0.12); color: #ece9e2; }
+html:not(.menu-open) body:has(.home-sky) .site-header[data-over-hero="false"] :focus-visible { outline: 2px solid #f3c98b; outline-offset: 3px; }
+body:has(.home-sky) .nav-start.btn-primary { background: #ece9e2; color: #0b0d12; box-shadow: none; }
+body:has(.home-sky) .nav-start.btn-primary:hover { background: #fff; }
