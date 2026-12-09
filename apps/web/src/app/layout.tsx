@@ -1,20 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Gelasio } from "next/font/google";
+import { Fredoka, Lexend } from "next/font/google";
 import { Header } from "@/components/header";
 import { ProgressProvider } from "@/components/progress";
 import { RouteFade } from "@/components/route-fade";
 import { RouteProgress } from "@/components/route-progress";
 import { FooterGate } from "@/components/footer-gate";
 import { SiteFooter } from "@/components/site-footer";
-import { INTRO_HEAD_SCRIPT, IntroOverlay } from "@/components/intro-overlay";
 import "./globals.css";
 import "./site.css";
 import "./chrome.css";
 
-// Georgia ships on Apple and Windows devices; Gelasio (metric-compatible with Georgia) covers Android/ChromeOS.
-const gelasio = Gelasio({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--font-gelasio", display: "swap" });
-// Handwriting font for annotation margin notes only.
-const caveat = Caveat({ subsets: ["latin"], weight: ["600"], variable: "--font-caveat", display: "swap" });
+// Fredoka (display): headings, buttons, chips, numbers. Lexend (text): everything you read. Both variable.
+const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka", display: "swap" });
+const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -29,18 +27,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#161514" },
+    { media: "(prefers-color-scheme: dark)", color: "#131127" },
   ],
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${gelasio.variable} ${caveat.variable}`} suppressHydrationWarning>
-      <head>
-        {/* Decide before first paint whether the intro runs, so it never flashes on reload. */}
-        <script dangerouslySetInnerHTML={{ __html: INTRO_HEAD_SCRIPT }} />
-      </head>
+    <html lang="en" className={`${fredoka.variable} ${lexend.variable}`} suppressHydrationWarning>
       {/* Extensions sometimes add attributes to <body>; don't treat that as a mismatch. */}
       <body suppressHydrationWarning>
         <a className="skip" href="#main">
@@ -48,7 +42,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <ProgressProvider>
           <RouteProgress />
-          <IntroOverlay />
           <Header />
           <main id="main">
             <RouteFade>{children}</RouteFade>

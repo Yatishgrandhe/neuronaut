@@ -30,7 +30,7 @@ export function Mark({ size = 32, ...rest }: { size?: number } & SVGProps<SVGSVG
       {N_NODES.map((n, i) => (
         <circle key={i} cx={n.x} cy={n.y} r="6.5" fill="currentColor" />
       ))}
-      <circle cx={N_DOT.x} cy={N_DOT.y} r="7.5" fill="#e8501f" />
+      <circle cx={N_DOT.x} cy={N_DOT.y} r="7.5" fill="var(--spark-fill)" />
     </svg>
   );
 }

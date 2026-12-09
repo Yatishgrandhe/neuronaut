@@ -106,7 +106,8 @@ export default function AboutPage() {
           </li>
         </ul>
         <p className="about-intro">
-          Typefaces: Gelasio (Eben Sorkin) and Caveat (Impallari Type), both under the SIL Open Font License, self-hosted.
+          Typefaces: Fredoka for headings and Lexend for text, both from Google Fonts under the SIL Open Font License 1.1,
+          self-hosted through next/font.
           Icons: Lucide (ISC License). Every asset and licence is on the copyright checklist.
         </p>
       </section>

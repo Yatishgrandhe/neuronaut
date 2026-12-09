@@ -22,8 +22,8 @@ interface PipProps {
   label?: string;
 }
 
-const INK = "#1d1d1f";
-const ARM = "#c2410c";
+const INK = "#1c1a3a";
+const ARM = "#d9541a";
 
 /**
  * Pip, Neuronaut's guide: a round orange robot with an antenna.
@@ -147,12 +147,12 @@ export const Pip = forwardRef<PipHandle, PipProps>(function Pip(
             {arms}
           </g>
         )}
-        <path d="M52 22V10" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+        <path d="M52 22V10" stroke={ARM} strokeWidth="4" strokeLinecap="round" />
         <circle className="pip-signal" cx="52" cy="8" r="5" fill="#f2b100" />
-        <circle cx="52" cy="58" r="36" fill="#e8501f" />
+        <circle cx="52" cy="58" r="36" fill="#ff7a33" />
         <path d="M24 50a30 30 0 0 1 22-24" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="5" strokeLinecap="round" />
-        <circle cx="33" cy="64" r="5" fill="#ff9a76" />
-        <circle cx="71" cy="64" r="5" fill="#ff9a76" />
+        <circle cx="33" cy="64" r="5" fill="#ffb48a" />
+        <circle cx="71" cy="64" r="5" fill="#ffb48a" />
         {eyes}
         {mouth}
       </g>

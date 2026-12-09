@@ -168,10 +168,9 @@ export default function HowWeBuiltItPage() {
 
       <h2>Where the home page hero came from</h2>
       <p>
-        The home page hero is an animated particle field, not a photograph. It is the React Bits Particles background by
-        David Haz, licensed MIT with the Commons Clause. It draws soft-white and warm gold dots joined by faint lines, in raw
-        WebGL2 with no extra packages. It drifts slowly and shifts a little with the cursor. With reduced motion on it shows
-        one still frame, and it pauses when it is scrolled out of view. Before it, the hero was a NASA photograph of the
+        The home page hero is now the product itself: Pip, and the first question of lesson 1, which you can answer right
+        there. Before that (until December 9, 2026) it was an animated particle field, the React Bits Particles background by
+        David Haz, licensed MIT with the Commons Clause, drawn in raw WebGL2; it now lives only in the design lab. Before it, the hero was a NASA photograph of the
         Milky Way taken from the International Space Station; that photo is no longer on the home page and stays in the repo
         for the design lab. Earlier still, the hero was a word planet of our own: a small Rust
         program, compiled to WebAssembly, that took the words from our lessons, split them into tokens the way a language

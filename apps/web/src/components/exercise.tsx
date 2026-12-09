@@ -168,7 +168,7 @@ function Order({ ex, locked, onChange, seed }: { ex: Extract<Exercise, { kind: "
 
 /* ------------------------------- match ------------------------------- */
 
-const PAIR_COLORS = ["var(--blue)", "var(--spark)", "var(--leaf)", "var(--sun)"];
+const PAIR_COLORS = ["var(--accent)", "var(--m2)", "var(--m3)", "var(--spark)"];
 
 function Match({ ex, locked, onChange, seed }: { ex: Extract<Exercise, { kind: "match" }>; locked: boolean; onChange: (a: Answer | null) => void; seed: string }) {
   const lefts = useMemo(() => seededShuffle(ex.pairs.map((_, i) => i), seed + "L"), [ex, seed]);

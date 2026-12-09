@@ -88,6 +88,9 @@ export function Dashboard() {
           </button>
         </p>
       ) : null}
+      {/* Progress loads from this device after hydration; hold the space the "Next" card and the
+          sample-progress link take for a first-time visitor, so the summary below doesn't jump (CLS). */}
+      {!ready ? <div className="dash-lead-skel" aria-hidden /> : null}
       {rec ? <NextUp rec={rec} /> : null}
       {ready && lessonsDone === 0 ? (
         <p className="dash-sample">
@@ -147,7 +150,7 @@ export function Dashboard() {
         {week === 0 ? (
           <p className="week-empty">No XP yet this week. One lesson earns about 75 XP, so the goal is two lessons away.</p>
         ) : null}
-        {week === 0 ? null : <p className="week-empty">XP earned each day, Monday to Sunday. Today is in orange.</p>}
+        {week === 0 ? null : <p className="week-empty">XP earned each day, Monday to Sunday. Today is the solid bar.</p>}
         {week === 0 ? null : (
         <ol className="bars" aria-label="XP earned each day this week">
           {days.map((d) => {

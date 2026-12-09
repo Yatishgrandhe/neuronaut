@@ -13,14 +13,14 @@ const ICONS: Record<BadgeDef["glyph"], LucideIcon> = {
 };
 
 const TONE: Record<BadgeDef["glyph"], string> = {
-  spark: "var(--spark)",
-  path: "var(--blue)",
-  shield: "var(--leaf)",
-  flame: "var(--spark)",
-  loop: "var(--leaf)",
-  star: "var(--sun)",
-  cap: "var(--ink)",
-  lens: "var(--blue)",
+  spark: "var(--spark-fill)",
+  path: "var(--accent)",
+  shield: "var(--good)",
+  flame: "var(--spark-fill)",
+  loop: "var(--good)",
+  star: "var(--sun-fill)",
+  cap: "var(--m3)",
+  lens: "var(--m2)",
 };
 
 /** Hexagonal medal: earned badges are coloured, locked ones are outlined. */

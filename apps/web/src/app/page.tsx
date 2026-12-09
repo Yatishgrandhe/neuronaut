@@ -1,27 +1,22 @@
-import { Instrument_Serif } from "next/font/google";
-import { HomeHero } from "@/components/home-sky/home-hero";
-import { HomeLedger } from "@/components/home-sky/home-ledger";
-import { HomeParticles } from "@/components/home-sky/particles/home-particles";
-import "./home-sky.css";
-
-// Instrument Serif for headings (italic is used for the emphasised word in the hero).
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-home-serif",
-  display: "swap",
-});
+import { HmHero } from "@/components/home-v3/hm-hero";
+import { HmClose, HmCourse, HmFacts, HmFaq, HmHow, HmTry, HmWhy } from "@/components/home-v3/hm-sections";
+import "./home.css";
 
 // The home page is fully static; opt it out of instant-navigation validation (dev-only check).
 export const instant = false;
 
 export default function Home() {
-  // The hero text is server-rendered. The particle canvas mounts client-side over a solid background.
+  // Everything here is server HTML. The only client code is the two answerable questions and Pip.
   return (
-    <div className={`home-sky ${serif.variable}`}>
-      <HomeHero backdrop={<HomeParticles />} />
-      <HomeLedger />
+    <div className="hm">
+      <HmHero />
+      <HmFacts />
+      <HmHow />
+      <HmWhy />
+      <HmCourse />
+      <HmTry />
+      <HmFaq />
+      <HmClose />
     </div>
   );
 }

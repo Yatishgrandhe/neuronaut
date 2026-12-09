@@ -1,6 +1,5 @@
-/* Learning path: one winding trail of lesson nodes per unit, with a side panel for the day.
-   Pattern from learning apps (one obvious next step, review on the path, a daily goal);
-   colours and type stay Neuronaut's: paper, ink and one orange accent. */
+/* Learning path (design v3, D8 + F1): one winding orbit of lesson nodes per unit, with a side
+   panel for the day. Every node is a chunky circle with a bottom edge that depresses on press. */
 
 .learn-layout { display: grid; gap: 32px; align-items: start; }
 @media (min-width: 1000px) {
@@ -10,105 +9,154 @@
 @media (max-width: 999px) { .rail { order: -1; } }
 
 .trail, .trail-nodes { list-style: none; margin: 0; padding: 0; }
-.trail { display: grid; gap: 40px; }
+.trail { display: grid; gap: 48px; }
+
+/* Unit colour, by position. No TSX involved. */
+.trail-unit { --u: var(--m1); --u-edge: var(--m1-edge); --u-soft: var(--m1-soft); }
+.trail-unit:nth-child(3n + 2) { --u: var(--m2); --u-edge: var(--m2-edge); --u-soft: var(--m2-soft); }
+.trail-unit:nth-child(3n) { --u: var(--m3); --u-edge: var(--m3-edge); --u-soft: var(--m3-soft); }
 
 .unit-card {
-  display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap;
-  padding: 22px 24px; border-radius: var(--r-card); background: var(--ink); color: var(--paper);
+  display: flex; justify-content: space-between; align-items: center; gap: 16px 24px; flex-wrap: wrap;
+  padding: 20px 24px; border-radius: var(--r-card);
+  background: var(--u); color: var(--on-accent); box-shadow: 0 var(--depth) 0 var(--u-edge);
 }
-.unit-card h2 { color: var(--paper); font-size: clamp(24px, 2.6vw, 30px); letter-spacing: -0.012em; }
-.unit-n { margin: 0 0 2px; font: 600 14px var(--font-ui); color: color-mix(in srgb, var(--paper) 72%, transparent); }
-.unit-tag { margin: 2px 0 0; color: color-mix(in srgb, var(--paper) 78%, transparent); }
-.unit-side { display: flex; align-items: center; gap: 14px; }
-.unit-count { font: 700 16px var(--font-ui); }
+.unit-card h2 { color: var(--on-accent); font-size: clamp(22px, 2.6vw, 28px); }
+.unit-n { margin: 0 0 2px; font: 600 14px/1.3 var(--font-display); letter-spacing: 0.01em; color: var(--on-accent); }
+.unit-tag { margin: 4px 0 0; font-size: 15px; line-height: 1.45; color: var(--on-accent); max-width: 44ch; }
+.unit-side { display: flex; align-items: center; gap: 12px; }
+.unit-count {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: var(--r-pill);
+  background: rgb(0 0 0 / 0.2); font: 700 15px/1 var(--font-display); letter-spacing: 0.01em;
+}
 .unit-guide {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px;
-  color: var(--paper); font: 600 15px var(--font-ui); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--paper) 40%, transparent);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--r-sm);
+  background: var(--on-accent); color: var(--night); font: 600 15px/1 var(--font-display); letter-spacing: 0.01em;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.2);
+  transition: transform var(--dur-1) ease-out, box-shadow var(--dur-1) ease-out, filter 120ms ease;
 }
-.unit-guide:hover { text-decoration: none; background: color-mix(in srgb, var(--paper) 12%, transparent); }
-.unit-guide:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.unit-guide:hover { text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .unit-guide:hover { filter: brightness(0.96); } }
+.unit-guide:active { transform: translateY(3px); box-shadow: 0 0 0 rgb(0 0 0 / 0.2); }
+.unit-guide:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 3px; }
 
-.trail-nodes { display: grid; justify-items: center; gap: 22px; padding: 36px 0 8px; }
+.trail-nodes { display: grid; justify-items: center; gap: 28px; padding: 40px 0 12px; }
 .trail-step {
   --step: 64px;
-  position: relative; display: grid; justify-items: center; gap: 8px; width: 220px;
+  position: relative; display: grid; justify-items: center; gap: 12px; width: 220px;
   translate: calc(var(--x) * var(--step)) 0;
 }
+/* Orbit line: a short rounded stub in the gap under each step. Done steps colour it. */
+.trail-step:not(:last-child)::after {
+  content: ""; position: absolute; top: calc(100% + 7px); left: 50%; translate: -50% 0;
+  width: 6px; height: 14px; border-radius: var(--r-pill); background: var(--fill);
+}
+.trail-step:has(.trail-node[data-status="done"]):not(:last-child)::after { background: var(--u); }
+/* The Start flag sits in the gap above the current step, so the stub before it steps aside. */
+.trail-step:has(+ .trail-step[data-current])::after { display: none; }
+
 .trail-node {
-  display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%;
-  color: var(--paper); background: var(--accent);
-  box-shadow: 0 6px 0 var(--accent-ink);
-  transition: transform 120ms var(--ease), box-shadow 120ms var(--ease);
+  --ne: var(--edge);
+  position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%;
+  color: var(--on-accent); box-shadow: 0 var(--depth-lg) 0 var(--ne);
+  transition: transform var(--dur-1) ease-out, box-shadow var(--dur-1) ease-out;
+  -webkit-tap-highlight-color: transparent;
 }
 .trail-node svg { width: 30px; height: 30px; }
-a.trail-node:hover { text-decoration: none; transform: translateY(-2px); }
-a.trail-node:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--accent-ink); }
-a.trail-node:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
-/* Done: a green node inside a ring that fills with mastery (after forgetting). */
-.trail-node[data-status="done"] {
-  background:
-    radial-gradient(closest-side, var(--leaf) 83%, var(--paper) 84% 88%, transparent 89%),
-    conic-gradient(var(--leaf-ink) var(--m, 0%), var(--fill) 0);
-  box-shadow: none;
+a.trail-node:hover { text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  a.trail-node:hover { transform: translateY(-2px); box-shadow: 0 calc(var(--depth-lg) + 2px) 0 var(--ne); }
 }
-a.trail-node[data-status="done"]:active { transform: translateY(2px); }
-.trail-node[data-status="locked"] { background: var(--paper-2); color: var(--ink-3); box-shadow: 0 6px 0 var(--line); }
-.trail-node[data-status="check"] { background: var(--ink); box-shadow: 0 6px 0 var(--ink-3); border-radius: 22px; }
+a.trail-node:active { transform: translateY(var(--depth-lg)); box-shadow: 0 0 0 var(--ne); }
+a.trail-node:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+.trail-node.skel { box-shadow: 0 var(--depth-lg) 0 var(--line); }
+
+.trail-node[data-status="open"] { background: var(--u); --ne: var(--u-edge); }
+/* Done: a green centre inside a ring that fills with mastery (it drains as you forget). */
+.trail-node[data-status="done"] {
+  --ne: var(--good-edge);
+  background:
+    radial-gradient(closest-side, var(--good) 77%, var(--paper) 78% 86%, transparent 87%),
+    conic-gradient(var(--sun-fill) var(--m, 0%), var(--fill) 0);
+}
+.trail-node[data-status="locked"] { background: var(--fill); color: var(--ink-3); --ne: var(--edge); }
+.trail-node[data-status="check"] { background: var(--sun-fill); color: var(--night); --ne: var(--sun-edge); border-radius: 22px; }
 .trail-check .trail-node[data-status="locked"] { border-radius: 22px; }
+
+/* Current: bigger, with the Start flag and one pulsing halo. */
+.trail-step[data-current] { margin-top: 34px; }
 .trail-step[data-current] .trail-node { width: 84px; height: 84px; }
+.trail-step[data-current] .trail-node svg { width: 34px; height: 34px; }
+.trail-step[data-current] .trail-node::before {
+  content: ""; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none;
+  border: 4px solid color-mix(in srgb, var(--u) 38%, transparent);
+  animation: trail-halo 1.8s ease-out infinite;
+}
+.trail-step[data-current] .trail-node[data-status="done"]::before { border-color: color-mix(in srgb, var(--good) 38%, transparent); }
+@keyframes trail-halo { from { transform: scale(1); opacity: 1; } to { transform: scale(1.14); opacity: 0; } }
+
 .trail-label { display: grid; justify-items: center; gap: 2px; text-align: center; }
-.trail-title { font-weight: 600; font-size: 15px; line-height: 1.25; max-width: 20ch; }
-.trail-level { font: 600 13px var(--font-ui); color: var(--leaf-ink); }
+.trail-title { font: 600 15px/1.25 var(--font-display); letter-spacing: 0.005em; max-width: 20ch; }
+.trail-step:has(.trail-node[data-status="locked"]) .trail-title { color: var(--ink-3); }
+.trail-level { font: 500 13px/1.3 var(--font-text); color: var(--leaf-ink); }
 .trail-start {
-  position: absolute; bottom: calc(100% - 2px); left: 50%; translate: -50% 0;
-  padding: 6px 14px; border-radius: 12px; background: var(--paper); color: var(--accent-ink);
-  font: 700 15px var(--font-ui); box-shadow: var(--sh-2), inset 0 0 0 2px var(--accent);
+  position: absolute; z-index: 1; bottom: calc(100% + 6px); left: 50%; translate: -50% 0;
+  padding: 8px 14px; border-radius: 12px; background: var(--surface); color: var(--accent-ink);
+  font: 700 15px/1 var(--font-display); letter-spacing: 0.01em; white-space: nowrap;
+  box-shadow: inset 0 0 0 2px var(--edge), 0 3px 0 var(--edge);
   animation: trail-bob 1.6s var(--ease) infinite alternate;
 }
 .trail-start::after {
-  content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0;
-  border: 7px solid transparent; border-top-color: var(--accent);
+  content: ""; position: absolute; top: calc(100% + 2px); left: 50%; translate: -50% 0;
+  border: 7px solid transparent; border-top-color: var(--edge);
 }
-.trail-step[data-current] { margin-top: 30px; }
 @keyframes trail-bob { to { transform: translateY(-5px); } }
-@media (prefers-reduced-motion: reduce) {
-  .trail-start { animation: none; }
-  a.trail-node, a.trail-node:hover { transition: none; transform: none; }
-}
 @media (max-width: 560px) {
   .trail-step { --step: 40px; width: 190px; }
   .unit-card { padding: 18px; }
 }
 
 /* Side panel */
-.rail { display: grid; gap: 16px; }
+.rail { display: grid; gap: 20px; padding-bottom: var(--depth); }
 .rail-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
-.rail-stats > div, .rail-card { padding: 16px 18px; border-radius: var(--r-card); background: var(--paper-2); }
-.rail-stats dt { display: flex; align-items: center; gap: 6px; font: 600 14px var(--font-ui); color: var(--ink-64); }
-.rail-stats dt svg { color: var(--accent); }
-.rail-stats dd { margin: 4px 0 0; font: 700 22px var(--font-display); }
-.rail-sub { display: block; font: 500 13px var(--font-ui); color: var(--ink-64); }
+.rail-stats > div, .rail-card {
+  padding: 16px 18px; border-radius: var(--r-card); background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--edge), 0 var(--depth) 0 var(--edge);
+}
+.rail-card { padding: 20px; }
+.rail-stats dt { display: flex; align-items: center; gap: 6px; font: 500 14px/1.3 var(--font-text); color: var(--ink-2); }
+.rail-stats dt svg { color: var(--spark-fill); fill: var(--spark-fill); stroke: var(--spark); }
+.rail-stats dd { margin: 4px 0 0; font: 700 24px/1.15 var(--font-display); }
+.rail-sub { display: block; font: 500 13px/1.3 var(--font-text); color: var(--ink-2); }
 .rail-stats .rail-sub { display: inline; margin-left: 4px; }
-.rail-card h2 { font-size: 19px; letter-spacing: -0.01em; }
+.rail-card h2 { font-size: 20px; line-height: 1.25; }
 .goal-row { display: flex; align-items: center; gap: 14px; }
-.goal-row p { margin: 2px 0 0; color: var(--ink-64); font-size: 15px; }
+.goal-row p { margin: 2px 0 0; color: var(--ink-2); font-size: 15px; }
 .goal-ring { flex: none; width: 64px; height: 64px; rotate: -90deg; }
-.goal-ring circle { fill: none; stroke-width: 9; }
+.goal-ring circle { fill: none; stroke-width: 10; }
 .goal-track { stroke: var(--fill); }
-.goal-fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 700ms var(--ease); }
-@media (prefers-reduced-motion: reduce) { .goal-fill { transition: none; } }
-.goal-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.goal-fill { stroke: var(--sun-fill); stroke-linecap: round; transition: stroke-dashoffset var(--dur-5) var(--ease); }
+.goal-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; padding-bottom: 3px; }
 .goal-pick button {
   min-height: 52px; padding: 6px 4px; border: 0; border-radius: 12px; background: var(--surface);
-  font: 600 14px var(--font-ui); color: var(--ink); cursor: pointer; box-shadow: inset 0 0 0 1.5px var(--line);
+  font: 600 15px/1.2 var(--font-display); letter-spacing: 0.01em; color: var(--ink); cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--edge), 0 3px 0 var(--edge);
+  transition: transform var(--dur-1) ease-out, box-shadow var(--dur-1) ease-out, background-color var(--dur-2) ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.goal-pick button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent-ink); }
-.goal-pick button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.rail-links { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+@media (hover: hover) and (pointer: fine) { .goal-pick button:not([aria-pressed="true"]):hover { background: var(--paper-2); } }
+.goal-pick button:active { transform: translateY(3px); box-shadow: inset 0 0 0 2px var(--edge); }
+.goal-pick button[aria-pressed="true"] {
+  background: var(--accent-soft); color: var(--accent-ink);
+  box-shadow: inset 0 0 0 2px var(--accent), 0 3px 0 var(--accent);
+}
+.goal-pick button[aria-pressed="true"]:active { box-shadow: inset 0 0 0 2px var(--accent); }
+.goal-pick button[aria-pressed="true"] .rail-sub { color: var(--accent-ink); }
+.rail-links { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
 .rail-links a {
-  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; margin: 0 -10px;
-  border-radius: 12px; color: var(--ink); font-weight: 600;
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; margin: 0 -10px;
+  border-radius: var(--r-sm); color: var(--ink); font: 600 16px/1.2 var(--font-display); letter-spacing: 0.005em;
+  transition: background-color var(--dur-2) ease;
 }
-.rail-links a:hover { text-decoration: none; background: var(--fill); }
-.rail-links a:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
-.rail-links svg { flex: none; color: var(--accent); }
+.rail-links a:hover { text-decoration: none; background: var(--paper-2); }
+.rail-links svg { flex: none; box-sizing: content-box; padding: 8px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); }

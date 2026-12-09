@@ -9,28 +9,28 @@ export const metadata: Metadata = {
 const DECISIONS: { topic: string; choice: string; why: string }[] = [
   {
     topic: "Idea",
-    choice: "A fact-checker’s notebook: warm paper, ink, and an orange teacher’s-pen annotation layer.",
-    why: "The course is about checking AI, so the site looks like a page someone is checking. It also keeps us away from the purple-gradient look most AI sites share.",
+    choice: "Daylight mission control: a bright white console, one violet for anything you can press, and Pip in tangerine. Shapes are round and chunky, and every button has a bottom edge that moves down when you press it.",
+    why: "Neuronaut is “neuron” plus “astronaut”. This version keeps the space idea as small accents (the lesson path is an orbit, sparkles are four-point stars) and turns the lights on, so the site feels like a friendly learning app rather than a dark tech page.",
   },
   {
     topic: "Color",
-    choice: "Near-black ink on white and warm paper, one orange accent (#c2410c) for the main button, links and margin notes. A matching dark theme.",
-    why: "One accent means the next step is always obvious. Orange on white passes 4.5:1 contrast for text. Green and red are only used for right and wrong, always with an icon or words.",
+    choice: "Dark ink on white, one violet (#5b3df5) for buttons and links, and signal colours that each mean one thing: green for right, red for not quite, yellow for XP and orange for the streak. A matching dark theme.",
+    why: "One primary colour means the next step is always obvious, and white text on the violet passes 4.5:1 contrast. Right and wrong are never shown by colour alone; the icon and the words change too.",
   },
   {
     topic: "Type",
-    choice: "Gelasio for headings and reading, the system sans for small controls, Caveat only for the handwritten margin notes. On the home page, Instrument Serif for the headline and section titles.",
-    why: "A readable serif suits long lessons; the handwriting is the “teacher’s pen” and is used sparingly so it stays special.",
+    choice: "Two typefaces: Fredoka, a rounded display face, for headings, buttons, chips and numbers, and Lexend for everything you read. (Instrument Serif is loaded only in the design lab.)",
+    why: "Fredoka gives short, loud text a friendly, chunky feel. Lexend has open shapes, generous spacing and clearly different l, I and 1, which helps when reading prompts on a phone.",
   },
   {
     topic: "Hero",
-    choice: "An animated 3D particle field behind the headline and the Start lesson 1 button. Most dots are soft white, some are warm gold, and faint lines join nearby dots, suggesting a network. It drifts slowly and shifts a little with the cursor. The site header is transparent over it and turns into the usual bar as you scroll.",
-    why: "Three ready-made 3D backgrounds were compared in a local design lab: React Bits Galaxy, React Bits Particles, and a react-three-fiber star field, which added about 250 KB more JavaScript. We chose Particles, which is raw WebGL2 with no extra packages, and removed the star field and its packages. Reduced motion shows one still frame, and the animation pauses when it is scrolled out of view. Earlier heroes were a NASA photo of the Milky Way taken from the International Space Station and our own word planet; neither is on the home page now.",
+    choice: "A light hero with the headline, two buttons and, beside them, the real first question of lesson 1, which you can answer in place. Pip waves from the corner of the card. The headline is plain text that paints on the first frame.",
+    why: "Strong learning sites put the product in the hero, so ours is a working question rather than decoration. An earlier version had an animated WebGL particle field on a dark sky; it needed a dark canvas, said nothing about the product and added JavaScript, so it now lives only in the design lab.",
   },
   {
     topic: "Layout",
-    choice: "A dark home page in a ledger layout. A sticky index on the left marks the section you are reading. The course units are rows with lesson lengths, followed by how a lesson works, one question from lesson 1 you can answer in place, the questions people ask, and a closing Start link.",
-    why: "The ledger was chosen over two other body layouts in the design lab. We avoided made-up testimonials, logo bars and pricing because Neuronaut is free and new.",
+    choice: "A bright home page in clear sections: four true facts about the course, how a lesson works in three steps, three feature rows, the three units with their lessons, one more question to try, the questions people ask, and one dark closing band with the Start button.",
+    why: "Each section answers one question a new visitor has. We avoided made-up testimonials, logo bars and pricing because Neuronaut is free and new.",
   },
   {
     topic: "Motivation",
