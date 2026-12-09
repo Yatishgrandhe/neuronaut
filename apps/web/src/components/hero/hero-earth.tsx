@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { canAnimateWebGL } from "@/lib/gpu";
 import { useEffect, useRef, useState } from "react";
 
 const WordPlanet = dynamic(() => import("./word-planet"), { ssr: false, loading: () => null });
@@ -8,22 +9,7 @@ const WordPlanet = dynamic(() => import("./word-planet"), { ssr: false, loading:
 function canTurn() {
   // The poster script needs the live planet even in headless (software) Chrome.
   if (/[?&](paint-surface|force-planet)\b/.test(location.search)) return true;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  if ((navigator.hardwareConcurrency ?? 8) <= 2) return false;
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  if (conn?.saveData) return false;
-  try {
-    // Software-only WebGL (no GPU) would draw every frame on the CPU: keep the still instead.
-    const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-    if (!gl) return false;
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    const renderer = `${gl.getParameter(gl.RENDERER)} ${info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ""}`;
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
-  } catch {
-    return false;
-  }
+  return canAnimateWebGL();
 }
 
 /**

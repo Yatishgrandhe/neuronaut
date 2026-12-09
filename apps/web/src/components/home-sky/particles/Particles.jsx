@@ -325,6 +325,7 @@ const Particles = ({
   opacity = 1,
   lightMode = false,
   paused = false,
+  still = false,
   className = '',
   style = undefined
 }) => {
@@ -361,7 +362,8 @@ const Particles = ({
     intro,
     opacity: clamp(opacity, 0, 1),
     lightMode,
-    paused
+    paused,
+    still
   };
   const settingsRef = useRef(settings);
 
@@ -428,7 +430,8 @@ const Particles = ({
     gl.bindVertexArray(null);
 
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    // `still` (set by the wrapper on software-only WebGL or low-power devices) draws one frame, like reduced motion.
+    const reduce = settingsRef.current.still || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
     const cache = new Map();
     const parse = value => {
       if (cache.has(value)) return cache.get(value);
