@@ -9,24 +9,31 @@
   --ink: #1c1a3a;
   --ink-2: #4e4a75;
   --ink-3: #666290;
-  --paper: #ffffff;
-  --paper-2: #f5f3ff;
-  --paper-warm: #fff8ec;
-  --hero-tint: #f1edff;
-  --line: #e3e0f5;          /* decorative hairlines only */
-  --edge: #d6d2ee;          /* 2px card/option outline + bottom edge on white surfaces */
-  --line-strong: #827eae;   /* boundaries that must be seen: inputs, idle radio rings */
+  --paper: #fff8ee;          /* warm paper: the page */
+  --paper-2: #fff0e1;
+  --paper-warm: #ffe9d6;
+  --hero-tint: #fff8ee;
+  --line: #f0e4d6;          /* decorative hairlines only */
+  --edge: #e8d8c6;          /* 2px card/option outline + bottom edge on white surfaces */
+  --line-strong: #8f8070;   /* boundaries that must be seen: inputs, idle radio rings */
 
-  /* Primary: orbit violet */
-  --accent: #5b3df5;
-  --accent-edge: #3b21b8;
-  --accent-ink: #4a2be0;
-  --accent-soft: #ede9ff;
-  --on-accent: #ffffff;
+  /* Primary: Pip orange, from the logo's goal-dot and the mascot. Text on it is ink, never white. */
+  --accent: #ff7a33;
+  --accent-edge: #c2490f;
+  --accent-ink: #a93a0a;    /* "Ember": orange text and links, 6:1 on paper */
+  --accent-soft: #ffe3cf;   /* "Peach" */
+  --on-primary: #1c1a3a;
+  --on-accent: #ffffff;     /* white text on unit, good and bad fills */
+
+  /* Selection: violet means "chosen / in progress / focused", nothing else. */
+  --select: #5b3df5;
+  --select-edge: #3b21b8;
+  --select-ink: #4a2be0;
+  --select-soft: #ede9ff;
 
   /* Feedback */
-  --good: #0b8457;
-  --good-edge: #086443;
+  --good: #0a7a50;
+  --good-edge: #075c3c;
   --bad: #d42a4c;
   --bad-edge: #a51c39;
 
@@ -148,10 +155,12 @@
     --line-strong: #7f7bae;
     --fill: #252247;
 
-    --accent: #6a4dff;
-    --accent-edge: #4a30cc;
-    --accent-ink: #b5a6ff;
-    --accent-soft: #2a2360;
+    --accent: #ff8a4c;
+    --accent-edge: #c2490f;
+    --accent-ink: #ffb088;
+    --accent-soft: #3a2114;
+    --select: #7b62ff; --select-edge: #4a30cc; --select-ink: #b5a6ff; --select-soft: #2a2360;
+    --paper: #15111c; --paper-2: #1d1724; --hero-tint: #15111c;
     --m2-soft: #10343a; --m3-soft: #3a1630;
 
     --good: #0b8457; --good-edge: #086443;
@@ -196,7 +205,7 @@ a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
 ::selection { background: rgb(91 61 245 / 0.2); color: var(--ink); }
 :root { caret-color: var(--accent); accent-color: var(--accent); }
 /* The ring follows each element's own radius: outline only, no radius override. */
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--select); outline-offset: 3px; }
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-weight: 600;
@@ -230,7 +239,7 @@ html, body { overflow-x: clip; }
    Pressing moves the face down by the edge depth and the edge disappears.
    API: --b background, --f foreground, --e edge. */
 .btn {
-  --b: var(--accent); --f: #fff; --e: var(--accent-edge);
+  --b: var(--accent); --f: var(--on-primary); --e: var(--accent-edge);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; padding: 12px 24px;
   border: 0; border-radius: var(--r-btn);
@@ -244,8 +253,8 @@ html, body { overflow-x: clip; }
 .btn:hover { text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .btn:hover { filter: brightness(1.06); } }
 .btn:active { transform: translateY(var(--depth)); box-shadow: 0 0 0 var(--e); filter: none; }
-.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.btn-primary, .btn-spark, .btn-blue { --b: var(--accent); --f: #fff; --e: var(--accent-edge); }
+.btn:focus-visible { outline: 3px solid var(--select); outline-offset: 3px; }
+.btn-primary, .btn-spark, .btn-blue { --b: var(--accent); --f: var(--on-primary); --e: var(--accent-edge); }
 .btn-leaf { --b: var(--good); --f: #fff; --e: var(--good-edge); }
 .btn-wrong { --b: var(--bad); --f: #fff; --e: var(--bad-edge); }
 .btn-sun { --b: var(--sun-fill); --f: #1c1a3a; --e: var(--sun-edge); }

@@ -265,4 +265,12 @@ export const WORK_LOG: LogEntry[] = [
     minutes: null,
     ai: "AI-assisted (Claude Code). Research, design spec and both build phases by Claude Fable agents; reviewed and tested by Claude Code.",
   },
+  {
+    date: "2026-12-09",
+    task: "One-screen hero, logo-led palette and a scroll story",
+    detail: "Studied cinematic AI product sites (Linear, OpenAI, Perplexity, Cursor) and tutoring sites (Khanmigo, Synthesis Tutor, Brilliant, Varsity Tutors, Wyzant). Changed the palette: the violet-on-lilac look came from no part of the logo, so Pip's orange (the logo's goal-dot) is now the primary colour on warm paper, with ink text on orange buttons; violet now only means selected, in progress or focused. The hero fits one screen on desktop (checked at 1024x768, 1280x720, 1440x900 and 1920x1080) and is a lit stage: the question card swings in from depth, a light sweeps across it, Pip drops in on an orbit, the stage tilts toward the pointer and separates into depth layers as you scroll away. The three-card \"How it works\" section is now a scroll story: one lesson screen stays pinned and switches between reading the idea, answering the question and reviewing it later as each step scrolls past. Later sections rise into place with scroll-driven animations (transform only, so text keeps full contrast). All motion stops under reduced motion. Production build, mobile, 4x CPU and Slow 4G: LCP 1.0 s, CLS 0; Lighthouse accessibility, best practices and SEO 100 on mobile and desktop.",
+    who: null,
+    minutes: null,
+    ai: "AI-assisted (Claude Code). Site research and palette (with computed contrast ratios) by a Claude Fable agent; built and measured by Claude Code.",
+  },
 ];

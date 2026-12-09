@@ -3,6 +3,8 @@ import { allLessons, modules } from "@neuronaut/core";
 
 export const first = allLessons[0];
 export const firstLessonHref = `/lesson/${first.id}`;
+/** Lesson 1's opening idea card, shown in the "How it works" screen. */
+export const firstCard = first.cards[0];
 
 const lengths = allLessons.map((l) => l.minutes);
 const minMin = Math.min(...lengths);

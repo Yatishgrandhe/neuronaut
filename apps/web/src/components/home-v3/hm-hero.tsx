@@ -4,6 +4,7 @@ import { XP } from "@neuronaut/core";
 import { Pip } from "../Pip";
 import { courseStats, first, firstLessonHref, heroQuestion } from "../home-sky/content";
 import { HomeQuestion } from "../home-sky/home-question";
+import { HeroStage } from "./hero-stage";
 
 /** Four-point star, the page's one "space" ornament. Decorative. */
 export function Star({ className = "" }: { className?: string }) {
@@ -49,8 +50,11 @@ export function HmHero() {
           </ul>
         </div>
 
-        <div className="hm-stage">
-          <div className="hm-deco" aria-hidden="true">
+        <HeroStage>
+          <div className="hm-light" aria-hidden="true">
+            <span className="hm-key" />
+          </div>
+          <div className="hm-deco hm-depth-far" aria-hidden="true">
             <span className="hm-orb hm-orb-a" />
             <span className="hm-orb hm-orb-b" />
             <Star className="hm-star-1" />
@@ -59,12 +63,21 @@ export function HmHero() {
             <Star className="hm-star-4" />
             <Star className="hm-star-5" />
           </div>
-          <div className="hm-card">
-            <HomeQuestion q={heroQuestion} variant="hero" />
+          <div className="hm-rig">
+            <div className="hm-card">
+              <span className="hm-sheen" aria-hidden="true" />
+              <HomeQuestion q={heroQuestion} variant="hero" />
+            </div>
           </div>
           <p className="bubble hm-bubble">Try one. No sign-up.</p>
-          <Pip pose="wave" size={132} className="hm-hero-pip pip-float" />
-          <div className="hm-deco hm-deco-front" aria-hidden="true">
+          <div className="hm-hero-pip">
+            <svg className="hm-orbit" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <ellipse cx="100" cy="100" rx="96" ry="34" />
+            </svg>
+            <span className="hm-orbit-dot" aria-hidden="true" />
+            <Pip pose="wave" size={132} lookAtCursor className="pip-float" />
+          </div>
+          <div className="hm-deco hm-deco-front hm-depth-near" aria-hidden="true">
             <span className="chip chip-streak hm-float hm-float-a" data-on="true">
               <Flame strokeWidth={2.4} /> 3
             </span>
@@ -72,7 +85,7 @@ export function HmHero() {
               <Zap strokeWidth={2.4} /> +{XP.correctFirstTry} XP
             </span>
           </div>
-        </div>
+        </HeroStage>
       </div>
     </section>
   );

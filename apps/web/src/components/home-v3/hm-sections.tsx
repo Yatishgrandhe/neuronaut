@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Check, Lock, Repeat, Star as StarIcon, X } from "lucide-react";
 import { Pip } from "../Pip";
-import { courseStats, faq, first, firstLessonHref, heroQuestion, lessonLength, steps, tryQuestion, units } from "../home-sky/content";
+import { courseStats, faq, first, firstCard, firstLessonHref, heroQuestion, lessonLength, steps, tryQuestion, units } from "../home-sky/content";
 import { HomeQuestion } from "../home-sky/home-question";
 import { Star } from "./hm-hero";
+import { HowNarrative } from "./how-narrative";
 
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"];
 /** Small counts as words ("twelve"), so headings stay true if the course changes size. */
@@ -33,74 +34,72 @@ export function HmFacts() {
   );
 }
 
-/* --------------------------- E3. How a lesson works --------------------------- */
+/* --------------------------- E3. How a lesson works ---------------------------
+   A scroll story, not three equal cards: one lesson screen, three states. Real lesson 1 content. */
 
-function StepArt({ i }: { i: number }) {
-  if (i === 0)
-    return (
-      <div className="hm-art hm-art-idea" aria-hidden="true">
-        <div className="hm-mini-idea">
-          <i className="hm-bar hm-bar-tag" />
-          <i className="hm-bar hm-bar-title" />
-          <i className="hm-bar" />
-          <i className="hm-bar hm-bar-short" />
-        </div>
-      </div>
-    );
-  if (i === 1)
-    return (
-      <div className="hm-art hm-art-q" aria-hidden="true">
-        <div className="hm-mini-opt">
-          <b>A</b>
-          <i className="hm-bar" />
-        </div>
-        <div className="hm-mini-opt" data-on="">
-          <b>B</b>
-          <i className="hm-bar" />
-        </div>
-      </div>
-    );
+function ScreenHead({ step }: { step: number }) {
   return (
-    <div className="hm-art hm-art-keep" aria-hidden="true">
-      <div className="hm-week">
-        {Array.from({ length: 7 }, (_, d) => (
-          <i key={d} data-on={d < 4 ? "" : undefined} />
+    <div className="hs-head">
+      <span className="hs-lesson">Lesson {heroQuestion.lessonN} · {first.title}</span>
+      <span className="hs-bar">
+        {Array.from({ length: 6 }, (_, i) => (
+          <i key={i} data-on={i < step ? "" : undefined} />
         ))}
-      </div>
-      <span className="hm-loop">
-        <Repeat size={16} strokeWidth={2.6} /> Review
       </span>
     </div>
   );
 }
 
+const SCREENS = [
+  <div key="idea" className="hs">
+    <ScreenHead step={1} />
+    <p className="hs-kicker">Idea 1</p>
+    <p className="hs-title">{firstCard.title}</p>
+    <p className="hs-text">{firstCard.body}</p>
+    <span className="hs-btn">Continue</span>
+  </div>,
+  <div key="q" className="hs">
+    <ScreenHead step={3} />
+    <p className="hs-title hs-prompt">{heroQuestion.prompt}</p>
+    <ul className="hs-opts">
+      {heroQuestion.options.slice(0, 3).map((o, i) => (
+        <li key={o} data-state={i === heroQuestion.answer ? "right" : undefined}>
+          <b>{String.fromCharCode(65 + i)}</b> {o}
+        </li>
+      ))}
+    </ul>
+    <p className="hs-verdict">
+      <Check size={18} strokeWidth={3} /> Right. One idea, checked.
+    </p>
+  </div>,
+  <div key="keep" className="hs">
+    <ScreenHead step={6} />
+    <p className="hs-kicker">Review · 3 days later</p>
+    <p className="hs-title">One question is due today</p>
+    <div className="hs-days">
+      {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => (
+        <span key={d} data-on={i === 0 || i === 3 ? "" : undefined} data-today={i === 3 ? "" : undefined}>
+          {d}
+        </span>
+      ))}
+    </div>
+    <span className="hs-btn">
+      <Repeat size={16} strokeWidth={2.6} /> Review now
+    </span>
+  </div>,
+];
+
 export function HmHow() {
   return (
-    <section id="home-how" className="hm-sec" aria-labelledby="how-h">
+    <section id="home-how" className="hm-sec hm-how" aria-labelledby="how-h">
       <div className="wrap">
-        <header className="hm-head">
+        <header className="hm-head hm-head-left">
           <p className="eyebrow">How it works</p>
           <h2 id="how-h" className="t-h2">
             One idea. One question. Then it sticks.
           </h2>
         </header>
-        <div className="hm-how-row">
-          <Pip pose="point" size={96} className="hm-how-pip" />
-          <ol className="hm-steps">
-            {steps.map((s, i) => (
-              <li key={s.title} className="hm-step">
-                <StepArt i={i} />
-                <div className="hm-step-text">
-                  <span className="hm-step-n" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <h3>{s.title}</h3>
-                  <p>{s.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <HowNarrative steps={steps} screens={SCREENS} />
       </div>
     </section>
   );
@@ -116,7 +115,7 @@ function PathArt() {
     <div className="hm-path" aria-hidden="true">
       <svg className="hm-path-line" viewBox="0 0 288 156" focusable="false">
         <path d="M36 104C60 104 84 76 108 76S156 104 180 104 228 76 252 76" />
-        <path className="hm-path-done" d="M36 104C60 104 84 76 108 76S156 104 180 104" />
+        <path className="hm-path-done" pathLength="1" d="M36 104C60 104 84 76 108 76S156 104 180 104" />
       </svg>
       <span className="hm-node" data-status="done" style={{ left: 36, top: 104 }}>
         <Check size={26} strokeWidth={3} />

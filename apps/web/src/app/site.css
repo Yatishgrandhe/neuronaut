@@ -7,7 +7,7 @@
 /* Progress bars: thick, fully round, with a highlight band. The fill is never an invisible sliver. */
 .meter { display: block; position: relative; height: 14px; border-radius: var(--r-pill); background: var(--fill); overflow: clip; flex: 1; }
 .meter > span {
-  position: absolute; inset: 0 auto 0 0; min-width: 16px; border-radius: inherit; background: var(--mc, var(--accent));
+  position: absolute; inset: 0 auto 0 0; min-width: 16px; border-radius: inherit; background: var(--mc, var(--select));
   transition: width var(--dur-4) var(--ease-spring-soft);
 }
 .meter > span::after, .runner-bar > span::after {
@@ -16,7 +16,7 @@
 .meter > span[style*="width:0%"], .meter > span[style*="width: 0%"] { min-width: 0; }
 .meter-lg { height: 16px; }
 @media (prefers-color-scheme: dark) {
-  .meter > span, .runner-bar > span { background: var(--mc, var(--accent-ink)); }
+  .meter > span, .runner-bar > span { background: var(--mc, var(--select-ink)); }
 }
 /* XP is yellow: level and goal meters. Each keeps its numeric label beside it. */
 .level-row .meter, .dash-level .meter, .goal-meter { --mc: var(--sun-fill); }
@@ -100,7 +100,7 @@
 .runner-top { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
 .runner-bar { flex: 1; height: 16px; border-radius: var(--r-pill); background: var(--fill); overflow: clip; }
 .runner-bar > span {
-  position: relative; display: block; height: 100%; min-width: 16px; border-radius: inherit; background: var(--accent);
+  position: relative; display: block; height: 100%; min-width: 16px; border-radius: inherit; background: var(--select);
   transition: width var(--dur-4) var(--ease-spring-soft);
 }
 .runner-count { font: 600 15px/1 var(--font-display); color: var(--ink-2); min-width: 3ch; }
@@ -132,8 +132,8 @@
   font: 600 15px/1 var(--font-display); background: var(--surface); color: var(--ink-2);
   box-shadow: inset 0 0 0 2px var(--edge); transition: background-color var(--dur-2) ease, color var(--dur-2) ease;
 }
-.option[aria-checked="true"] { --oe: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
-.option[aria-checked="true"] .option-key { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.option[aria-checked="true"] { --oe: var(--select); background: var(--select-soft); color: var(--select-ink); }
+.option[aria-checked="true"] .option-key { background: var(--select); color: var(--on-accent); box-shadow: none; }
 /* Locked after Check: the options that were not picked look pushed in. */
 .option:disabled { cursor: default; }
 .option:disabled:not([aria-checked="true"]):not([data-correct]) {
@@ -168,7 +168,7 @@
 }
 .tile:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 0 0 2px var(--te), 0 0 0 var(--te); }
 .tile[data-used="true"] { background: var(--fill); color: transparent; box-shadow: inset 0 0 0 2px var(--line); }
-.tile-placed { --te: var(--accent); background: var(--accent-soft); color: var(--accent-ink); animation: pop var(--dur-4) var(--ease-spring); }
+.tile-placed { --te: var(--select); background: var(--select-soft); color: var(--select-ink); animation: pop var(--dur-4) var(--ease-spring); }
 .runner-body[data-verdict="right"] .tile-placed { --te: var(--good); background: var(--leaf-soft); color: var(--ink); }
 .runner-body[data-verdict="wrong"] .tile-placed { --te: var(--bad); background: var(--danger-soft); color: var(--ink); }
 .tile:disabled { cursor: default; }
@@ -178,7 +178,7 @@
 .match-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-bottom: 3px; }
 .match-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; align-content: start; }
 .match-tile { width: 100%; min-height: 60px; }
-.match-tile[aria-pressed="true"] { --te: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.match-tile[aria-pressed="true"] { --te: var(--select); background: var(--select-soft); color: var(--select-ink); }
 .match-tile[data-paired="true"] { --te: var(--pair); background: color-mix(in srgb, var(--pair) 12%, var(--surface)); color: var(--ink); }
 
 /* Feedback sheet: the fixed footer. Plain before Check; tinted, with rounded top corners, after. */
@@ -385,7 +385,7 @@
   padding: 24px; border-radius: var(--r-card); background: var(--accent-soft);
   box-shadow: inset 0 0 0 2px var(--accent), 0 var(--depth) 0 var(--accent);
 }
-.next-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.next-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--on-primary); }
 .next-icon svg { width: 24px; height: 24px; }
 .next-up h2 { font-size: clamp(20px, 2.4vw, 26px); line-height: 1.2; margin: 0; }
 .next-why { margin: 4px 0 0; color: var(--ink-2); }
@@ -502,7 +502,7 @@
 .msg { display: flex; gap: 10px; align-items: flex-end; animation: card-in var(--dur-3) var(--ease) both; }
 .msg-user { justify-content: flex-end; }
 .msg-bubble { max-width: 85%; padding: 12px 16px; border-radius: 20px; font-size: 16px; line-height: 1.5; display: grid; gap: 10px; }
-.msg-user .msg-bubble { background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 6px; }
+.msg-user .msg-bubble { background: var(--accent); color: var(--on-primary); border-bottom-right-radius: 6px; }
 .msg-assistant .msg-bubble { background: var(--paper-2); border-bottom-left-radius: 6px; }
 .msg-assistant .pip { flex: none; }
 .typing { display: inline-flex; gap: 4px; padding: 6px 2px; }
@@ -519,10 +519,10 @@
   font: 400 16px/1.5 var(--font-text); color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong); field-sizing: content;
 }
 .tutor-bar textarea::placeholder { color: var(--ink-3); }
-.tutor-bar textarea:focus { outline: none; box-shadow: inset 0 0 0 3px var(--accent); }
+.tutor-bar textarea:focus { outline: none; box-shadow: inset 0 0 0 3px var(--select); }
 .send {
   display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%;
-  background: var(--accent); color: var(--on-accent); cursor: pointer; box-shadow: 0 3px 0 var(--accent-edge);
+  background: var(--accent); color: var(--on-primary); cursor: pointer; box-shadow: 0 3px 0 var(--accent-edge);
   transition: transform var(--dur-1) ease-out, box-shadow var(--dur-1) ease-out, background-color var(--dur-2) ease;
   -webkit-tap-highlight-color: transparent;
 }

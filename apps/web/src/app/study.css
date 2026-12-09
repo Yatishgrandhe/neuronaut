@@ -39,7 +39,7 @@
 .fc-card[data-flipped="true"] .fc-front { transform: rotateY(-180deg); }
 .fc-card[data-flipped="true"] .fc-back { transform: rotateY(0); }
 .fc-card:focus-visible { outline: none; }
-.fc-card:focus-visible .fc-face { box-shadow: inset 0 0 0 3px var(--accent), 0 var(--depth-lg) 0 var(--accent); }
+.fc-card:focus-visible .fc-face { box-shadow: inset 0 0 0 3px var(--select), 0 var(--depth-lg) 0 var(--select); }
 .fc-kind {
   display: inline-flex; padding: 6px 12px; border-radius: var(--r-pill);
   background: var(--accent-soft); color: var(--accent-ink); font: 600 14px/1.2 var(--font-display); letter-spacing: 0.01em;
@@ -93,7 +93,7 @@
 .match-card[data-side="term"] { font: 600 18px / 1.25 var(--font-display); }
 @media (hover: hover) and (pointer: fine) { .match-card:not(:disabled):not([aria-pressed="true"]):not([data-miss]):hover { background: var(--paper-2); } }
 .match-card:active:not(:disabled) { transform: translateY(var(--depth)); box-shadow: inset 0 0 0 2px var(--ce), 0 0 0 var(--ce); }
-.match-card[aria-pressed="true"] { --ce: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.match-card[aria-pressed="true"] { --ce: var(--select); background: var(--select-soft); color: var(--select-ink); }
 .match-card[data-miss] { --ce: var(--bad); background: var(--danger-soft); color: var(--ink); animation: shake 320ms var(--ease); }
 .match-card[data-gone] { opacity: 0; transform: scale(0.92); pointer-events: none; transition: transform 240ms var(--ease), opacity 240ms var(--ease); }
 @media (max-width: 560px) {
