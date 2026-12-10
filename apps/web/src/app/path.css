@@ -4,8 +4,9 @@
 .learn-page { padding-bottom: 96px; }
 .learn-sy { --col-gap: 24px; }
 
-/* ----- Today: streak, level, daily goal, study modes. Plain text and numbers, thin rules. ----- */
-.today { display: grid; gap: 28px 24px; padding: 20px 0 40px; border-top: 1px solid var(--rule-strong); }
+/* ----- Today: streak, level, daily goal, study modes. One tinted panel with a firm ink edge, so
+   the block reads as "your day" and not as loose text on the page. ----- */
+.today { display: grid; gap: 28px 24px; margin-bottom: 48px; padding: 20px; background: var(--panel); border: 1.5px solid var(--edge-ink); border-radius: var(--r-sheet); }
 .today h2 { font: 700 1.0625rem/1.4 var(--font-text); letter-spacing: 0; }
 .today-sub { color: var(--graphite); font-size: 0.9375rem; font-weight: 400; }
 .today-stats { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0; }
@@ -26,7 +27,7 @@
 .goal-pick button[aria-pressed="true"] { border-color: var(--ballpoint); background: var(--ballpoint-tint); color: var(--ballpoint-deep); }
 .goal-pick button[aria-pressed="true"] .today-sub { color: var(--ballpoint-deep); }
 .today-modes ul { list-style: none; margin: 4px 0 0; padding: 0; }
-.today-modes li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-height: 44px; padding: 9px 0; border-top: 1px solid var(--rule); }
+.today-modes li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-height: 44px; padding: 9px 0; border-top: 1px solid var(--rule-strong); }
 .today-modes li:first-child { border-top: 0; }
 .today-modes a { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .today-modes a:hover { text-decoration-thickness: 2.5px; }
@@ -39,7 +40,7 @@
 }
 @media (min-width: 1024px) {
   /* Same 4 / 8 split as the syllabus below, so the columns line up. */
-  .today { grid-template-columns: minmax(0, 4fr) minmax(0, 4.5fr) minmax(0, 3.5fr); padding-bottom: 56px; }
+  .today { grid-template-columns: minmax(0, 4fr) minmax(0, 4.5fr) minmax(0, 3.5fr); margin-bottom: 64px; padding: 24px 32px 28px; }
   .today-stats { grid-column: auto; flex-direction: column; gap: 20px; }
 }
 
@@ -65,3 +66,11 @@
   .learn-sy .sy-row { grid-template-columns: 3.5rem minmax(0, 1fr) 4.5rem 7.5rem; }
   .learn-sy .sy-done { justify-content: flex-end; }
 }
+
+/* ----- "For your goal": set in /start, shown here. The line above the syllabus keeps its height
+   whether or not a goal is saved, and the tag sits under the lesson number, so nothing moves. ----- */
+.sy-goalnote { min-height: 4.8em; margin: -16px 0 24px; color: var(--graphite); }
+.sy-goalnote strong { color: var(--ink); }
+.sy-goal { display: block; margin-top: 2px; font: 600 0.9375rem/1.1 var(--font-note); color: var(--redpen); transform: rotate(-4deg); transform-origin: left center; }
+@media (min-width: 768px) { .sy-goalnote { min-height: 3.2em; } }
+@media (min-width: 1100px) { .sy-goalnote { min-height: 1.6em; margin-top: -24px; } }

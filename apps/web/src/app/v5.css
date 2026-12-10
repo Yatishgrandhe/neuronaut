@@ -1,0 +1,133 @@
+/* v5, "the product is the picture" (DESIGN.md "v5: Modern home and onboarding").
+   Used by the home page (/) and setup (/start) only. Everything here is either a NEW token
+   (--v5-*) or a rule scoped under .v5 / .v5-nav, so the notebook pages (v4) are untouched.
+   .v5 sits on the page wrapper (.home, .ob) and on the header those two routes draw. */
+
+:root {
+  /* Palette. Contrast is computed (WCAG relative luminance), text colour on background. */
+  --v5-ink: #14171c;            /* 17.96 on surface, 15.87 on mist */
+  --v5-muted: #565c66;          /* 6.73 on surface, 5.95 on mist */
+  --v5-surface: #ffffff;
+  --v5-mist: #eef1f6;           /* cool sections */
+  --v5-orange: #ff5a1f;         /* fills and large graphics; label on it is ink (5.76), never white */
+  --v5-orange-text: #b93a0a;    /* 5.72 on surface, 5.05 on mist, 5.14 on orange-tint */
+  --v5-orange-tint: #fff0e8;    /* ink 16.15, muted 6.05 */
+  --v5-cobalt: #2b3fd6;         /* 7.54 on surface, 6.66 on mist, 6.42 on cobalt-tint; white on it 7.54 */
+  --v5-cobalt-tint: #e9ecfd;    /* ink 15.30, muted 5.73 */
+  --v5-midnight: #121633;       /* the one dark band */
+  --v5-midnight-2: #1d2250;     /* cards on the band: text 13.89, muted 7.42, light cobalt 6.19 */
+  --v5-on-midnight: #f4f6fa;    /* 16.33 */
+  --v5-on-midnight-2: #aeb6cc;  /* 8.72 */
+  --v5-cobalt-light: #8fa0ff;   /* 7.27 on midnight */
+  --v5-line: #dde2ea;           /* decorative hairline, never the only edge of a control */
+  --v5-edge: #7c8492;           /* control outline: 3.77 on surface, 3.33 on mist */
+
+  /* Shape */
+  --v5-r-card: 24px;
+  --v5-r-md: 16px;
+  --v5-r-sm: 12px;
+  --v5-r-pill: 999px;
+
+  /* Depth: three levels, all tinted with the midnight hue. 1 rests, 2 floats, 3 is the hero stack. */
+  --v5-sh-1: 0 1px 2px rgb(18 22 51 / 0.07), 0 1px 1px rgb(18 22 51 / 0.04);
+  --v5-sh-2: 0 2px 4px rgb(18 22 51 / 0.05), 0 10px 24px -6px rgb(18 22 51 / 0.14);
+  --v5-sh-3: 0 4px 8px rgb(18 22 51 / 0.06), 0 28px 56px -14px rgb(18 22 51 / 0.24);
+}
+
+/* The two v5 routes have no ruled paper and no margin line. The header is the first thing in the
+   body, so this holds from the first paint. */
+body:has(.v5-nav) { background-color: var(--v5-surface); background-image: none; }
+body:has(.v5-nav)::before { display: none; }
+body:has(.v5-setup) { background-color: var(--v5-mist); }
+
+/* Inside .v5 the old names point at the v5 palette, so shared pieces (links, focus rings, the
+   planner) pick it up without their own rules changing. */
+.v5 {
+  --ballpoint: var(--v5-cobalt);
+  --graphite: var(--v5-muted);
+  --pip-deep: var(--v5-orange-text);
+  --paper: var(--v5-surface);
+  --nav-h: 76px;
+  color: var(--v5-ink);
+}
+
+/* ---------- Buttons: pill, orange fill, ink label, soft shadow ---------- */
+.v5 .btn {
+  --lip: 0px;
+  min-height: 48px; padding: 12px 24px;
+  border: 0; border-radius: var(--v5-r-pill);
+  background: var(--v5-orange); color: var(--v5-ink);
+  box-shadow: var(--v5-sh-1);
+  transition: transform 160ms var(--ease), box-shadow 160ms ease-out, background-color 160ms ease-out;
+}
+.v5 .btn-lg { min-height: 56px; padding: 14px 28px; font-size: 1.125rem; }
+.v5 .btn-sm { min-height: 44px; padding: 8px 18px; font-size: 1rem; }
+.v5 .btn:active { transform: scale(0.97); box-shadow: var(--v5-sh-1); }
+.v5 .btn:focus-visible { outline: 3px solid var(--v5-cobalt); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .v5 .btn:not([aria-disabled="true"]):hover { transform: translateY(-2px); box-shadow: var(--v5-sh-2); }
+  .v5 .btn:not([aria-disabled="true"]):active { transform: scale(0.97); }
+}
+/* Quiet button: white pill with a real edge (3.77:1). */
+.v5 .btn-quiet { background: var(--v5-surface); color: var(--v5-ink); box-shadow: inset 0 0 0 1.5px var(--v5-edge); }
+@media (hover: hover) and (pointer: fine) {
+  .v5 .btn-quiet:hover { background: var(--v5-mist); box-shadow: inset 0 0 0 1.5px var(--v5-ink); }
+}
+/* Not ready yet: muted label on a flat fill (5.43:1), no shadow, no lift. */
+.v5 .btn[aria-disabled="true"], .v5 .btn:disabled {
+  background: #e3e7ee; color: var(--v5-muted); border: 0; box-shadow: none; cursor: not-allowed;
+}
+.v5 .btn-secondary, .v5 .link { color: var(--v5-cobalt); }
+.v5 .btn-secondary.on-dark { color: var(--v5-on-midnight); }
+
+/* ---------- Floating pill nav (home) ----------
+   The header keeps one fixed height from the first byte (76px: 12px of air, a 56px pill, 8px).
+   It is transparent and lets clicks through; only the pill is solid. */
+.site-header.v5-nav {
+  height: 76px; padding-top: 12px;
+  background: transparent; border-bottom: 0; pointer-events: none;
+}
+.v5-nav .header-row {
+  pointer-events: auto;
+  width: calc(100% - 2 * var(--pad)); max-width: 1240px; height: 56px;
+  padding-inline: 18px 6px;
+  background: var(--v5-surface); border-radius: var(--v5-r-pill);
+  box-shadow: 0 0 0 1px rgb(18 22 51 / 0.06), var(--v5-sh-1);
+  transition: box-shadow 200ms ease-out;
+}
+.v5-nav[data-scrolled="true"] .header-row { box-shadow: 0 0 0 1px rgb(18 22 51 / 0.06), var(--v5-sh-2); }
+.v5-nav .main-nav { gap: 0; }
+.v5-nav .main-nav a {
+  padding: 0 14px; border-radius: var(--v5-r-pill);
+  font-size: 0.9375rem; color: var(--v5-ink); text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) { .v5-nav .main-nav a:hover { background: var(--v5-mist); } }
+.v5-nav .nav-start { margin-top: 0; }
+.v5-nav .menu-btn { margin-right: 0; border-radius: 50%; }
+.v5-nav .menu-btn[data-open="true"] { background: var(--v5-mist); }
+@media (hover: hover) and (pointer: fine) { .v5-nav .menu-btn:hover { background: var(--v5-mist); } }
+/* The menu on the home page: a white sheet under the pill. */
+.menu-sheet.v5 { inset: 0; padding-top: 84px; background: var(--v5-surface); }
+.menu-sheet.v5 .menu-link { border-bottom-color: var(--v5-line); }
+.menu-sheet.v5 .menu-links a:hover { color: var(--v5-cobalt); }
+@media (max-width: 389px) { .v5-nav .header-row { padding-inline: 14px 4px; } }
+
+/* /start draws the same pill with only the wordmark and "Skip setup" in it. */
+.v5-setup .header-row { padding-inline: 18px 20px; }
+
+/* ---------- Pip's speech bubble (hero hint, closing card, every setup step) ---------- */
+.v5-bubble {
+  position: relative; min-width: 0;
+  padding: 16px 20px; border-radius: var(--v5-r-card) var(--v5-r-card) var(--v5-r-card) 8px;
+  background: var(--v5-surface); box-shadow: var(--v5-sh-2);
+}
+.v5-pip { flex: none; display: block; line-height: 0; }
+/* Phones: the wordmark, the (hidden until scrolled) start button and the menu button share the pill. */
+@media (max-width: 479px) {
+  .v5-nav .header-row { gap: 8px; }
+  .v5-nav .header-right { gap: 4px; }
+  .v5-nav .wordmark-text { font-size: 1.1875rem; }
+  .v5-nav .nav-start { min-width: 7.25rem; padding-inline: 12px; font-size: 0.9375rem; }
+}
+@media (max-width: 389px) { .v5-nav .wordmark-text { font-size: 1.0625rem; } .v5-nav .wordmark { gap: 6px; } }

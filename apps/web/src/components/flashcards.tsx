@@ -117,14 +117,21 @@ export function Flashcards() {
                 Study the {learning.length} again
               </button>
             ) : (
-              <p className="study-win">You sorted every card into &ldquo;Know it&rdquo;.</p>
+              <>
+                <p className="study-win">You sorted every card into &ldquo;Know it&rdquo;.</p>
+                <Link className="btn btn-primary btn-lg" href="/practice">
+                  Test yourself in Practice
+                </Link>
+              </>
             )}
-            <button type="button" className="btn btn-ghost btn-lg" onClick={() => start(active)}>
+            <button type="button" className="btn-secondary" onClick={() => start(active)}>
               Start over
             </button>
-            <Link className="btn btn-ghost btn-lg" href="/practice">
-              Test yourself in Practice
-            </Link>
+            {learning.length ? (
+              <Link className="btn-secondary" href="/practice">
+                Test yourself in Practice
+              </Link>
+            ) : null}
           </div>
         </section>
       ) : card ? (

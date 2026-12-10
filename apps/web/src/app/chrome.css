@@ -65,7 +65,7 @@
 .taped { margin: 0; width: fit-content; max-width: 100%; }
 .taped-frame {
   position: relative; display: block; padding: 10px; background: var(--sheet);
-  border: 1px solid var(--rule); box-shadow: var(--sh-sheet);
+  border: 1.5px solid var(--edge-ink); box-shadow: var(--sh-sheet);
   transform: rotate(var(--tape-rot, -3deg));
 }
 .taped-frame img { width: 100%; height: auto; }
@@ -85,9 +85,12 @@
   position: sticky; top: 0; z-index: 60; height: var(--nav-h);
   background: var(--paper); color: var(--ink);
   border-bottom: 1px solid transparent;
-  transition: border-color var(--dur-2) ease-out;
+  transition: border-color var(--dur-2) ease-out, background-color var(--dur-2) ease-out, color var(--dur-2) ease-out;
 }
 .site-header[data-scrolled="true"] { border-bottom-color: var(--rule-strong); }
+.site-header :focus-visible { outline-color: var(--hdr-focus, var(--ballpoint)); }
+/* The home page (v5) opens without the entry slide: its hero art has its own fan-in. */
+.route:has(> .home) { animation: none; }
 .header-row { display: flex; align-items: center; gap: 16px; height: 100%; }
 .brand-link { color: inherit; display: inline-flex; min-height: 44px; align-items: center; border-radius: var(--r-xs); }
 .brand-link:hover { text-decoration: none; }
@@ -96,11 +99,11 @@
 .main-nav { display: flex; gap: 2px; margin-inline: auto; }
 .main-nav a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r-xs);
-  font: 500 1rem/1.2 var(--font-text); color: var(--ink);
+  font: 500 1rem/1.2 var(--font-text); color: inherit;
   text-decoration: underline transparent 1.5px; text-underline-offset: 6px;
   transition: text-decoration-color var(--dur-2) ease-out;
 }
-.main-nav a:hover { text-decoration-color: var(--ink); }
+.main-nav a:hover { text-decoration-color: currentColor; }
 .main-nav a[aria-current="page"] { font-weight: 700; text-decoration-color: var(--redpen); text-decoration-thickness: 2.5px; }
 .header-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 .main-nav + .header-right { margin-left: 0; }
@@ -109,8 +112,8 @@
 .nav-start { min-width: 9.25rem; margin-top: -3px; transition: opacity 200ms ease-out, transform var(--dur-1) ease-out, box-shadow var(--dur-1) ease-out; }
 .nav-start[data-show="false"] { opacity: 0; pointer-events: none; }
 .menu-btn { display: none; position: relative; width: 44px; height: 44px; margin-right: -8px; border: 0; background: none; color: inherit; cursor: pointer; border-radius: var(--r-xs); }
-.menu-btn[data-open="true"] { background: var(--fill); }
-@media (hover: hover) and (pointer: fine) { .menu-btn:hover { background: var(--fill); } }
+.menu-btn[data-open="true"] { background: var(--hdr-fill, var(--fill)); }
+@media (hover: hover) and (pointer: fine) { .menu-btn:hover { background: var(--hdr-fill, var(--fill)); } }
 .menu-btn span { position: absolute; left: 12px; top: calc(50% - 1.25px); width: 20px; height: 2.5px; background: currentColor; border-radius: 2px; transition: transform 200ms var(--ease); }
 .menu-btn span:first-child { transform: translateY(-4px); }
 .menu-btn span:last-child { transform: translateY(4px); }
@@ -124,7 +127,7 @@
 }
 @keyframes menu-fade { from { opacity: 0; } }
 .menu-links { display: grid; padding-block: 8px 24px; }
-.menu-link { border-bottom: 1px solid var(--rule); }
+.menu-link { border-bottom: 1px solid var(--rule-strong); }
 .menu-links a {
   display: flex; align-items: center; min-height: 60px;
   font: 800 1.75rem/1.1 var(--font-head); letter-spacing: -0.015em; color: var(--ink);
@@ -156,6 +159,21 @@
 .ft-bottom p { max-width: 51.8em; }
 .ft-bottom a { color: var(--paper); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 @media (max-width: 767px) { .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Page end ----------
+   The ink band a reading page ends on (components/page-end.tsx): what to do next, one primary
+   button, one text link. It sits on the footer, with a rule between them. */
+.page-end { padding: 48px 0 52px; border-bottom: 1px solid rgb(245 247 250 / 0.2); }
+.page-end-row { display: grid; gap: 24px 48px; align-items: center; }
+.page-end-h { max-width: 20em; font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem); line-height: 1.15; color: var(--paper); }
+.page-end-p { max-width: 36em; margin-top: 8px; font-size: 1.0625rem; line-height: 1.5; color: var(--on-night-2); }
+.page-end-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-bottom: 4px; }
+/* "Start lesson 1" on the server, "Continue 2.3" after load: the same box either way. */
+.start-cta { min-width: 11.5rem; }
+@media (min-width: 900px) {
+  .page-end { padding: 64px 0 68px; }
+  .page-end-row { grid-template-columns: minmax(0, 1fr) auto; }
+}
 
 /* ---------- Route progress bar ---------- */
 .route-bar { position: fixed; top: 0; left: 0; z-index: 400; height: 3px; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); opacity: 0; pointer-events: none; }

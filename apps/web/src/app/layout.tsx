@@ -5,10 +5,12 @@ import { ProgressProvider } from "@/components/progress";
 import { RouteFade } from "@/components/route-fade";
 import { RouteProgress } from "@/components/route-progress";
 import { FooterGate } from "@/components/footer-gate";
+import { PageEnd } from "@/components/page-end";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 import "./site.css";
 import "./chrome.css";
+import "./v5.css";
 
 // Four faces, only the weights DESIGN.md lists.
 // Schibsted Grotesk: headings. Atkinson Hyperlegible Next: everything you read or press.
@@ -83,6 +85,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main id="main">
             <RouteFade>{children}</RouteFade>
           </main>
+          <PageEnd />
           <FooterGate>
             <SiteFooter />
           </FooterGate>

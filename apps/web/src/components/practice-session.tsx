@@ -13,6 +13,7 @@ import {
   resolveReviewKey,
 } from "@neuronaut/core";
 import { PipSticker, Sheet } from "./notebook";
+import { StartCta } from "./onboarding/start-cta";
 import { useProgress } from "./progress";
 import { Runner, type RunItem } from "./runner";
 
@@ -56,6 +57,7 @@ export function PracticeSession() {
         </p>
       </header>
 
+      <div className="deck-row">
       <div className="deck">
         <Sheet className="index-card" data-stack={ready ? Math.min(2, Math.max(0, queue.length - 1)) : 0}>
           {changes ? (
@@ -103,8 +105,9 @@ export function PracticeSession() {
               <h2>Finish a lesson to open practice</h2>
               <p className="deck-sub">Practice only uses lessons you have finished, so it never spoils a new one.</p>
               <div className="deck-actions">
-                <Link className="btn btn-primary btn-lg" href="/learn">
-                  Go to lessons
+                <StartCta />
+                <Link className="link deck-link" href="/practice/flashcards">
+                  Try flashcards now
                 </Link>
               </div>
             </>
@@ -112,9 +115,36 @@ export function PracticeSession() {
           <PipSticker pose={changes ? "happy" : "idle"} size={72} rotate={5} className="deck-pip" />
         </Sheet>
         <p className="study-keys">Keys: 1 to 4 or A to D pick an answer. Enter checks it, then moves to the next card.</p>
-        <p className="deck-more">
-          Other ways to study: <Link href="/practice/flashcards">Flashcards</Link> and <Link href="/practice/match">Match</Link>.
-        </p>
+      </div>
+      <aside className="panel deck-side" aria-labelledby="pr-more">
+        <h2 id="pr-more">Other ways to study</h2>
+        <ul>
+          <li>
+            <strong>
+              <Link className="link" href="/practice/flashcards">
+                Flashcards
+              </Link>
+            </strong>
+            Flip through every lesson&rsquo;s big ideas. Open from day one.
+          </li>
+          <li>
+            <strong>
+              <Link className="link" href="/practice/match">
+                Match
+              </Link>
+            </strong>
+            Pair terms with their meaning against the clock.
+          </li>
+          <li>
+            <strong>
+              <Link className="link" href="/review">
+                Review
+              </Link>
+            </strong>
+            The questions you missed, on the day they&rsquo;re due.
+          </li>
+        </ul>
+      </aside>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 /* Neuronaut v4: "Show your work" (/DESIGN.md).
-   A student's notebook: flat cool paper, white quad-ruled sheets, ink text, one orange (Pip),
+   A student's notebook: cool ruled paper, white quad-ruled sheets, ink text, one orange (Pip),
    red pen, highlighter and ballpoint. Light only: paper has no dark mode.
    The first block is the real palette. Everything after "Legacy aliases" maps the names the app
    screens already use onto it, so they keep working until each screen is migrated. */
@@ -27,6 +27,9 @@
   --paper: #f5f7fa;          /* page background */
   --sheet: #ffffff;          /* notebook sheets and cards */
   --grid: #d3e0ee;           /* quad rule, on .sheet only */
+  --ruled: #e0e9f3;          /* the page's own ruled lines: the grid blue, lighter. Every text colour used on the bare page is >= 4.5:1 even on a line (pip-deep 4.5, graphite 5.6) */
+  --ruled-gap: 32px;
+  --page-margin: 10px;       /* the page's red margin line, from the left edge: always in the gutter */
   --margin: #f2a0a8;         /* red margin line on sheets */
   --ink: #14171c;            /* text, dark bands, button lip */
   --graphite: #545b66;       /* secondary text: 6.4:1 on paper */
@@ -46,8 +49,17 @@
   --ok-tint: #e6f2ea;
   --ok-deep: #165a2a;
   --highlighter-tint: #fff8d1;
-  --rule: rgb(20 23 28 / 0.12);       /* 1px sheet border, thin ink rules */
-  --rule-strong: rgb(20 23 28 / 0.28);
+  /* ---- Surfaces (four, used everywhere) ----
+     1. --paper: the page.  2. --panel / --panel-warm: a tinted block for a group of facts or one
+     next step.  3. --sheet: white quad-ruled notebook paper (.sheet).  4. --ink: a dark band (.band).
+     Edges are always ink, never white: --edge-ink outlines a surface (3.8:1 or more on paper, sheet
+     and both panels), --rule-strong divides rows (2.5:1), --rule is a hairline inside a surface.
+     Controls you press keep their solid 2px --ink border. */
+  --panel: #e4ebf4;          /* cool blue-grey from the grid hue: ink 15.0:1, graphite 5.7:1, ballpoint 6.9:1, pip-deep 4.6:1 */
+  --panel-warm: #ffeddf;     /* Pip's tint: ink 15.8:1, graphite 6.0:1, pip-deep 4.9:1 */
+  --edge-ink: rgb(20 23 28 / 0.55);
+  --rule: rgb(20 23 28 / 0.22);
+  --rule-strong: rgb(20 23 28 / 0.4);
 
   /* ---- Legacy aliases (app screens still use these names) ---- */
   --ink-2: var(--graphite);
@@ -155,7 +167,7 @@
   --radius-sm: var(--r-inner);
 
   /* No soft blurred shadows. Depth is a hard edge. */
-  --sh-sheet: 0 1px 0 rgb(20 23 28 / 0.08);
+  --sh-sheet: 0 2px 0 rgb(20 23 28 / 0.22);
   --sh-1: var(--sh-sheet);
   --sh-2: 0 2px 0 rgb(20 23 28 / 0.12);
   --sh-3: 0 4px 0 rgb(20 23 28 / 0.15);
@@ -186,9 +198,15 @@
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* The page is ruled notebook paper: a 1px line every 32px, drawn as one tiled gradient so every
+   line lands on a whole pixel, and one red margin line down the left gutter (body::before). Sheets,
+   panels, the nav and the ink bands are opaque and sit on top of it. This is the paper, not a
+   decoration: it is the only gradient on the page background (DESIGN.md). */
 body {
   margin: 0;
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: linear-gradient(to bottom, transparent calc(var(--ruled-gap) - 1px), var(--ruled) calc(var(--ruled-gap) - 1px));
+  background-size: 100% var(--ruled-gap);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: clamp(16px, 0.2vw + 15.3px, 17px);
@@ -198,6 +216,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
+body::before { content: ""; position: fixed; z-index: -1; top: 0; bottom: 0; left: var(--page-margin); width: 1px; background: var(--margin); pointer-events: none; }
+/* The line stays clear of the text: half the gutter until the page is wide enough for a real margin. */
+@media (min-width: 800px) { :root { --page-margin: 20px; } }
+@media (min-width: 1400px) { :root { --page-margin: 56px; } }
+@media print { body { background-image: none; } body::before { display: none; } }
 img { display: block; max-width: 100%; height: auto; }
 /* Link/Text: ballpoint. Links inside running text are always underlined (never colour alone). */
 a { color: var(--ballpoint); text-decoration: none; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
@@ -247,7 +270,7 @@ html, body { overflow-x: clip; }
 
 /* ----- Sheet -----
    White notebook paper: 24px quad rule and a red margin line. Only for the few surfaces the spec
-   names (questions, honor code, lesson frame, planner). The page itself stays flat paper. */
+   names (questions, honor code, lesson frame, planner). The page itself is ruled, not quad-ruled. */
 .sheet {
   --sheet-margin: 56px;
   position: relative;
@@ -258,11 +281,29 @@ html, body { overflow-x: clip; }
     linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
   background-size: 100% 100%, 24px 24px, 24px 24px;
   background-position: 0 0, -1px -1px, -1px -1px;
-  border: 1px solid var(--rule);
+  border: 1.5px solid var(--edge-ink);
   border-radius: var(--r-sheet);
   box-shadow: var(--sh-sheet);
 }
 @media (max-width: 767px) { .sheet { --sheet-margin: 28px; } }
+
+/* ----- Panel -----
+   A tinted block on the page: a group of facts, a setting, or the one next step. Flat colour, a
+   firm ink edge, the same 2px corner as a sheet. Never white on grey, never a soft shadow. */
+.panel {
+  background: var(--panel); color: var(--ink);
+  border: 1.5px solid var(--edge-ink); border-radius: var(--r-sheet);
+  padding: var(--s-5);
+}
+.panel-warm { background: var(--panel-warm); }
+@media (min-width: 768px) { .panel { padding: var(--s-6) var(--s-8); } }
+
+/* ----- Band -----
+   Full-bleed ink, paper text: the footer and the "what to do next" block that ends a page.
+   Focus rings inside are highlighter yellow (14:1 on ink). */
+.band { background: var(--ink); color: var(--paper); }
+.band :focus-visible { outline-color: var(--highlighter); }
+.band a:not(.btn) { color: var(--paper); }
 
 /* ----- Buttons -----
    Button/Primary: Pip orange, ink text, 2px ink border, a solid ink lip. Pressing moves the face

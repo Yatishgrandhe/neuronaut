@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { allLessons, dayKey, levelForXp, modules, nextLesson, visibleStreak } from "@neuronaut/core";
+import { allLessons, dayKey, levelForXp, visibleStreak } from "@neuronaut/core";
 import { Wordmark } from "./brand";
+import { useStartTarget } from "./onboarding/start-cta";
+import { useOnboarding } from "./onboarding/store";
 import { useProgress } from "./progress";
 
 const NAV = [
@@ -15,15 +17,6 @@ const NAV = [
   { href: "/dashboard", label: "Progress" },
   { href: "/about", label: "About" },
 ];
-
-/** "2.3" for a lesson: unit number, then its place in the unit. */
-function lessonNumber(id: string): string {
-  for (let m = 0; m < modules.length; m++) {
-    const l = modules[m].lessons.findIndex((x) => x.id === id);
-    if (l >= 0) return `${m + 1}.${l + 1}`;
-  }
-  return "";
-}
 
 /** Streak and XP as plain numbers, in the phone menu only. Nothing for a first-time visitor. */
 function MenuStats() {
@@ -39,10 +32,14 @@ function MenuStats() {
   );
 }
 
-/** Sticky 64px paper bar. A 1px rule appears once the page has scrolled 8px. */
+/**
+ * Sticky bar. On inner pages: the 64px paper bar, with a 1px rule once the page has scrolled 8px.
+ * On the home page (v5): a floating white pill in a transparent 76px header. The header's height is
+ * fixed from the server HTML on, so nothing shifts; only the pill's shadow changes on scroll.
+ */
 export function Header() {
   const path = usePathname();
-  const { state, ready } = useProgress();
+  const start = useStartTarget();
   const [scrolled, setScrolled] = useState(false);
   const [heroCtaGone, setHeroCtaGone] = useState(false);
   const [open, setOpen] = useState(false);
@@ -78,17 +75,19 @@ export function Header() {
   }, [open]);
 
   if (path.startsWith("/lesson/") || path.startsWith("/lab")) return null; // focused lesson mode; the lab draws its own nav
-  // The server (and the first client render) always says "Start lesson 1"; a returning visitor's
-  // "Continue 2.3" swaps in after mount. The button has a fixed minimum width, so nothing shifts.
-  const started = ready && Object.keys(state.lessons).length > 0;
-  const next = (started ? nextLesson(state) : undefined) ?? allLessons[0];
-  const startLabel = started && next.id !== allLessons[0].id ? `Continue ${lessonNumber(next.id)}` : "Start lesson 1";
+  if (path === "/start") return <SetupHeader />; // focused setup: wordmark and one way out
+  // The server (and the first client render) always says "Start lesson 1" and points at /start
+  // (setup). A returning visitor's "Continue 2.3", or the straight lesson link for someone who has
+  // done setup, swaps in after mount. The button has a fixed minimum width, so nothing shifts.
+  const startLabel = start.label;
+  const startHref = start.href;
   // One primary action per screen: the dashboard's "Next" card already says what to do.
   const showStart = path === "/dashboard" ? false : path !== "/" || heroCtaGone;
+  const home = path === "/";
 
   return (
     <>
-      <header className="site-header" data-scrolled={scrolled || open}>
+      <header className={home ? "site-header v5 v5-nav" : "site-header"} data-scrolled={scrolled || open}>
         <div className="wrap header-row">
           <Link href="/" className="brand-link" id="nav-logo" aria-label="Neuronaut home" onClick={() => setOpen(false)}>
             <Wordmark size={28} />
@@ -102,7 +101,7 @@ export function Header() {
           </nav>
           <div className="header-right">
             <Link
-              href={`/lesson/${next.id}`}
+              href={startHref}
               className="btn btn-primary btn-sm nav-start"
               data-show={showStart}
               tabIndex={showStart ? undefined : -1}
@@ -128,7 +127,7 @@ export function Header() {
 
       {/* Full-screen menu sheet. */}
       {open && (
-        <div id="menu-sheet" className="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+        <div id="menu-sheet" className={home ? "menu-sheet v5" : "menu-sheet"} role="dialog" aria-modal="true" aria-label="Menu">
           <nav aria-label="Menu" className="wrap menu-links">
             {NAV.map(({ href, label }, i) => (
               <div key={href} className="menu-link" style={{ "--i": i } as React.CSSProperties}>
@@ -140,12 +139,43 @@ export function Header() {
           </nav>
           <div className="wrap menu-foot">
             <MenuStats />
-            <Link className="btn btn-primary btn-lg btn-block" href={`/lesson/${next.id}`} onClick={() => setOpen(false)}>
+            <Link className="btn btn-primary btn-lg btn-block" href={startHref} onClick={() => setOpen(false)}>
               {startLabel}
             </Link>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * /start: the bar is only the wordmark and "Skip setup", which goes straight to lesson 1.1 and
+ * remembers that setup was skipped. usePathname is known while the server renders this static
+ * route, so the full nav is never drawn first and nothing shifts.
+ */
+function SetupHeader() {
+  const ob = useOnboarding();
+  const start = useStartTarget();
+  const leaving = ob.ready && (ob.state.done || start.started);
+  return (
+    <header className="site-header setup-header v5 v5-nav v5-setup">
+      <div className="wrap header-row">
+        <Link href="/" className="brand-link" aria-label="Neuronaut home">
+          <Wordmark size={28} />
+        </Link>
+        <div className="header-right">
+          {leaving ? (
+            <Link href="/learn" className="btn-secondary setup-skip">
+              The course
+            </Link>
+          ) : (
+            <Link href={`/lesson/${allLessons[0].id}`} className="btn-secondary setup-skip" onClick={() => ob.finish({ skipped: true })}>
+              Skip setup
+            </Link>
+          )}
+        </div>
+      </div>
+    </header>
   );
 }

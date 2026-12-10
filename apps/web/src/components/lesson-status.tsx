@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { isLessonUnlocked } from "@neuronaut/core";
+import { lessonIndex } from "./home-sky/content";
 import { useProgress } from "./progress";
 
 export function LessonStatus({ lessonId }: { lessonId: string }) {
@@ -10,7 +11,7 @@ export function LessonStatus({ lessonId }: { lessonId: string }) {
   if (!ready) return <span className="lesson-cta-placeholder skel" aria-hidden />;
   if (rec)
     return (
-      <Link className="btn btn-ghost" href={`/lesson/${lessonId}`}>
+      <Link className="btn-secondary" href={`/lesson/${lessonId}`}>
         Practice again
       </Link>
     );
@@ -20,7 +21,7 @@ export function LessonStatus({ lessonId }: { lessonId: string }) {
     );
   return (
     <Link className="btn btn-spark" href={`/lesson/${lessonId}`}>
-      Start
+      Start {lessonIndex[lessonId]?.n ?? "lesson"}
     </Link>
   );
 }

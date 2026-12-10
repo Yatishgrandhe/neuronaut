@@ -24,12 +24,12 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
   },
   {
     topic: "Hero",
-    choice: "The headline, one button, and beside them the real first question of lesson 1.1 on a notebook sheet, which you can answer in place. Behind the sheet is a 1960 U.S. Navy photo of the Mark I Perceptron, an early machine that learned to recognise letters. The headline is plain text that paints on the first frame; only the highlighter behind two words moves.",
-    why: "Strong learning sites put the product in the hero, so ours is a working question rather than decoration. The photo is real history, credited, and says that this subject is older and more ordinary than the hype suggests.",
+    choice: "A plain headline, one button and the first setup question on the left; on the right, a small stack of real lesson cards, with the first question of lesson 1.1 in front, which you can answer in place. The headline is plain text that paints on the first frame.",
+    why: "Strong learning sites put the product near the top, so the picture in the hero is the product itself, working, rather than decoration. Asking what brings you here on the first screen means setup starts with one tap and never asks it twice. The 1960 Mark I Perceptron photo, real and credited history, now sits on the first unit's card.",
   },
   {
     topic: "Layout",
-    choice: "A home page in eight parts: the hero, a fine / not fine honor code, a walkthrough of one lesson, the whole course as a table of contents, an example conversation with Pip, a seven-day review planner, a short note on why we made it, and the questions people ask.",
+    choice: "A home page in eight parts: the hero, four facts about the course, Learn / Practice / Ask Pip tabs over one working demo, three unit cards, a fine / not fine honor code, a seven-day review planner, the questions people ask with a short note on why we made it, and one closing button.",
     why: "Each part answers one question a new visitor has. We avoided made-up testimonials, user counts, logo bars and rows of identical cards because Neuronaut is free and new, and because those say nothing about it.",
   },
   {

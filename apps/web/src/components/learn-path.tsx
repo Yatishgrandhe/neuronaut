@@ -15,6 +15,8 @@ import {
 import { GOALS, useDailyGoal } from "./daily-goal";
 import { units } from "./home-sky/content";
 import { Mark, RedPen } from "./notebook";
+import { buildPlan, goalLabel } from "./onboarding/plan";
+import { useOnboarding } from "./onboarding/store";
 import { useProgress } from "./progress";
 import "../app/syllabus.css";
 import "../app/path.css";
@@ -29,9 +31,31 @@ export function LearnPath() {
   const today = ready ? dayKey() : "1970-01-01";
   const current = ready ? nextLesson(state) : undefined;
   const started = Object.keys(state.lessons).length > 0;
+  // The goal picked in /start. It only adds a tag and a line of copy: which lessons are open is
+  // still decided by isLessonUnlocked alone.
+  const ob = useOnboarding();
+  const plan = ob.ready ? buildPlan(ob.state) : null;
+  const goal = plan ? goalLabel(plan.goal) : null;
 
   return (
     <div className="learn-sy">
+      <p className="sy-goalnote">
+        {plan && goal ? (
+          <>
+            <strong>Your goal: {goal}.</strong> Lessons marked &ldquo;goal&rdquo; matter most for it; your focus is Unit {plan.focus.n}.{" "}
+            <Link className="link" href="/start">
+              Change
+            </Link>
+          </>
+        ) : (
+          <>
+            No goal set yet. Two minutes of setup marks the lessons that matter most for you.{" "}
+            <Link className="link" href="/start">
+              Set up
+            </Link>
+          </>
+        )}
+      </p>
       {units.map((u) => {
         const { done, total } = moduleProgress(state, u.id);
         return (
@@ -75,7 +99,14 @@ export function LearnPath() {
                 const level = rec ? masteryLabel(masteryOf(state, l.id, today)) : null;
                 const cells = (
                   <>
-                    <span className="sy-n num">{l.n}</span>
+                    <span className="sy-n num">
+                      {l.n}
+                      {plan?.tagged.includes(l.id) ? (
+                        <span className="sy-goal">
+                          goal<span className="visually-hidden">: matters most for your goal</span>
+                        </span>
+                      ) : null}
+                    </span>
                     <span className="sy-main">
                       <span className="sy-t">{l.title}</span>
                       <span className="sy-o">{l.summary}</span>

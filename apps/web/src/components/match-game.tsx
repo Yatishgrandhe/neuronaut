@@ -138,8 +138,11 @@ export function MatchGame() {
             <button type="button" className="btn btn-primary btn-lg" onClick={reset}>
               New round
             </button>
-            <Link className="btn btn-ghost btn-lg" href="/practice/flashcards">
+            <Link className="btn-secondary" href="/practice/flashcards">
               Flashcards
+            </Link>
+            <Link className="btn-secondary" href="/learn">
+              Back to the course
             </Link>
           </div>
         </section>

@@ -47,7 +47,7 @@ export type SampleQuestion = {
   total: number;
 };
 
-function pickQuestion(lessonId: string, questionId: string): SampleQuestion {
+export function pickQuestion(lessonId: string, questionId: string): SampleQuestion {
   const mi = modules.findIndex((m) => m.lessons.some((l) => l.id === lessonId));
   const mod = modules[mi];
   const li = mod ? mod.lessons.findIndex((l) => l.id === lessonId) : -1;

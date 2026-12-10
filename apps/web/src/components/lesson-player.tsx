@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   completeLesson,
+  dayKey,
+  dueReviewKeys,
   getLesson,
   getModule,
   isLessonUnlocked,
@@ -103,7 +105,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
           </article>
           <div className="read-actions">
             {card > 0 && (
-              <button type="button" className="btn btn-ghost btn-lg" onClick={() => setCard(card - 1)}>
+              <button type="button" className="btn-secondary read-back" onClick={() => setCard(card - 1)}>
                 Back
               </button>
             )}
@@ -140,6 +142,10 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   const hasNext = Boolean(outcome?.next && outcome.next.id !== lesson.id);
   const usedFreeze = streakEv?.type === "streak" && streakEv.usedFreeze;
   const bestCombo = outcome?.meta.bestCombo ?? 0;
+  // Read-only: how many review cards are due right now (a question missed in this lesson is due today).
+  const due = dueReviewKeys(state, dayKey()).length;
+  const nextN = hasNext ? (lessonIndex[outcome!.next!.id]?.n ?? "") : "";
+  const nextMin = hasNext ? lessonIndex[outcome!.next!.id]?.minutes : undefined;
 
   return (
     <div className="done-screen">
@@ -224,20 +230,40 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
           </section>
         )}
 
+        {/* One clear next step: the next lesson, else the reviews that are due, else the course.
+            Everything else is a text link. */}
         <div className="done-actions">
+          <p className="done-next">
+            {hasNext ? "Keep going" : due ? "One thing left today" : "That was the last lesson"}
+            <span>
+              {hasNext
+                ? `Lesson ${nextN}${nextMin ? `, about ${nextMin} minutes` : ""}.${due ? ` Or clear the ${due} review card${due > 1 ? "s" : ""} from today first.` : ""}`
+                : due
+                  ? `${due} review card${due > 1 ? "s are" : " is"} due. Reviewing the same day is what makes it stick.`
+                  : "Practice and Review keep it from fading."}
+            </span>
+          </p>
           {hasNext ? (
             <Link className="btn btn-primary btn-lg" href={`/lesson/${outcome!.next!.id}`}>
               Next: {outcome!.next!.title}
             </Link>
-          ) : null}
-          <Link className={`btn btn-lg ${hasNext ? "btn-ghost" : "btn-primary"}`} href="/learn">
-            Back to the course
-          </Link>
-          {pct < 100 && (
-            <Link className="btn btn-ghost btn-lg" href="/review">
-              Review mistakes
+          ) : due ? (
+            <Link className="btn btn-primary btn-lg" href="/review">
+              Review {due} due
+            </Link>
+          ) : (
+            <Link className="btn btn-primary btn-lg" href="/practice">
+              Practise what you know least
             </Link>
           )}
+          {hasNext && due ? (
+            <Link className="btn-secondary" href="/review">
+              Review {due} due
+            </Link>
+          ) : null}
+          <Link className="btn-secondary" href="/learn">
+            Back to the course
+          </Link>
         </div>
       </div>
     </div>

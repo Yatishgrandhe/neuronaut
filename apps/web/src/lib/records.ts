@@ -47,7 +47,7 @@ export const ASSETS: Asset[] = [
     creator: "U.S. Navy / National Museum of the U.S. Navy",
     source: "https://commons.wikimedia.org/wiki/File:330-PSA-80-60_(USN_710739)_(20897323365).jpg",
     license: "Public domain (work of the U.S. Navy, released June 24, 1960)",
-    howUsed: "Taped-in photo beside the question in the home-page hero. Resized to 900 x 706 px and converted to an ink-and-paper duotone (webp and jpg).",
+    howUsed: "Illustration on the \"How AI Works\" unit card on the home page (900 x 706 px WebP), with its credit on the card. It was the full-screen home hero until December 10, 2026.",
     permission: "No permission required for a public-domain U.S. government work; credited on the home page and in the footer.",
   },
   {

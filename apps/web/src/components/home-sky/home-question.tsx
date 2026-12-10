@@ -9,11 +9,12 @@ import type { SampleQuestion } from "./content";
  * The answer state and keyboard behaviour of one multiple-choice question, shared by every drawing
  * of it. The options are a radio group with one tab stop: arrow keys, Home and End move focus
  * without answering (this is a quiz, so moving must not commit); Enter or Space answers; so do the
- * keys 1-4 and A-D while focus is in the group.
+ * keys 1-4 and A-D while focus is in the group. `initialPick` restores an answer given earlier
+ * (the /start warm-up, when you step back to a question).
  */
-export function useQuestion(q: SampleQuestion) {
-  const [pick, setPick] = useState<number | null>(null);
-  const [focusIx, setFocusIx] = useState(0);
+export function useQuestion(q: SampleQuestion, initialPick: number | null = null) {
+  const [pick, setPick] = useState<number | null>(initialPick);
+  const [focusIx, setFocusIx] = useState(initialPick ?? 0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId();
   const done = pick !== null;

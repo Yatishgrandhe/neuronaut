@@ -23,6 +23,8 @@ import {
 import { BadgeGlyph } from "./badge";
 import { units } from "./home-sky/content";
 import { Mark, Note, RedPen } from "./notebook";
+import { goalLabel } from "./onboarding/plan";
+import { useOnboarding } from "./onboarding/store";
 import { useProgress } from "./progress";
 
 const EPOCH = new Date(0);
@@ -35,6 +37,10 @@ export function Dashboard() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [isSample, setIsSample] = useState(false);
+  const ob = useOnboarding();
+  const goal = ob.ready ? goalLabel(ob.state.goal) : null;
+  // A first visit goes through setup; once that's done (or skipped) the button is the lesson itself.
+  const needsSetup = !(ob.ready && ob.state.done);
   useEffect(() => {
     const id = requestAnimationFrame(() => setIsSample(localStorage.getItem(SAMPLE_FLAG) === "1"));
     return () => cancelAnimationFrame(id);
@@ -91,7 +97,7 @@ export function Dashboard() {
       {/* Progress loads from this device after hydration. This block keeps the height of the "Next"
           row plus the sample-progress link at all times, so the summary below doesn't jump (CLS). */}
       <div className="dash-lead-skel">
-        {rec ? <NextUp rec={rec} /> : null}
+        {rec ? <NextUp rec={rec} setup={lessonsDone === 0 && needsSetup} /> : null}
         {ready && lessonsDone === 0 ? (
           <p className="dash-sample">
             <button
@@ -108,6 +114,25 @@ export function Dashboard() {
           </p>
         ) : null}
       </div>
+
+      {/* Always one line (two on a phone), so the summary below never moves when the goal loads. */}
+      <p className="dash-goal">
+        {goal ? (
+          <>
+            <strong>Your goal:</strong> {goal}.{" "}
+            <Link className="link" href="/start">
+              Change
+            </Link>
+          </>
+        ) : (
+          <>
+            <strong>Your goal:</strong> not set yet.{" "}
+            <Link className="link" href="/start">
+              Set one up
+            </Link>
+          </>
+        )}
+      </p>
 
       <section aria-label="Summary">
         <dl className="dash-top">
@@ -332,14 +357,16 @@ export function Dashboard() {
   );
 }
 
-function NextUp({ rec }: { rec: ReturnType<typeof recommendNext> }) {
+function NextUp({ rec, setup }: { rec: ReturnType<typeof recommendNext>; setup?: boolean }) {
   const body =
     rec.kind === "review"
       ? { title: `${rec.count} question${rec.count > 1 ? "s" : ""} due for review`, why: "Reviewing on the day it's due is what makes it stick.", href: "/review", cta: "Start review" }
       : rec.kind === "practice"
         ? { title: `Practise ${rec.lesson.title}`, why: `Your mastery there is ${Math.round(rec.mastery * 100)}%, your lowest.`, href: "/practice", cta: "Practise now" }
         : rec.kind === "lesson"
-          ? { title: rec.lesson.title, why: `Next new lesson, about ${rec.lesson.minutes} minutes.`, href: `/lesson/${rec.lesson.id}`, cta: "Start lesson" }
+          ? setup
+            ? { title: rec.lesson.title, why: `Two minutes of setup with Pip, then this lesson: about ${rec.lesson.minutes} minutes.`, href: "/start", cta: "Start lesson 1" }
+            : { title: rec.lesson.title, why: `Next new lesson, about ${rec.lesson.minutes} minutes.`, href: `/lesson/${rec.lesson.id}`, cta: "Start lesson" }
           : { title: "Everything is mastered", why: "Come back in a week: practice will bring back anything you start to forget.", href: "/learn", cta: "Browse lessons" };
   return (
     <section className="next-up" aria-labelledby="next-h">

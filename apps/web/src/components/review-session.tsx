@@ -6,6 +6,7 @@ import { completeReview, dayKey, dueReviewKeys, resolveReviewKey } from "@neuron
 import { Planner } from "./home-v4/planner";
 import { lessonIndex } from "./home-sky/content";
 import { Note, PipSticker, Sheet } from "./notebook";
+import { StartCta, useStartTarget } from "./onboarding/start-cta";
 import { useProgress } from "./progress";
 import { Runner, type RunItem } from "./runner";
 
@@ -13,6 +14,7 @@ export function ReviewSession() {
   const { state, setState, ready } = useProgress();
   const [items, setItems] = useState<RunItem[] | null>(null);
   const [earned, setEarned] = useState<number | null>(null);
+  const start = useStartTarget();
 
   const due = ready ? dueReviewKeys(state, dayKey()) : [];
   const waiting = Object.values(state.review).filter((r) => !due.includes(r.key));
@@ -49,6 +51,7 @@ export function ReviewSession() {
         </p>
       </header>
 
+      <div className="deck-row">
       <div className="deck">
         <Sheet className="index-card" data-stack={ready ? Math.min(2, Math.max(0, batch.length - 1)) : 0}>
           {earned !== null && (
@@ -95,21 +98,57 @@ export function ReviewSession() {
                   "Any question you miss in a lesson or in practice shows up here the same day, then again after 1, 3, 7 and 16 days."
                 )}
               </p>
+              {/* One next step: the next lesson (setup first on a first visit), or practice once
+                  every lesson is done. The other route is a text link. */}
               <div className="deck-actions">
-                {Object.keys(state.lessons).length ? (
+                {start.finished ? (
                   <Link className="btn btn-primary btn-lg" href="/practice">
                     Practise instead
                   </Link>
+                ) : (
+                  <StartCta />
+                )}
+                {start.started && !start.finished ? (
+                  <Link className="link deck-link" href="/practice">
+                    Practise instead
+                  </Link>
+                ) : !start.started ? (
+                  <Link className="link deck-link" href="/learn">
+                    See the course
+                  </Link>
                 ) : null}
-                <Link className={`btn btn-lg ${Object.keys(state.lessons).length ? "btn-ghost" : "btn-primary"}`} href="/learn">
-                  Keep learning
-                </Link>
               </div>
             </>
           )}
           <PipSticker pose={due.length ? "think" : "happy"} size={72} rotate={5} className="deck-pip" />
         </Sheet>
         <p className="study-keys">Keys: 1 to 4 or A to D pick an answer. Enter checks it, then moves to the next card.</p>
+      </div>
+      <aside className="panel deck-side" aria-labelledby="rv-how">
+        <h2 id="rv-how">How a card gets here</h2>
+        <ol>
+          <li>
+            <strong>You miss a question.</strong> In a lesson or in practice. It&rsquo;s filed here the same day.
+          </li>
+          <li>
+            <strong>You get it right.</strong> It moves out: 1 day, then 3, 7 and 16.
+          </li>
+          <li>
+            <strong>Five in a row.</strong> Right on the first try five times and the card is mastered.
+          </li>
+        </ol>
+        <p className="deck-side-links">
+          <Link className="link" href="/practice">
+            Practice
+          </Link>
+          <Link className="link" href="/practice/flashcards">
+            Flashcards
+          </Link>
+          <Link className="link" href="/dashboard">
+            My progress
+          </Link>
+        </p>
+      </aside>
       </div>
 
       {ready && Object.keys(state.review).length > 0 ? (
