@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fredoka, Lexend } from "next/font/google";
+import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, Schibsted_Grotesk, Shantell_Sans } from "next/font/google";
 import { Header } from "@/components/header";
 import { ProgressProvider } from "@/components/progress";
 import { RouteFade } from "@/components/route-fade";
@@ -10,9 +10,48 @@ import "./globals.css";
 import "./site.css";
 import "./chrome.css";
 
-// Fredoka (display): headings, buttons, chips, numbers. Lexend (text): everything you read. Both variable.
-const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka", display: "swap" });
-const lexend = Lexend({ subsets: ["latin"], variable: "--font-lexend", display: "swap" });
+// Four faces, only the weights DESIGN.md lists.
+// Schibsted Grotesk: headings. Atkinson Hyperlegible Next: everything you read or press.
+// Shantell Sans: handwritten notes and captions. Atkinson Hyperlegible Mono: numbers.
+// Fallbacks: each face names a metric-matched local fallback declared in globals.css ("... Fallback").
+// next/font has no metrics for the two Atkinson faces, and its one-size fallback for Schibsted and
+// Shantell is measured at regular weight, so we size them ourselves per weight (no layout shift on swap).
+const schibsted = Schibsted_Grotesk({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-schibsted",
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Schibsted Fallback"],
+});
+const atkinson = Atkinson_Hyperlegible_Next({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-atkinson",
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Atkinson Next Fallback"],
+});
+// Notes and numbers are never the first thing read, so they don't compete with the headline for bandwidth.
+const shantell = Shantell_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-shantell",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["Shantell Fallback"],
+});
+const atkinsonMono = Atkinson_Hyperlegible_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-atkinson-mono",
+  display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  fallback: ["Atkinson Mono Fallback"],
+});
 
 export const metadata: Metadata = {
   title: {
@@ -25,16 +64,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#131127" },
-  ],
+  themeColor: "#f5f7fa",
+  colorScheme: "light",
   viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${fredoka.variable} ${lexend.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${schibsted.variable} ${atkinson.variable} ${shantell.variable} ${atkinsonMono.variable}`} suppressHydrationWarning>
       {/* Extensions sometimes add attributes to <body>; don't treat that as a mismatch. */}
       <body suppressHydrationWarning>
         <a className="skip" href="#main">

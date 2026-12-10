@@ -1,37 +1,12 @@
-"use client";
-
-import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
 import { modules } from "@neuronaut/core";
-import { Mark } from "@/components/brand";
-import "../app/home-end.css";
+import { WORK_LOG } from "@/lib/records";
 
-function subscribeDesktop(onChange: () => void) {
-  const mq = window.matchMedia("(min-width: 768px)");
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-}
-
-/** Desktop (>=768px) shows every column open and the headings as plain text. */
-function useIsDesktop() {
-  return useSyncExternalStore(
-    subscribeDesktop,
-    () => window.matchMedia("(min-width: 768px)").matches,
-    () => false,
-  );
-}
-
-type Col = { id: string; title: string; links: { href: string; label: string }[] };
+type Col = { title: string; links: { href: string; label: string }[] };
 
 const COLUMNS: Col[] = [
+  { title: "Learn", links: modules.map((m) => ({ href: `/learn/${m.id}`, label: m.title })) },
   {
-    id: "ft-learn",
-    title: "Learn",
-    links: modules.map((m) => ({ href: `/learn/${m.id}`, label: m.title })),
-  },
-  {
-    id: "ft-practice",
     title: "Practice",
     links: [
       { href: "/practice", label: "Practice" },
@@ -43,7 +18,6 @@ const COLUMNS: Col[] = [
     ],
   },
   {
-    id: "ft-about",
     title: "About",
     links: [
       { href: "/about", label: "About" },
@@ -52,68 +26,55 @@ const COLUMNS: Col[] = [
       { href: "/privacy", label: "Privacy" },
     ],
   },
+  {
+    title: "Records",
+    links: [
+      { href: "/sources", label: "Sources" },
+      { href: "/copyright-checklist", label: "Copyright checklist" },
+      { href: "/work-log", label: "Work log" },
+    ],
+  },
 ];
 
-function FooterColumn({ col, open, onToggle }: { col: Col; open: boolean; onToggle: () => void }) {
-  const isDesktop = useIsDesktop();
-  return (
-    <div className="ft-col" data-open={open}>
-      <h2 className="ft-h">
-        <button
-          type="button"
-          className="ft-toggle"
-          id={`${col.id}-btn`}
-          aria-expanded={isDesktop ? undefined : open}
-          aria-controls={`${col.id}-list`}
-          disabled={isDesktop}
-          onClick={onToggle}
-        >
-          {col.title}
-          <ChevronDown className="ft-chev" size={18} aria-hidden="true" />
-        </button>
-      </h2>
-      <ul className="ft-list" id={`${col.id}-list`}>
-        {col.links.map((l) => (
-          <li key={l.href}>
-            <Link href={l.href} className="ft-link">
-              {l.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+/** The newest work-log date, so "last updated" can't drift from the record. */
+const lastUpdatedIso = WORK_LOG.reduce((max, e) => (e.date > max ? e.date : max), WORK_LOG[0].date);
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const [y, m, d] = lastUpdatedIso.split("-").map(Number);
+const lastUpdated = `${MONTHS[m - 1]} ${d}, ${y}`;
 
+/** Full-bleed ink band: big wordmark, link columns, made-by line, last-updated date, image credit. */
 export function SiteFooter() {
-  const [open, setOpen] = useState<boolean[]>(() => COLUMNS.map(() => false));
-  const toggle = (i: number) => setOpen((cur) => cur.map((v, j) => (j === i ? !v : v)));
-
   return (
     <footer className="ft">
       <div className="wrap">
-        <div className="ft-cols">
-          {COLUMNS.map((col, i) => (
-            <FooterColumn key={col.id} col={col} open={open[i]} onToggle={() => toggle(i)} />
+        <p className="ft-wordmark" aria-hidden="true">
+          neuronaut
+        </p>
+        <nav className="ft-cols" aria-label="Footer">
+          {COLUMNS.map((col) => (
+            <div key={col.title} className="ft-col">
+              <h2 className="ft-h">{col.title}</h2>
+              <ul className="ft-list">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="ft-link">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </div>
-
+        </nav>
         <div className="ft-bottom">
-          <div className="ft-brand">
-            <Mark size={18} className="ft-mark" />
-            <span className="ft-copy">© 2026 Neuronaut</span>
-            <span className="ft-tag">Built to help students use AI honestly.</span>
-          </div>
-          <p className="ft-docs">
-            <Link className="ft-link" href="/sources">
-              Sources
-            </Link>
-            <Link className="ft-link" href="/copyright-checklist">
-              Copyright checklist
-            </Link>
-            <Link className="ft-link" href="/work-log">
-              Work log
-            </Link>
+          {/* TODO(owner): name the people who made Neuronaut here if you want to; /about names nobody yet. */}
+          <p>Neuronaut is free. Made by the Neuronaut team to help students use AI honestly.</p>
+          <p>
+            Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>.
+          </p>
+          <p>
+            Home page photo: Mark I Perceptron, 1960. U.S. Navy / National Museum of the U.S. Navy, public domain. Other
+            photos are credited on <Link href="/about#credits">About</Link>.
           </p>
         </div>
       </div>

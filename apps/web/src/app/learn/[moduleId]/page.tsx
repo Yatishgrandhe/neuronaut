@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, ExternalLink } from "lucide-react";
-import { getModule, lessonPhoto, modulePhoto, modules } from "@neuronaut/core";
-import { Photo } from "@/components/photo";
+import { getModule, modules } from "@neuronaut/core";
 import { LessonStatus } from "@/components/lesson-status";
+import "../../syllabus.css";
 
 export function generateStaticParams() {
   return modules.map((m) => ({ moduleId: m.id }));
@@ -15,45 +15,48 @@ export async function generateMetadata({ params }: PageProps<"/learn/[moduleId]"
   return m ? { title: m.title, description: m.description } : {};
 }
 
-export default async function ModulePage({ params }: PageProps<"/learn/[moduleId]">) {
+export default function ModulePage({ params }: PageProps<"/learn/[moduleId]">) {
+  // URL data is read inside Suspense, as on the lesson page.
+  return (
+    <Suspense>
+      <ModuleBody params={params} />
+    </Suspense>
+  );
+}
+
+async function ModuleBody({ params }: { params: PageProps<"/learn/[moduleId]">["params"] }) {
   const { moduleId } = await params;
   const m = getModule(moduleId);
   if (!m) notFound();
   const index = modules.indexOf(m);
 
   return (
-    <article className="module-page" data-color={m.color}>
-      <header className="module-hero">
-        <div className="wrap module-hero-inner">
-          <div className="module-hero-copy">
-            <Link href="/learn" className="back-link">
-              <ArrowLeft size={18} aria-hidden /> Learning path
-            </Link>
-            <p className="module-step num">Module {index + 1}</p>
-            <h1>{m.title}</h1>
-            <p className="lede">{m.description}</p>
-          </div>
-          <figure className="module-hero-photo">
-            <Photo name={modulePhoto[m.id]} width={800} height={600} priority sizes="(max-width: 900px) 100vw, 50vw" />
-          </figure>
+    <article className="module-page">
+      <header className="wrap module-hero">
+        <div className="module-hero-copy">
+          <Link href="/learn" className="back-link">
+            Back to the course
+          </Link>
+          <h1>
+            <span className="module-n">Unit {index + 1}</span> {m.title}
+          </h1>
+          <p className="lede">{m.description}</p>
         </div>
       </header>
 
       <div className="wrap module-body">
-        <ol className="lesson-list">
+        <ol className="sy-rows module-rows" aria-label={`Lessons in ${m.title}`}>
           {m.lessons.map((l, i) => (
-            <li key={l.id} className="lesson-row">
-              <Photo name={lessonPhoto[l.id]} width={240} height={180} sizes="160px" className="lesson-thumb" />
-              <div className="lesson-row-copy">
-                <ul className="lesson-meta num">
-                  <li>Lesson {i + 1}</li>
-                  <li>
-                    <Clock size={14} aria-hidden /> {l.minutes} min
-                  </li>
-                  <li>{l.exercises.length} questions</li>
-                </ul>
-                <h2>{l.title}</h2>
-                <p>{l.summary}</p>
+            <li key={l.id} className="module-row">
+              <span className="sy-n num">
+                {index + 1}.{i + 1}
+              </span>
+              <div className="sy-main">
+                <h2 className="sy-t">{l.title}</h2>
+                <p className="sy-o">{l.summary}</p>
+                <p className="module-meta">
+                  <span className="num">{l.minutes}</span> min · <span className="num">{l.exercises.length}</span> questions
+                </p>
               </div>
               <LessonStatus lessonId={l.id} />
             </li>
@@ -66,9 +69,7 @@ export default async function ModulePage({ params }: PageProps<"/learn/[moduleId
           <ul>
             {m.sources.map((s) => (
               <li key={s.url}>
-                <a href={s.url}>
-                  {s.label} <ExternalLink size={14} aria-hidden />
-                </a>
+                <a href={s.url}>{s.label}</a>
               </li>
             ))}
           </ul>

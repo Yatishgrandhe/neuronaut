@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const CHECKS = [
   "All lesson text and practice questions were written for Neuronaut; outside frameworks are linked, not copied.",
   "Every outside image, font and code library is listed below with its licence.",
-  "Photographers and NASA are credited where their images appear and on the About page.",
+  "Photographers, NASA and the U.S. Navy are credited where their images appear and on the About page.",
   "No music, sound or video from other creators is used.",
   "The only live AI text, Ask Pip\u2019s answers, is labelled on screen as AI-written.",
 ];

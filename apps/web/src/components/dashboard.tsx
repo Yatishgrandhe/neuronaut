@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Download, Dumbbell, Flame, Play, Repeat2, RotateCcw, Snowflake, Sparkles, Upload, Zap } from "lucide-react";
 import {
   BADGES,
   MAX_FREEZES,
   dayKey,
+  dueReviewKeys,
+  isLessonUnlocked,
   levelProgress,
   masteryLabel,
   masteryOf,
   moduleProgress,
-  modules,
-  weekDays,
+  nextLesson,
+  recentDays,
   recommendNext,
   sampleProgress,
   visibleStreak,
   weekXp,
+  type ProgressState,
 } from "@neuronaut/core";
 import { BadgeGlyph } from "./badge";
-import { Pip } from "./brand";
+import { units } from "./home-sky/content";
+import { Mark, Note, RedPen } from "./notebook";
 import { useProgress } from "./progress";
 
 const EPOCH = new Date(0);
@@ -45,14 +48,14 @@ export function Dashboard() {
 
   const lp = levelProgress(state.xp);
   const streak = ready ? visibleStreak(state, dayKey(now)) : 0;
-  const days = weekDays(state, now);
-  const maxDay = Math.max(20, ...days.map((d) => d.xp));
   const week = weekXp(state, now);
   const lessonsDone = Object.keys(state.lessons).length;
-  const totalLessons = modules.reduce((n, m) => n + m.lessons.length, 0);
+  const totalLessons = units.reduce((n, u) => n + u.lessons.length, 0);
   const earnedCount = BADGES.filter((b) => state.badges[b.id]).length;
   const today = dayKey(now);
   const rec = ready ? recommendNext(state, today) : null;
+  const dueKeys = ready ? dueReviewKeys(state, today) : [];
+  const upNext = ready ? nextLesson(state) : undefined;
 
   const download = () => {
     const blob = new Blob([exportJson()], { type: "application/json" });
@@ -66,16 +69,13 @@ export function Dashboard() {
 
   return (
     <div className="wrap dash">
-      <header className="page-head dash-head">
-        <div>
-          <h1>My progress</h1>
-          <p className="lede">
-            {lessonsDone === 0
-              ? "Finish your first lesson to start your streak and earn your first badge."
-              : `${lessonsDone} of ${totalLessons} lessons complete. Keep going.`}
-          </p>
-        </div>
-        <Pip mood={lessonsDone ? "happy" : "idle"} size={96} />
+      <header className="page-head">
+        <h1>My progress</h1>
+        <p className="lede">
+          {lessonsDone === 0
+            ? "Finish your first lesson to start your streak and earn your first badge."
+            : `${lessonsDone} of ${totalLessons} lessons complete. Keep going.`}
+        </p>
       </header>
 
       {isSample && lessonsDone > 0 ? (
@@ -83,94 +83,76 @@ export function Dashboard() {
           <span>
             <strong>This is sample progress</strong>, not yours: six days of lessons run through the real engine.
           </span>
-          <button type="button" className="btn btn-ghost" onClick={clearSample}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={clearSample}>
             Clear sample
           </button>
         </p>
       ) : null}
-      {/* Progress loads from this device after hydration; hold the space the "Next" card and the
-          sample-progress link take for a first-time visitor, so the summary below doesn't jump (CLS). */}
-      {!ready ? <div className="dash-lead-skel" aria-hidden /> : null}
-      {rec ? <NextUp rec={rec} /> : null}
-      {ready && lessonsDone === 0 ? (
-        <p className="dash-sample">
-          <button
-            type="button"
-            className="link-btn"
-            onClick={() => {
-              setState(sampleProgress());
-              localStorage.setItem(SAMPLE_FLAG, "1");
-              setIsSample(true);
-            }}
-          >
-            <Sparkles size={16} aria-hidden /> See this page with sample progress
-          </button>
-        </p>
-      ) : null}
-
-      <section className="dash-top" aria-label="Summary">
-        <div className="dash-level">
-          <p className="dash-label">Level</p>
-          <p className={`dash-big num${ready ? "" : " skel"}`}>{lp.level}</p>
-          <div className="meter meter-lg">
-            <span style={{ width: `${(lp.into / lp.span) * 100}%` }} />
-          </div>
-          <p className="dash-sub num">
-            {lp.span - lp.into} XP to level {lp.level + 1}
+      {/* Progress loads from this device after hydration. This block keeps the height of the "Next"
+          row plus the sample-progress link at all times, so the summary below doesn't jump (CLS). */}
+      <div className="dash-lead-skel">
+        {rec ? <NextUp rec={rec} /> : null}
+        {ready && lessonsDone === 0 ? (
+          <p className="dash-sample">
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => {
+                setState(sampleProgress());
+                localStorage.setItem(SAMPLE_FLAG, "1");
+                setIsSample(true);
+              }}
+            >
+              See this page with sample progress
+            </button>
           </p>
-        </div>
-        <div className="dash-tile tile-xp">
-          <Zap aria-hidden />
-          <p className={`dash-big num${ready ? "" : " skel"}`}>{state.xp}</p>
-          <p className="dash-label">Total XP</p>
-        </div>
-        <div className="dash-tile tile-streak">
-          <Flame aria-hidden />
-          <p className={`dash-big num${ready ? "" : " skel"}`}>{streak}</p>
-          <p className="dash-label">Day streak. Best: {state.streak.longest}</p>
-          <p className="freezes" aria-label={`${state.streak.freezes} of ${MAX_FREEZES} streak freezes`}>
-            {Array.from({ length: MAX_FREEZES }, (_, k) => (
-              <Snowflake key={k} size={18} aria-hidden data-on={k < state.streak.freezes} />
-            ))}
-            <span>Freezes cover missed days automatically</span>
-          </p>
-        </div>
-      </section>
-
-      <section className="dash-week" aria-labelledby="wk-h">
-        <div className="week-head">
-          <h2 id="wk-h">This week</h2>
-          <p className="num">
-            {week} / {state.weeklyGoal} XP goal
-          </p>
-        </div>
-        <div className="meter meter-lg goal-meter">
-          <span style={{ width: `${Math.min(week / state.weeklyGoal, 1) * 100}%` }} />
-        </div>
-        {week === 0 ? (
-          <p className="week-empty">No XP yet this week. One lesson earns about 75 XP, so the goal is two lessons away.</p>
         ) : null}
-        {week === 0 ? null : <p className="week-empty">XP earned each day, Monday to Sunday. Today is the solid bar.</p>}
-        {week === 0 ? null : (
-        <ol className="bars" aria-label="XP earned each day this week">
-          {days.map((d) => {
-            const date = new Date(`${d.day}T12:00:00`);
-            return (
-              <li key={d.day} aria-label={`${date.toLocaleDateString(undefined, { weekday: "long" })}: ${d.xp} XP`}>
-                <span className="bar-val num">{d.xp || ""}</span>
-                <span className="bar" style={{ height: `${(d.xp / maxDay) * 100}%` }} data-today={d.day === dayKey(now)} data-future={d.future} />
-                <span className="bar-day">{date.toLocaleDateString(undefined, { weekday: "narrow" })}</span>
-              </li>
-            );
-          })}
-        </ol>
-        )}
+      </div>
+
+      <section aria-label="Summary">
+        <dl className="dash-top">
+          <div className="dash-level">
+            <dt>Level</dt>
+            <dd>
+              <span className={`dash-big num${ready ? "" : " skel"}`}>{lp.level}</span>
+              <span className="inkbar" aria-hidden="true">
+                <span style={{ width: `${(lp.into / lp.span) * 100}%` }} />
+              </span>
+              <span className="dash-sub num">
+                {lp.span - lp.into} XP to level {lp.level + 1}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Total XP</dt>
+            <dd>
+              <span className={`dash-big num${ready ? "" : " skel"}`}>{state.xp}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Day streak</dt>
+            <dd>
+              <span className={`dash-big num${ready ? "" : " skel"}`}>{streak}</span>
+              <span className="dash-sub num">Best: {state.streak.longest}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Streak freezes</dt>
+            <dd>
+              <span className="dash-big num">
+                {state.streak.freezes}
+                <span className="dash-of"> of {MAX_FREEZES}</span>
+              </span>
+              <span className="dash-sub">They cover missed days automatically.</span>
+            </dd>
+          </div>
+        </dl>
       </section>
 
-      <section className="dash-modules" aria-labelledby="mod-h">
+      <section className="dash-card" aria-labelledby="rc-h">
         <div className="week-head">
-          <h2 id="mod-h">Skills</h2>
-          <Link href="/how-we-built-it#mastery" className="small">
+          <h2 id="rc-h">Report card</h2>
+          <Link href="/how-we-built-it#mastery" className="link">
             How mastery is worked out
           </Link>
         </div>
@@ -178,54 +160,110 @@ export function Dashboard() {
           Each lesson is one skill. The estimate rises with first-try answers, falls with misses, and fades if you haven&rsquo;t
           practised it for a while.
         </p>
-        {Object.keys(state.mastery).length === 0 ? (
-          <p className="skill-none">
-            Nothing to show yet. Finish your first lesson and its skill appears here, with how sure we are that you know it.
-          </p>
-        ) : null}
-        {Object.keys(state.mastery).length === 0 ? null : modules.map((m) => {
-          const p = moduleProgress(state, m.id);
-          return (
-            <div key={m.id} className="skill-mod">
-              <h3>
-                <Link href={`/learn/${m.id}`}>{m.title}</Link> <span className="num muted">{p.done}/{p.total} lessons</span>
-              </h3>
-              {m.lessons.every((l) => state.mastery[l.id] === undefined) ? (
-                <p className="skill-none">Not started yet. Your first lesson here adds {m.lessons.length} skills to track.</p>
-              ) : (
-              <ul className="skills">
-                {m.lessons.map((l) => {
+        <table className="rc-table" role="table">
+          <caption className="visually-hidden">Every lesson, with its status, mastery estimate and review questions</caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">No.</th>
+              <th scope="col" role="columnheader">Lesson</th>
+              <th scope="col" role="columnheader">Status</th>
+              <th scope="col" role="columnheader">Mastery</th>
+              <th scope="col" role="columnheader">Review</th>
+            </tr>
+          </thead>
+          {units.map((u) => {
+            const p = moduleProgress(state, u.id);
+            return (
+              <tbody key={u.id} role="rowgroup">
+                <tr className="rc-unit" role="row">
+                  <th colSpan={5} scope="rowgroup" role="columnheader">
+                    <Link href={`/learn/${u.id}`}>
+                      Unit {u.n}: {u.title}
+                    </Link>{" "}
+                    <span className="num rc-unit-count">
+                      {p.done}/{p.total} lessons
+                    </span>
+                  </th>
+                </tr>
+                {u.lessons.map((l) => {
+                  const done = Boolean(state.lessons[l.id]);
                   const started = state.mastery[l.id] !== undefined;
                   const v = masteryOf(state, l.id, today);
-                  const label = masteryLabel(started ? v : undefined);
+                  const open = ready && (done || isLessonUnlocked(state, l.id));
+                  const inReview = Object.keys(state.review).filter((k) => k.startsWith(`${l.id}:`));
+                  const due = inReview.filter((k) => dueKeys.includes(k)).length;
                   return (
-                    <li key={l.id} data-level={label}>
-                      <span className="skill-name">{l.title}</span>
-                      <span
-                        className="meter"
-                        role="meter"
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={started ? Math.round(v * 100) : 0}
-                        aria-label={`${l.title} mastery`}
-                      >
-                        <span style={{ width: `${started ? v * 100 : 0}%` }} />
-                      </span>
-                      <span className="skill-label">
-                        {label}
-                        {started ? <span className="skill-pct num">{Math.round(v * 100)}%</span> : null}
-                      </span>
-                    </li>
+                    <tr key={l.id} role="row">
+                      <td className="num rc-n" data-label="No." role="cell">
+                        {l.n}
+                      </td>
+                      <th scope="row" className="rc-title" role="rowheader">
+                        {open ? <Link href={`/lesson/${l.id}`}>{l.title}</Link> : l.title}
+                      </th>
+                      <td data-label="Status" role="cell">
+                        {!ready ? null : done ? (
+                          <span className="sy-done">
+                            <RedPen shape="check" draw="none" /> Done
+                          </span>
+                        ) : upNext?.id === l.id ? (
+                          <Mark draw="none">Up next</Mark>
+                        ) : open ? (
+                          "Not started"
+                        ) : (
+                          <span className="rc-dim">Locked</span>
+                        )}
+                      </td>
+                      <td data-label="Mastery" className="num" role="cell">
+                        {started ? (
+                          <>
+                            {masteryLabel(v)} <span className="rc-dim">{Math.round(v * 100)}%</span>
+                          </>
+                        ) : (
+                          <span className="rc-dim">{masteryLabel(undefined)}</span>
+                        )}
+                      </td>
+                      <td data-label="Review" className="num" role="cell">
+                        {inReview.length ? (
+                          <>
+                            {inReview.length} in review{due ? <strong className="rc-due">, {due} due</strong> : null}
+                          </>
+                        ) : (
+                          <span className="rc-dim">None</span>
+                        )}
+                      </td>
+                    </tr>
                   );
                 })}
-              </ul>
-              )}
-            </div>
-          );
-        })}
+              </tbody>
+            );
+          })}
+        </table>
+        {dueKeys.length ? (
+          <p className="rc-foot">
+            <Link className="link" href="/review">
+              Review the {dueKeys.length} due now
+            </Link>
+          </p>
+        ) : null}
       </section>
 
-      <section className="dash-badges" aria-labelledby="bd-h">
+      <section className="dash-card" aria-labelledby="wk-h">
+        <div className="week-head">
+          <h2 id="wk-h">Activity</h2>
+          <p className="num">
+            {week} / {state.weeklyGoal} XP goal this week
+          </p>
+        </div>
+        <span className="inkbar goal-meter" role="img" aria-label={`${week} of ${state.weeklyGoal} XP this week`}>
+          <span style={{ width: `${Math.min(week / state.weeklyGoal, 1) * 100}%` }} />
+        </span>
+        {week === 0 ? (
+          <p className="week-empty">No XP yet this week. One lesson earns about 75 XP, so the goal is two lessons away.</p>
+        ) : null}
+        {ready ? <ActivityChart state={state} now={now} /> : null}
+      </section>
+
+      <section className="dash-card" aria-labelledby="bd-h">
         <h2 id="bd-h">
           Badges <span className="num muted">{earnedCount} of {BADGES.length}</span>
         </h2>
@@ -235,25 +273,27 @@ export function Dashboard() {
             return (
               <li key={b.id} data-earned={Boolean(at)}>
                 <BadgeGlyph glyph={b.glyph} earned={Boolean(at)} />
-                <p className="badge-name">{b.name}</p>
-                <p className="badge-desc">{at ? `Earned ${new Date(at).toLocaleDateString()}` : b.description}</p>
+                <div>
+                  <p className="badge-name">{b.name}</p>
+                  <p className="badge-desc">{at ? `Earned ${new Date(at).toLocaleDateString()}` : b.description}</p>
+                </div>
               </li>
             );
           })}
         </ul>
       </section>
 
-      <section className="dash-data" aria-labelledby="data-h">
+      <section className="dash-card dash-data" aria-labelledby="data-h">
         <h2 id="data-h">Your data</h2>
         <p>
           Progress is stored only in this browser. Download a backup to keep it safe or move it to another device.
         </p>
         <div className="data-actions">
           <button type="button" className="btn btn-ghost" onClick={download}>
-            <Download size={18} aria-hidden /> Download backup
+            Download backup
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
-            <Upload size={18} aria-hidden /> Import backup
+            Import backup
           </button>
           <input
             ref={fileRef}
@@ -279,7 +319,7 @@ export function Dashboard() {
               }
             }}
           >
-            <RotateCcw size={18} aria-hidden /> Start over
+            Start over
           </button>
         </div>
         {msg && (
@@ -295,22 +335,90 @@ export function Dashboard() {
 function NextUp({ rec }: { rec: ReturnType<typeof recommendNext> }) {
   const body =
     rec.kind === "review"
-      ? { icon: <Repeat2 aria-hidden />, title: `${rec.count} question${rec.count > 1 ? "s" : ""} due for review`, why: "Reviewing on the day it's due is what makes it stick.", href: "/review", cta: "Start review" }
+      ? { title: `${rec.count} question${rec.count > 1 ? "s" : ""} due for review`, why: "Reviewing on the day it's due is what makes it stick.", href: "/review", cta: "Start review" }
       : rec.kind === "practice"
-        ? { icon: <Dumbbell aria-hidden />, title: `Practise ${rec.lesson.title}`, why: `Your mastery there is ${Math.round(rec.mastery * 100)}%, your lowest.`, href: "/practice", cta: "Practise now" }
+        ? { title: `Practise ${rec.lesson.title}`, why: `Your mastery there is ${Math.round(rec.mastery * 100)}%, your lowest.`, href: "/practice", cta: "Practise now" }
         : rec.kind === "lesson"
-          ? { icon: <Play aria-hidden />, title: rec.lesson.title, why: `Next new lesson, about ${rec.lesson.minutes} minutes.`, href: `/lesson/${rec.lesson.id}`, cta: "Start lesson" }
-          : { icon: <Sparkles aria-hidden />, title: "Everything is mastered", why: "Come back in a week: practice will bring back anything you start to forget.", href: "/learn", cta: "Browse lessons" };
+          ? { title: rec.lesson.title, why: `Next new lesson, about ${rec.lesson.minutes} minutes.`, href: `/lesson/${rec.lesson.id}`, cta: "Start lesson" }
+          : { title: "Everything is mastered", why: "Come back in a week: practice will bring back anything you start to forget.", href: "/learn", cta: "Browse lessons" };
   return (
     <section className="next-up" aria-labelledby="next-h">
-      <span className="next-icon">{body.icon}</span>
       <div>
-        <h2 id="next-h">Next: {body.title}</h2>
+        <h2 id="next-h">
+          <Mark draw="now">Next:</Mark> {body.title}
+        </h2>
         <p className="next-why">{body.why}</p>
       </div>
-      <Link className="btn btn-spark" href={body.href}>
-        {body.cta} <ArrowRight size={18} aria-hidden />
+      <Link className="btn btn-primary" href={body.href}>
+        {body.cta}
       </Link>
     </section>
+  );
+}
+
+const CHART_DAYS = 14;
+const CW = 560;
+const CH = 160;
+const PAD = { l: 8, r: 8, t: 8, b: 4 };
+
+/**
+ * XP per day for the last 14 days, from the saved history: an ink line with a red-pen circle on
+ * the best day and a handwritten note or two. Nothing is drawn until there is something to draw.
+ */
+function ActivityChart({ state, now }: { state: ProgressState; now: Date }) {
+  const days = recentDays(state, CHART_DAYS, now);
+  const total = days.reduce((n, d) => n + d.xp, 0);
+  if (total === 0) return null;
+  const max = Math.max(20, ...days.map((d) => d.xp));
+  const x = (i: number) => PAD.l + (i / (CHART_DAYS - 1)) * (CW - PAD.l - PAD.r);
+  const y = (xp: number) => PAD.t + (1 - xp / max) * (CH - PAD.t - PAD.b);
+  const bestIx = days.reduce((b, d, i) => (d.xp > days[b].xp ? i : b), 0);
+  const best = days[bestIx];
+  const last = days[CHART_DAYS - 1];
+  const date = (day: string) => new Date(`${day}T12:00:00`);
+  const long = (day: string) => date(day).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  const pos = (i: number, xp: number) => ({ left: `${(x(i) / CW) * 100}%`, top: `${(y(xp) / CH) * 100}%` });
+  const bestIsToday = bestIx === CHART_DAYS - 1;
+
+  return (
+    <figure className="chart">
+      <figcaption className="chart-cap">XP earned each day, last {CHART_DAYS} days. {total} XP in all.</figcaption>
+      <div className="chart-plot">
+        <svg viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label={`Line chart of XP per day for the last ${CHART_DAYS} days. Best day: ${long(best.day)}, ${best.xp} XP. Today: ${last.xp} XP.`}>
+          <line className="chart-top" x1={PAD.l} x2={CW - PAD.r} y1={y(max)} y2={y(max)} />
+          <line className="chart-base" x1={PAD.l} x2={CW - PAD.r} y1={y(0)} y2={y(0)} />
+          <polyline className="chart-line" points={days.map((d, i) => `${x(i).toFixed(1)},${y(d.xp).toFixed(1)}`).join(" ")} />
+          {days.map((d, i) => (d.xp > 0 ? <circle key={d.day} className="chart-dot" cx={x(i)} cy={y(d.xp)} r="3.5" /> : null))}
+        </svg>
+        <span className="chart-max num" aria-hidden="true">
+          {max} XP
+        </span>
+        <RedPen shape="circle" draw="now" className="chart-circle" style={pos(bestIx, best.xp)} />
+        <Note as="span" rotate={-3} className="chart-note num" data-side={bestIx > CHART_DAYS / 2 ? "left" : "right"} style={pos(bestIx, best.xp)}>
+          {bestIsToday ? "today, " : ""}best day: {best.xp} xp
+        </Note>
+        {!bestIsToday && last.xp === 0 ? (
+          <Note as="span" tone="graphite" rotate={-2} className="chart-note" data-side="left" data-low style={pos(CHART_DAYS - 1, 0)}>
+            nothing yet today
+          </Note>
+        ) : null}
+      </div>
+      <p className="chart-ticks num" aria-hidden="true">
+        {days.map((d, i) =>
+          i % 2 === 1 ? (
+            <span key={d.day} style={{ left: `${(x(i) / CW) * 100}%` }}>
+              {i === CHART_DAYS - 1 ? "today" : date(d.day).getDate()}
+            </span>
+          ) : null,
+        )}
+      </p>
+      <ol className="visually-hidden">
+        {days.map((d) => (
+          <li key={d.day}>
+            {long(d.day)}: {d.xp} XP
+          </li>
+        ))}
+      </ol>
+    </figure>
   );
 }

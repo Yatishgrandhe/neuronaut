@@ -17,8 +17,20 @@ export const units = modules.map((m, i) => ({
   id: m.id,
   title: m.title,
   description: m.description,
-  lessons: m.lessons.map((l) => ({ id: l.id, title: l.title, minutes: l.minutes })),
+  minutes: m.lessons.reduce((sum, l) => sum + l.minutes, 0),
+  lessons: m.lessons.map((l, j) => ({ id: l.id, n: `${i + 1}.${j + 1}`, title: l.title, summary: l.summary, minutes: l.minutes })),
 }));
+
+/** "2.3" style number, title and minutes for every lesson, keyed by lesson id. */
+export const lessonIndex: Record<string, { n: string; title: string; minutes: number }> = Object.fromEntries(
+  units.flatMap((u) => u.lessons.map((l) => [l.id, { n: l.n, title: l.title, minutes: l.minutes }])),
+);
+
+const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"];
+/** Small counts as words ("twelve"), so copy stays true if the course changes size. */
+export const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
+/** "four to six minutes" (or "five minutes" when every lesson is the same length). */
+export const lessonMinutesPhrase = minMin === maxMin ? `${countWord(minMin)} minutes` : `${countWord(minMin)} to ${countWord(maxMin)} minutes`;
 
 /** A real multiple-choice question, with where it comes from, for the answer cards on the home page. */
 export type SampleQuestion = {

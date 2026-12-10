@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, RotateCcw, Timer } from "lucide-react";
 import { matchRound, seededShuffle } from "@neuronaut/core";
 import "../app/study.css";
 
@@ -110,7 +109,7 @@ export function MatchGame() {
     <div className="wrap study study-wide">
       <header className="study-head">
         <Link href="/learn" className="back-link">
-          <ArrowLeft size={18} aria-hidden /> Learning path
+          Back to the course
         </Link>
         <h1>Match</h1>
         <p className="lede">Tap a term, then the meaning that goes with it. Matched pairs disappear.</p>
@@ -120,7 +119,7 @@ export function MatchGame() {
           </label>
           {showClock ? (
             <span className="match-clock num" aria-hidden>
-              <Timer size={18} /> {fmt(finalMs ?? now)}
+              Time {fmt(finalMs ?? now)}
             </span>
           ) : null}
         </div>
@@ -136,8 +135,8 @@ export function MatchGame() {
             </p>
           ) : null}
           <div className="study-actions">
-            <button type="button" className="btn btn-spark btn-lg" onClick={reset}>
-              <RotateCcw size={20} aria-hidden /> New round
+            <button type="button" className="btn btn-primary btn-lg" onClick={reset}>
+              New round
             </button>
             <Link className="btn btn-ghost btn-lg" href="/practice/flashcards">
               Flashcards

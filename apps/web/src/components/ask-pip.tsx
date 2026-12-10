@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowUp, ShieldCheck, Square } from "lucide-react";
+import { ArrowUp, Square } from "lucide-react";
 import { getLesson } from "@neuronaut/core";
-import { Pip } from "./brand";
+import { Note, PipSticker } from "./notebook";
 import { PipAnswer } from "./pip-answer";
 import { PIP_NOTICE, usePipChat, usePipConsent } from "./use-pip-chat";
 
@@ -33,7 +33,7 @@ export function AskPip() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   useEffect(() => {
-    if (pinned.current) endRef.current?.scrollIntoView({ block: "end" });
+    if (pinned.current && turns.length) endRef.current?.scrollIntoView({ block: "end" });
   }, [turns]);
 
   const submit = (text: string) => {
@@ -46,7 +46,7 @@ export function AskPip() {
   if (!consented) {
     return (
       <div className="wrap-narrow tutor-consent">
-        <Pip mood="happy" size={104} />
+        <PipSticker pose="happy" size={96} />
         <h1>Ask Pip</h1>
         <p className="lede">
           Pip is an AI tutor that answers questions about the lessons. Before you start, here&rsquo;s how it works:
@@ -61,11 +61,19 @@ export function AskPip() {
           <li>Pip explains and shows you how, but won&rsquo;t write graded work. Follow your class&rsquo;s AI rules.</li>
           <li>Ask Pip is for ages 13 and up.</li>
         </ul>
-        <button type="button" className="btn btn-spark btn-lg" onClick={accept}>
+        <button
+          type="button"
+          className="btn btn-primary btn-lg"
+          onClick={() => {
+            accept();
+            // The chat replaces this (taller) page: start at its top, not wherever the button was.
+            window.scrollTo(0, 0);
+          }}
+        >
           I understand, start chatting
         </button>
         <p className="consent-note">
-          <ShieldCheck size={16} aria-hidden /> See our <a href="/privacy">privacy page</a> for details.
+          See our <a href="/privacy">privacy page</a> for details.
         </p>
       </div>
     );
@@ -76,7 +84,7 @@ export function AskPip() {
       <div className="wrap-narrow tutor-log" aria-live="polite" aria-busy={busy}>
         {turns.length === 0 ? (
           <div className="tutor-empty">
-            <Pip mood="idle" size={88} className="pip-float" />
+            <PipSticker pose="idle" size={88} />
             <h1>What do you want to know?</h1>
             {lesson && <p className="tutor-context">Asking about: {lesson.title}</p>}
             <ul className="suggestions">
@@ -94,8 +102,8 @@ export function AskPip() {
             <h1 className="visually-hidden">Ask Pip</h1>
             {turns.map((t, i) => (
               <div key={i} className={`msg msg-${t.role}`}>
-                {t.role === "assistant" && <Pip mood={busy && i === turns.length - 1 ? "think" : "happy"} size={36} />}
-                <div className="msg-bubble">
+                <p className="msg-who">{t.role === "assistant" ? "Pip" : "You"}</p>
+                <div className="msg-body">
                   {t.role === "assistant" ? (
                     <PipAnswer turn={t} last={i === turns.length - 1} onRetry={retry} onAsk={submit} />
                   ) : (
@@ -116,7 +124,7 @@ export function AskPip() {
             ) : null}
           </div>
         )}
-        <div ref={endRef} />
+        <div ref={endRef} className="tutor-end" />
       </div>
 
       <form
@@ -155,9 +163,14 @@ export function AskPip() {
             </button>
           )}
         </div>
-        <p id="ask-note" className="wrap-narrow tutor-note">
-          {PIP_NOTICE}
-        </p>
+        <div className="wrap-narrow tutor-notes">
+          <Note as="p" rotate={-1} className="tutor-wrong">
+            Pip can be wrong — check it
+          </Note>
+          <p id="ask-note" className="tutor-note">
+            {PIP_NOTICE}
+          </p>
+        </div>
       </form>
     </div>
   );

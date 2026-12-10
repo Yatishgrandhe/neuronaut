@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Flame, Zap } from "lucide-react";
-import { allLessons, dayKey, levelForXp, nextLesson, visibleStreak } from "@neuronaut/core";
+import { allLessons, dayKey, levelForXp, modules, nextLesson, visibleStreak } from "@neuronaut/core";
 import { Wordmark } from "./brand";
 import { useProgress } from "./progress";
 
@@ -17,28 +16,30 @@ const NAV = [
   { href: "/about", label: "About" },
 ];
 
-function StatPills({ className = "" }: { className?: string }) {
+/** "2.3" for a lesson: unit number, then its place in the unit. */
+function lessonNumber(id: string): string {
+  for (let m = 0; m < modules.length; m++) {
+    const l = modules[m].lessons.findIndex((x) => x.id === id);
+    if (l >= 0) return `${m + 1}.${l + 1}`;
+  }
+  return "";
+}
+
+/** Streak and XP as plain numbers, in the phone menu only. Nothing for a first-time visitor. */
+function MenuStats() {
   const { state, ready } = useProgress();
   const streak = ready ? visibleStreak(state, dayKey()) : 0;
-  // A first-time visitor has no streak or XP: "0 0" reads as broken, so show nothing until there's progress.
   if (!ready || (streak === 0 && state.xp === 0)) return null;
   return (
-    <Link
-      href="/dashboard"
-      className={`stat-chips ${className}`}
-      aria-label={ready ? `${streak} day streak, ${state.xp} XP, level ${levelForXp(state.xp)}` : "Loading your progress"}
-    >
-      <span className={`chip chip-streak${ready ? "" : " skel"}`} data-on={streak > 0}>
-        <Flame strokeWidth={2.4} aria-hidden /> <span className="num">{streak}</span>
-      </span>
-      <span className={`chip chip-xp${ready ? "" : " skel"}`} data-xp-target>
-        <Zap strokeWidth={2.4} aria-hidden /> <span className="num">{state.xp}</span>
-      </span>
-    </Link>
+    <p className="menu-stats">
+      <Link href="/dashboard">
+        <span className="num">{streak}</span>-day streak · <span className="num">{state.xp}</span> xp · level <span className="num">{levelForXp(state.xp)}</span>
+      </Link>
+    </p>
   );
 }
 
-/** 52px frosted bar (48px on phones). Hairline after 8px of scroll. */
+/** Sticky 64px paper bar. A 1px rule appears once the page has scrolled 8px. */
 export function Header() {
   const path = usePathname();
   const { state, ready } = useProgress();
@@ -77,17 +78,20 @@ export function Header() {
   }, [open]);
 
   if (path.startsWith("/lesson/") || path.startsWith("/lab")) return null; // focused lesson mode; the lab draws its own nav
-  const next = (ready ? nextLesson(state) : undefined) ?? allLessons[0];
+  // The server (and the first client render) always says "Start lesson 1"; a returning visitor's
+  // "Continue 2.3" swaps in after mount. The button has a fixed minimum width, so nothing shifts.
+  const started = ready && Object.keys(state.lessons).length > 0;
+  const next = (started ? nextLesson(state) : undefined) ?? allLessons[0];
+  const startLabel = started && next.id !== allLessons[0].id ? `Continue ${lessonNumber(next.id)}` : "Start lesson 1";
   // One primary action per screen: the dashboard's "Next" card already says what to do.
   const showStart = path === "/dashboard" ? false : path !== "/" || heroCtaGone;
 
   return (
     <>
-      {/* Home only: transparent with light text while at the top over the dark hero. */}
-      <header className="site-header" data-scrolled={scrolled || open} data-over-hero={path === "/" ? !scrolled && !open : undefined}>
+      <header className="site-header" data-scrolled={scrolled || open}>
         <div className="wrap header-row">
           <Link href="/" className="brand-link" id="nav-logo" aria-label="Neuronaut home" onClick={() => setOpen(false)}>
-            <Wordmark size={24} />
+            <Wordmark size={28} />
           </Link>
           <nav aria-label="Main" className="main-nav">
             {NAV.map(({ href, label }) => (
@@ -97,7 +101,6 @@ export function Header() {
             ))}
           </nav>
           <div className="header-right">
-            <StatPills />
             <Link
               href={`/lesson/${next.id}`}
               className="btn btn-primary btn-sm nav-start"
@@ -105,7 +108,7 @@ export function Header() {
               tabIndex={showStart ? undefined : -1}
               aria-hidden={showStart ? undefined : true}
             >
-              {next.id === allLessons[0].id ? "Start lesson 1" : "Continue"}
+              {startLabel}
             </Link>
             <button
               type="button"
@@ -123,7 +126,7 @@ export function Header() {
         </div>
       </header>
 
-      {/* Menu sheet: CSS entrance (chrome.css), no animation library on the page. */}
+      {/* Full-screen menu sheet. */}
       {open && (
         <div id="menu-sheet" className="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
           <nav aria-label="Menu" className="wrap menu-links">
@@ -136,9 +139,9 @@ export function Header() {
             ))}
           </nav>
           <div className="wrap menu-foot">
-            <StatPills />
+            <MenuStats />
             <Link className="btn btn-primary btn-lg btn-block" href={`/lesson/${next.id}`} onClick={() => setOpen(false)}>
-              Start lesson {allLessons.indexOf(next) + 1}
+              {startLabel}
             </Link>
           </div>
         </div>

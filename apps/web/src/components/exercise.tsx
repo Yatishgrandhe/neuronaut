@@ -2,6 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { seededShuffle, type Answer, type Exercise } from "@neuronaut/core";
+import { RedPen } from "./notebook";
+
+/** A key press that should pick an answer: no modifier held, and not typed into a field. */
+const plainKey = (e: KeyboardEvent) =>
+  !(e.metaKey || e.ctrlKey || e.altKey) && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement);
 
 /**
  * Renders one exercise and reports the learner's current answer (or null if
@@ -43,10 +48,12 @@ function Choice({ ex, locked, reveal, onChange, seed }: { ex: Extract<Exercise, 
   const order = useMemo(() => seededShuffle(ex.options.map((_, i) => i), seed), [ex, seed]);
   const [picked, setPicked] = useState<number | null>(null);
 
+  // Keys 1-4 or A-D pick the option in that position.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (locked || e.target instanceof HTMLInputElement) return;
-      const n = Number(e.key);
+      if (locked || !plainKey(e)) return;
+      const letter = e.key.length === 1 ? e.key.toLowerCase().charCodeAt(0) - 96 : 0;
+      const n = Number(e.key) || letter;
       if (n >= 1 && n <= order.length) {
         setPicked(order[n - 1]);
         onChange({ kind: "choice", index: order[n - 1] });
@@ -60,25 +67,52 @@ function Choice({ ex, locked, reveal, onChange, seed }: { ex: Extract<Exercise, 
     <>
       {ex.passage && <blockquote className="passage">{ex.passage}</blockquote>}
       <div className="options" role="radiogroup" aria-label={ex.prompt}>
-        {order.map((i, pos) => (
-          <button
-            key={i}
-            type="button"
-            role="radio"
-            aria-checked={picked === i}
-            className="option"
-            data-correct={reveal && i === ex.answer ? true : undefined}
-            disabled={locked}
-            onClick={() => {
-              setPicked(i);
-              onChange({ kind: "choice", index: i });
-            }}
-          >
-            <kbd className="option-key num">{pos + 1}</kbd>
-            <span>{ex.options[i]}</span>
-          </button>
-        ))}
+        {order.map((i, pos) => {
+          const mark = markOf(locked, reveal, picked === i, i === ex.answer);
+          return (
+            <div key={i} className="option-row">
+              {mark === "right" && <RedPen shape="check" draw="now" color="var(--ok)" className="option-check" />}
+              <button
+                type="button"
+                role="radio"
+                aria-checked={picked === i}
+                className="option"
+                data-mark={mark}
+                data-correct={reveal && i === ex.answer ? true : undefined}
+                disabled={locked}
+                onClick={() => {
+                  setPicked(i);
+                  onChange({ kind: "choice", index: i });
+                }}
+              >
+                <kbd className="option-key">{String.fromCharCode(65 + pos)}</kbd>
+                <span className="option-text">{ex.options[i]}</span>
+                <OptionTag mark={mark} />
+              </button>
+            </div>
+          );
+        })}
       </div>
+    </>
+  );
+}
+
+type OptionMark = "right" | "wrong" | undefined;
+
+/** After Check: the right answer gets the green check, a wrong pick gets the red-pen circle. */
+function markOf(locked: boolean, reveal: boolean, isPicked: boolean, isAnswer: boolean): OptionMark {
+  if (!locked) return undefined;
+  if (isAnswer && (reveal || isPicked)) return "right";
+  return isPicked ? "wrong" : undefined;
+}
+
+/** The same verdict in words (never colour or a drawing alone), plus the red-pen circle on a miss. */
+function OptionTag({ mark }: { mark: OptionMark }) {
+  if (!mark) return null;
+  return (
+    <>
+      <span className="option-tag">{mark === "right" ? "Right answer" : "Your pick"}</span>
+      {mark === "wrong" && <RedPen shape="circle" draw="now" className="option-circle" />}
     </>
   );
 }
@@ -90,7 +124,7 @@ function TrueFalse({ ex, locked, reveal, onChange }: { ex: Extract<Exercise, { k
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (locked || e.target instanceof HTMLInputElement) return;
+      if (locked || !plainKey(e)) return;
       const v = e.key === "1" || e.key.toLowerCase() === "t" ? true : e.key === "2" || e.key.toLowerCase() === "f" ? false : null;
       if (v === null) return;
       setPicked(v);
@@ -104,24 +138,31 @@ function TrueFalse({ ex, locked, reveal, onChange }: { ex: Extract<Exercise, { k
     <>
       <p className="statement">{ex.statement}</p>
       <div className="tf" role="radiogroup" aria-label="True or false">
-        {[true, false].map((v) => (
-          <button
-            key={String(v)}
-            type="button"
-            role="radio"
-            aria-checked={picked === v}
-            className="option tf-option"
-            data-correct={reveal && v === ex.answer ? true : undefined}
-            disabled={locked}
-            onClick={() => {
-              setPicked(v);
-              onChange({ kind: "truefalse", value: v });
-            }}
-          >
-            <kbd className="option-key num">{v ? 1 : 2}</kbd>
-            <span>{v ? "True" : "False"}</span>
-          </button>
-        ))}
+        {[true, false].map((v) => {
+          const mark = markOf(locked, reveal, picked === v, v === ex.answer);
+          return (
+            <div key={String(v)} className="option-row">
+              {mark === "right" && <RedPen shape="check" draw="now" color="var(--ok)" className="option-check" />}
+              <button
+                type="button"
+                role="radio"
+                aria-checked={picked === v}
+                className="option"
+                data-mark={mark}
+                data-correct={reveal && v === ex.answer ? true : undefined}
+                disabled={locked}
+                onClick={() => {
+                  setPicked(v);
+                  onChange({ kind: "truefalse", value: v });
+                }}
+              >
+                <kbd className="option-key">{v ? "T" : "F"}</kbd>
+                <span className="option-text">{v ? "True" : "False"}</span>
+                <OptionTag mark={mark} />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </>
   );
@@ -168,7 +209,18 @@ function Order({ ex, locked, onChange, seed }: { ex: Extract<Exercise, { kind: "
 
 /* ------------------------------- match ------------------------------- */
 
-const PAIR_COLORS = ["var(--accent)", "var(--m2)", "var(--m3)", "var(--spark)"];
+/* Each pair gets a number (said in words too) and one of four ink colours. */
+const PAIR_COLORS = ["var(--ballpoint)", "var(--pip-deep)", "var(--ink)", "var(--graphite)"];
+
+function PairNo({ n }: { n: number }) {
+  if (n < 0) return null;
+  return (
+    <span className="pair-n num">
+      <span className="visually-hidden">Pair </span>
+      {n + 1}
+    </span>
+  );
+}
 
 function Match({ ex, locked, onChange, seed }: { ex: Extract<Exercise, { kind: "match" }>; locked: boolean; onChange: (a: Answer | null) => void; seed: string }) {
   const lefts = useMemo(() => seededShuffle(ex.pairs.map((_, i) => i), seed + "L"), [ex, seed]);
@@ -205,6 +257,7 @@ function Match({ ex, locked, onChange, seed }: { ex: Extract<Exercise, { kind: "
                   data-paired={pi >= 0}
                   onClick={() => setActive(active === l ? null : l)}
                 >
+                  <PairNo n={pi} />
                   {ex.pairs[l][0]}
                 </button>
               </li>
@@ -224,6 +277,7 @@ function Match({ ex, locked, onChange, seed }: { ex: Extract<Exercise, { kind: "
                   data-paired={pi >= 0}
                   onClick={() => pickRight(r)}
                 >
+                  <PairNo n={pi} />
                   {ex.pairs[r][1]}
                 </button>
               </li>

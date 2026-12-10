@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
-import { Card } from "@/components/ui/Card";
 import { modules, photoCredit, photos, type PhotoKey } from "@neuronaut/core";
-import { Photo } from "@/components/photo";
+import { Photo, PhotoCredit } from "@/components/photo";
 import { Mark, Pip } from "@/components/brand";
 
 export const metadata: Metadata = {
@@ -24,29 +22,38 @@ export default function AboutPage() {
             a lecture.
           </p>
         </div>
-        <figure className="about-photo">
-          <Photo name="classroom" width={720} height={540} priority />
+        <figure className="taped about-photo">
+          <span className="taped-frame">
+            <span className="taped-tape taped-tape-a" aria-hidden="true" />
+            <span className="taped-tape taped-tape-b" aria-hidden="true" />
+            <Photo name="classroom" width={720} height={540} priority />
+          </span>
+          <figcaption className="taped-cap">
+            <span className="taped-credit">
+              <PhotoCredit name="classroom" />
+            </span>
+          </figcaption>
         </figure>
       </header>
 
       <section className="wrap about-section" aria-labelledby="design-h">
         <h2 id="design-h">How it&rsquo;s designed</h2>
         <div className="about-cols">
-          <Card as="article">
+          <article className="about-row">
             <h3 className="t-h3">Learning science first</h3>
             <p>Short lessons, retrieval practice with immediate explanations, and spaced review of missed questions. These are
             well-studied ways to make learning last.</p>
-          </Card>
-          <Card as="article">
+          </article>
+          <article className="about-row">
             <h3 className="t-h3">Motivation without pressure</h3>
             <p>XP, levels, streaks and badges make progress visible. Streak freezes cover missed days, mistakes never cost
             lives, and there are no public leaderboards.</p>
-          </Card>
-          <Card as="article">
+          </article>
+          <article className="about-row">
             <h3 className="t-h3">Private by default</h3>
             <p>No account, no ads, no trackers. Progress lives in your browser. Ask Pip sends only your questions to Claude, and
             only after you agree.</p>
-          </Card>
+          </article>
         </div>
       </section>
 
@@ -75,14 +82,12 @@ export default function AboutPage() {
         </p>
         <div className="about-cols">
           {modules.map((m) => (
-            <div key={m.id}>
+            <div key={m.id} className="about-row">
               <h3>{m.title}</h3>
               <ul className="src-list">
                 {m.sources.map((s) => (
                   <li key={s.url}>
-                    <a href={s.url}>
-                      {s.label} <ExternalLink size={14} aria-hidden />
-                    </a>
+                    <a href={s.url}>{s.label}</a>
                   </li>
                 ))}
               </ul>
@@ -106,8 +111,10 @@ export default function AboutPage() {
           </li>
         </ul>
         <p className="about-intro">
-          Typefaces: Fredoka for headings and Lexend for text, both from Google Fonts under the SIL Open Font License 1.1,
-          self-hosted through next/font.
+          Typefaces, all from Google Fonts under the SIL Open Font License 1.1 and self-hosted through next/font:
+          Schibsted Grotesk (Bakken &amp; Bæck, Henrik Kongsvoll) for headings; Atkinson Hyperlegible Next and Atkinson
+          Hyperlegible Mono (Braille Institute, Applied Design Works, Elliott Scott, Megan Eiswerth, Letters From Sweden)
+          for text and letter keys; Shantell Sans (Shantell Martin, Arrow Type, Anya Danilova) for handwritten notes.
           Icons: Lucide (ISC License). Every asset and licence is on the copyright checklist.
         </p>
       </section>
@@ -116,7 +123,10 @@ export default function AboutPage() {
         <h2 id="cr-h">Photo credits</h2>
         <p className="about-intro">
           Photographs are from <a href="https://unsplash.com/?utm_source=neuronaut&utm_medium=referral">Unsplash</a> and used
-          under the <a href="https://unsplash.com/license">Unsplash License</a>. Thank you to every photographer.
+          under the <a href="https://unsplash.com/license">Unsplash License</a>. Thank you to every photographer. The 1960
+          photo of the Mark I Perceptron on the home page is by the U.S. Navy (National Museum of the U.S. Navy, photo
+          330-PSA-80-60), public domain, from{" "}
+          <a href="https://commons.wikimedia.org/wiki/File:330-PSA-80-60_(USN_710739)_(20897323365).jpg">Wikimedia Commons</a>.
         </p>
         <ul className="credit-grid">
           {keys.map((k) => {

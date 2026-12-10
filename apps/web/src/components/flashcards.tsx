@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, RotateCcw, Undo2, X } from "lucide-react";
 import { flashcards, seededShuffle, type StudyCard } from "@neuronaut/core";
+import { Note } from "./notebook";
 import { useProgress } from "./progress";
 import "../app/study.css";
 
@@ -89,7 +89,7 @@ export function Flashcards() {
     <div className="wrap-narrow study">
       <header className="study-head">
         <Link href="/learn" className="back-link">
-          <ArrowLeft size={18} aria-hidden /> Learning path
+          Back to the course
         </Link>
         <h1>Flashcards</h1>
         <p className="lede">Read the front, say the answer in your head, then flip. Be honest about which pile it goes in.</p>
@@ -113,8 +113,8 @@ export function Flashcards() {
           </p>
           <div className="study-actions">
             {learning.length ? (
-              <button type="button" className="btn btn-spark btn-lg" onClick={again}>
-                <RotateCcw size={20} aria-hidden /> Study the {learning.length} again
+              <button type="button" className="btn btn-primary btn-lg" onClick={again}>
+                Study the {learning.length} again
               </button>
             ) : (
               <p className="study-win">You sorted every card into &ldquo;Know it&rdquo;.</p>
@@ -129,46 +129,47 @@ export function Flashcards() {
         </section>
       ) : card ? (
         <>
-          <div className="fc-tally num" aria-live="polite">
-            <span className="fc-pile fc-learning">
-              <X size={16} aria-hidden /> Still learning {learning.length}
+          <p className="fc-tally num" aria-live="polite">
+            <span>
+              Card {i + 1} of {cards.length}
             </span>
             <span>
-              {i + 1} / {cards.length}
+              Still learning {learning.length} · Know it {known}
             </span>
-            <span className="fc-pile fc-known">
-              <Check size={16} aria-hidden /> Know it {known}
-            </span>
-          </div>
+          </p>
           <button
             type="button"
             className="fc-card"
             data-flipped={flipped}
+            data-stack={Math.min(2, cards.length - i - 1)}
             onClick={() => setFlipped((f) => !f)}
             aria-label={flipped ? "Showing the answer. Press to see the front." : "Showing the front. Press to flip."}
           >
-            <span className="fc-face fc-front" aria-hidden={flipped}>
+            <span className="sheet fc-face fc-front" aria-hidden={flipped}>
               <span className="fc-kind">{card.kind === "idea" ? "Big idea" : "True or false?"}</span>
               <span className="fc-text">{card.front}</span>
               <span className="fc-from">{card.lesson}</span>
             </span>
-            <span className="fc-face fc-back" aria-hidden={!flipped}>
+            <span className="sheet fc-face fc-back" aria-hidden={!flipped}>
+              <Note as="span" tone="graphite" rotate={-2} className="fc-kind-back">
+                answer
+              </Note>
               <span className="fc-text fc-text-sm">{card.back}</span>
               <span className="fc-from">{card.lesson}</span>
             </span>
           </button>
           <div className="fc-actions">
-            <button type="button" className="btn btn-lg fc-no" onClick={() => sort(false)}>
-              <ArrowLeft size={20} aria-hidden /> Still learning
+            <button type="button" className="btn btn-ghost btn-lg" onClick={() => sort(false)}>
+              Still learning
             </button>
-            <button type="button" className="icon-btn" onClick={undo} disabled={i === 0} aria-label="Undo last card">
-              <Undo2 aria-hidden />
+            <button type="button" className="btn btn-primary btn-lg" onClick={() => sort(true)}>
+              Know it
             </button>
-            <button type="button" className="btn btn-lg fc-yes" onClick={() => sort(true)}>
-              Know it <ArrowRight size={20} aria-hidden />
+            <button type="button" className="btn-secondary fc-undo" onClick={undo} disabled={i === 0}>
+              Undo last card
             </button>
           </div>
-          <p className="study-keys">Space flips the card. Left arrow: still learning. Right arrow: know it.</p>
+          <p className="study-keys">Keys: Space flips the card. Left arrow, still learning. Right arrow, know it.</p>
         </>
       ) : (
         <p>No cards yet.</p>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Dumbbell, TrendingDown, TrendingUp } from "lucide-react";
 import {
   PRACTICE_SIZE,
   PRACTICE_XP,
@@ -13,7 +12,7 @@ import {
   practiceQueue,
   resolveReviewKey,
 } from "@neuronaut/core";
-import { Pip } from "./brand";
+import { PipSticker, Sheet } from "./notebook";
 import { useProgress } from "./progress";
 import { Runner, type RunItem } from "./runner";
 
@@ -34,6 +33,8 @@ export function PracticeSession() {
       <Runner
         items={items}
         exitHref="/practice"
+        noun="Card"
+        stack
         xp={{ first: PRACTICE_XP, retry: 0 }}
         onFinish={(results) => {
           const r = completePractice(state, results.map((x) => ({ key: x.key, correct: !x.retried })));
@@ -55,56 +56,65 @@ export function PracticeSession() {
         </p>
       </header>
 
-      <div className="review-panel">
-        <Pip mood={changes ? "happy" : "idle"} size={112} />
-        {changes ? (
-          <div className="practice-result" role="status">
-            <h2>Practice done</h2>
-            <ul className="mastery-changes">
-              {changes.map((c) => (
-                <li key={c.id}>
-                  <span>{title(c.id)}</span>
-                  <span className="num" data-up={c.to >= c.from}>
-                    {c.to >= c.from ? <TrendingUp size={16} aria-hidden /> : <TrendingDown size={16} aria-hidden />} {pct(c.from)} →{" "}
-                    {pct(c.to)} <span className="muted">({masteryLabel(c.to)})</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-        {!ready ? null : queue.length ? (
-          <>
-            <h2>{changes ? "Another round?" : "Your practice set is ready"}</h2>
-            <p>
-              {queue.length} questions, about {Math.max(1, Math.round(queue.length * 0.6))} minutes. Focus: {focus.map(title).join(", ")}.
-            </p>
-            <button
-              type="button"
-              className="btn btn-spark btn-lg"
-              onClick={() => {
-                setChanges(null);
-                setItems(queue.flatMap((q) => {
-                  const r = resolveReviewKey(q.key);
-                  return r ? [{ key: q.key, exercise: r.exercise }] : [];
-                }));
-              }}
-            >
-              <Dumbbell size={20} aria-hidden /> Start practice
-            </button>
-            <p className="muted small">
-              <Link href="/how-we-built-it#mastery">How the questions are chosen</Link>
-            </p>
-          </>
-        ) : (
-          <>
-            <h2>Finish a lesson to unlock practice</h2>
-            <p>Practice only uses lessons you have finished, so it never spoils a new one.</p>
-            <Link className="btn btn-spark btn-lg" href="/learn">
-              Go to lessons <ArrowRight size={20} aria-hidden />
-            </Link>
-          </>
-        )}
+      <div className="deck">
+        <Sheet className="index-card" data-stack={ready ? Math.min(2, Math.max(0, queue.length - 1)) : 0}>
+          {changes ? (
+            <div className="practice-result" role="status">
+              <h2>Practice done</h2>
+              <ul className="mastery-changes">
+                {changes.map((c) => (
+                  <li key={c.id}>
+                    <span>{title(c.id)}</span>
+                    <span className="num" data-up={c.to >= c.from}>
+                      {c.to >= c.from ? "Up" : "Down"}: {pct(c.from)} to {pct(c.to)} <span className="muted">({masteryLabel(c.to)})</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {!ready ? null : queue.length ? (
+            <>
+              {changes ? <h3 className="deck-h">Another round?</h3> : <h2>Your practice set is ready</h2>}
+              <p className="deck-sub num">
+                {queue.length} cards, about {Math.max(1, Math.round(queue.length * 0.6))} minutes. Focus: {focus.map(title).join(", ")}.
+              </p>
+              <div className="deck-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-lg"
+                  onClick={() => {
+                    setChanges(null);
+                    setItems(queue.flatMap((q) => {
+                      const r = resolveReviewKey(q.key);
+                      return r ? [{ key: q.key, exercise: r.exercise }] : [];
+                    }));
+                  }}
+                >
+                  Start practice
+                </button>
+                <Link className="link deck-link" href="/how-we-built-it#mastery">
+                  How the questions are chosen
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2>Finish a lesson to open practice</h2>
+              <p className="deck-sub">Practice only uses lessons you have finished, so it never spoils a new one.</p>
+              <div className="deck-actions">
+                <Link className="btn btn-primary btn-lg" href="/learn">
+                  Go to lessons
+                </Link>
+              </div>
+            </>
+          )}
+          <PipSticker pose={changes ? "happy" : "idle"} size={72} rotate={5} className="deck-pip" />
+        </Sheet>
+        <p className="study-keys">Keys: 1 to 4 or A to D pick an answer. Enter checks it, then moves to the next card.</p>
+        <p className="deck-more">
+          Other ways to study: <Link href="/practice/flashcards">Flashcards</Link> and <Link href="/practice/match">Match</Link>.
+        </p>
       </div>
     </div>
   );

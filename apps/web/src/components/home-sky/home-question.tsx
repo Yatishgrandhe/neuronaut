@@ -6,15 +6,12 @@ import { Check, X } from "lucide-react";
 import type { SampleQuestion } from "./content";
 
 /**
- * A real multiple-choice question from the course, answerable in place. Nothing is saved or scored.
- *
- * Keyboard: the options are a radio group with one tab stop. Arrow keys move between options without
- * answering (this is a quiz, so moving must not commit); Enter or Space answers. Right and wrong are
- * shown with an icon and words, not colour alone.
- *
- * `variant="hero"` draws it as a lesson-player card: lesson label, progress segments, "Question 1 of 5".
+ * The answer state and keyboard behaviour of one multiple-choice question, shared by every drawing
+ * of it. The options are a radio group with one tab stop: arrow keys, Home and End move focus
+ * without answering (this is a quiz, so moving must not commit); Enter or Space answers; so do the
+ * keys 1-4 and A-D while focus is in the group.
  */
-export function HomeQuestion({ q, variant = "section" }: { q: SampleQuestion; variant?: "hero" | "section" }) {
+export function useQuestion(q: SampleQuestion) {
   const [pick, setPick] = useState<number | null>(null);
   const [focusIx, setFocusIx] = useState(0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -29,7 +26,14 @@ export function HomeQuestion({ q, variant = "section" }: { q: SampleQuestion; va
     refs.current[next]?.focus();
   };
 
+  const answer = (i: number) => {
+    if (done) return;
+    setPick(i);
+    setFocusIx(i);
+  };
+
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === "ArrowDown" || e.key === "ArrowRight") {
       e.preventDefault();
       move(i + 1);
@@ -42,19 +46,53 @@ export function HomeQuestion({ q, variant = "section" }: { q: SampleQuestion; va
     } else if (e.key === "End") {
       e.preventDefault();
       move(q.options.length - 1);
+    } else if (e.key.length === 1) {
+      // 1-4 or A-D pick that option directly.
+      const k = e.key.toLowerCase();
+      const ix = k >= "1" && k <= "9" ? Number(k) - 1 : k >= "a" && k <= "z" ? k.charCodeAt(0) - 97 : -1;
+      if (ix >= 0 && ix < q.options.length && !done) {
+        e.preventDefault();
+        answer(ix);
+        refs.current[ix]?.focus();
+      }
     }
-  };
-
-  const answer = (i: number) => {
-    if (done) return;
-    setPick(i);
-    setFocusIx(i);
   };
 
   const reset = () => {
     setPick(null);
     requestAnimationFrame(() => refs.current[focusIx]?.focus());
   };
+
+  /** Props for option `i`'s button. */
+  const option = (i: number) => ({
+    ref: (el: HTMLButtonElement | null) => {
+      refs.current[i] = el;
+    },
+    type: "button" as const,
+    role: "radio" as const,
+    "aria-checked": pick === i,
+    "aria-disabled": done || undefined,
+    tabIndex: i === focusIx ? 0 : -1,
+    "data-state": (done ? (i === q.answer ? "right" : i === pick ? "wrong" : "idle") : "idle") as "right" | "wrong" | "idle",
+    onClick: () => answer(i),
+    onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => onKey(e, i),
+    onFocus: () => setFocusIx(i),
+  });
+
+  return { id, pick, done, right, option, reset };
+}
+
+/**
+ * A real multiple-choice question from the course, answerable in place. Nothing is saved or scored.
+ *
+ * Keyboard: the options are a radio group with one tab stop. Arrow keys move between options without
+ * answering (this is a quiz, so moving must not commit); Enter or Space answers. Right and wrong are
+ * shown with an icon and words, not colour alone.
+ *
+ * `variant="hero"` draws it as a lesson-player card: lesson label, progress segments, "Question 1 of 5".
+ */
+export function HomeQuestion({ q, variant = "section" }: { q: SampleQuestion; variant?: "hero" | "section" }) {
+  const { id, done, right, option, reset } = useQuestion(q);
 
   return (
     <div className="home-sky-sq" data-variant={variant} data-done={done || undefined}>
@@ -84,23 +122,10 @@ export function HomeQuestion({ q, variant = "section" }: { q: SampleQuestion; va
 
       <div className="home-sky-sq-options" role="radiogroup" aria-labelledby={`${id}-q`}>
         {q.options.map((o, i) => {
-          const state = done ? (i === q.answer ? "right" : i === pick ? "wrong" : "idle") : "idle";
+          const props = option(i);
+          const state = props["data-state"];
           return (
-            <button
-              key={o}
-              ref={(el) => {
-                refs.current[i] = el;
-              }}
-              type="button"
-              role="radio"
-              aria-checked={pick === i}
-              aria-disabled={done || undefined}
-              tabIndex={i === focusIx ? 0 : -1}
-              data-state={state}
-              onClick={() => answer(i)}
-              onKeyDown={(e) => onKey(e, i)}
-              onFocus={() => setFocusIx(i)}
-            >
+            <button key={o} {...props}>
               <span className="home-sky-sq-key" aria-hidden>
                 {state === "right" ? <Check size={16} strokeWidth={2.6} /> : state === "wrong" ? <X size={16} strokeWidth={2.6} /> : String.fromCharCode(65 + i)}
               </span>

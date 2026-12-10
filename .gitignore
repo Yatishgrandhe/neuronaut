@@ -12,3 +12,4 @@ screenshots
 apps/web/screenshots
 *.log
 .hallmark
+screenshots/

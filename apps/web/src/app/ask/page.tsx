@@ -9,7 +9,9 @@ export const metadata: Metadata = {
 
 export default function AskPage() {
   return (
-    <Suspense>
+    // The chat reads the URL on the client, so the server HTML is only this shell. It holds the
+    // chat's full height, so the footer starts below the fold and never jumps (layout shift).
+    <Suspense fallback={<div className="tutor" />}>
       <AskPip />
     </Suspense>
   );

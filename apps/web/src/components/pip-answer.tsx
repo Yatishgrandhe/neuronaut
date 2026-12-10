@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Copy, RotateCcw } from "lucide-react";
 import { looksLikeDecline, type PipTurn } from "./use-pip-chat";
 
 export const WALK_THROUGH = "Walk me through step 1";
@@ -60,13 +59,11 @@ export function PipAnswer({
             ) : null}
             <span className="pa-tools">
               <button type="button" onClick={copy} aria-label={copied ? "Copied" : "Copy answer"}>
-                {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-                <span>{copied ? "Copied" : "Copy"}</span>
+                {copied ? "Copied" : "Copy"}
               </button>
               {last ? (
                 <button type="button" onClick={onRetry} aria-label="Ask again for a different answer">
-                  <RotateCcw size={16} aria-hidden />
-                  <span>Retry</span>
+                  Retry
                 </button>
               ) : null}
             </span>

@@ -1,0 +1,32 @@
+/* The syllabus (DESIGN.md "SyllabusRow"): a textbook table of contents. Per unit, a label column
+   (sticky on desktop) and rows of [lesson no. | title + outcome | minutes | status]. Thin ink
+   rules, no cards. Shared by the home page (components/home-v4/syllabus.tsx) and /learn. */
+.sy-unit { padding: 20px 0 40px; border-top: 2px solid var(--ink); }
+.sy-unit-n { display: block; font: 800 clamp(2.5rem, 2rem + 2vw, 3.5rem)/1 var(--font-head); letter-spacing: -0.02em; }
+.sy-unit-t { display: block; margin-top: 8px; font: 700 1.5rem/1.2 var(--font-head); letter-spacing: -0.01em; }
+.sy-unit-d { margin-top: 10px; max-width: 28.5em; color: var(--graphite); }
+.sy-unit-m { margin-top: 10px; font-size: 0.9375rem; }
+.sy-rows { list-style: none; margin: 20px 0 0; padding: 0; }
+.sy-rows li { border-top: 1px solid var(--rule-strong); }
+.sy-row { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 14px 0; color: var(--ink); }
+.sy-row:hover { text-decoration: none; }
+a.sy-row:hover .sy-t { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.sy-n { font-weight: 700; font-size: 1.0625rem; }
+.sy-t { display: block; font: 700 1.1875rem/1.3 var(--font-text); }
+.sy-o { display: block; margin-top: 2px; color: var(--graphite); line-height: 1.45; }
+.sy-min { color: var(--graphite); white-space: nowrap; text-align: right; }
+.sy-status { grid-column: 2 / -1; font: 700 0.9375rem/1.4 var(--font-text); }
+.sy-status:empty { display: none; }
+.sy-done { display: inline-flex; align-items: center; gap: 6px; }
+.sy-done .rp { width: 20px; height: 18px; }
+@media (min-width: 768px) {
+  .sy-row { grid-template-columns: 3.5rem minmax(0, 1fr) 4.5rem 6rem; gap: 16px; padding: 18px 0; }
+  .sy-status, .sy-status:empty { display: block; grid-column: auto; text-align: right; }
+}
+@media (min-width: 1024px) {
+  .sy-unit { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--col-gap, 24px); padding: 24px 0 72px; }
+  .sy-unit-head { position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; padding-right: 24px; }
+  .sy-rows { margin-top: 0; }
+  .sy-rows li:first-child { border-top: 0; }
+  .sy-rows li:first-child .sy-row { padding-top: 6px; }
+}

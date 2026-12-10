@@ -20,17 +20,23 @@ interface PipProps {
   className?: string;
   /** Pip is decorative by default; pass a label when he carries meaning. */
   label?: string;
+  /** Draw Pip as a die-cut sticker: ink outline and white border, both in CSS px (see notebook/pip-sticker). */
+  sticker?: { border: number; outline: number };
 }
 
-const INK = "#1c1a3a";
-const ARM = "#d9541a";
+/* The palette in DESIGN.md: ink, Pip orange, pip-deep for the arms, highlighter for the signal. */
+const INK = "#14171c";
+const BODY = "#ff5a1f";
+const ARM = "#b8400e";
+const SIGNAL = "#ffe34d";
+const CHEEK = "#ff9a70";
 
 /**
- * Pip, Neuronaut's guide: a round orange robot with an antenna.
+ * Pip, Neuronaut's guide: a round, flat orange robot with an antenna.
  * Blinks every 3–6s, can look toward the cursor, and bounces or tilts on demand.
  */
 export const Pip = forwardRef<PipHandle, PipProps>(function Pip(
-  { pose: poseProp, mood, size = 96, lookAtCursor = false, className = "", label },
+  { pose: poseProp, mood, size = 96, lookAtCursor = false, className = "", label, sticker },
   ref,
 ) {
   const pose = poseProp ?? mood ?? "idle";
@@ -128,6 +134,28 @@ export const Pip = forwardRef<PipHandle, PipProps>(function Pip(
       </>
     ) : null;
 
+  /* Pip's outline (arms, antenna, signal, body), each grown by `grow` units and filled with one colour.
+     The sticker stacks three of these under the coloured drawing: shadow, white border, ink outline. */
+  const silhouette = (grow: number, color: string) => (
+    <g fill={color} stroke={color} strokeLinecap="round" strokeLinejoin="round">
+      {arms && (
+        <g fill="none" strokeWidth={7 + 2 * grow}>
+          {arms}
+        </g>
+      )}
+      <path d="M52 22V10" fill="none" strokeWidth={4 + 2 * grow} />
+      <circle cx="52" cy="8" r={5 + grow} stroke="none" />
+      <circle cx="52" cy="58" r={36 + grow} stroke="none" />
+    </g>
+  );
+
+  // Sticker: the white border and the shadow need room, so the viewBox grows by the same amount.
+  const k = sticker ? Math.max(0.05, (size - 2 * sticker.border - 2) / 120) : 1; // CSS px per unit
+  const o = sticker ? sticker.outline / k : 0;
+  const b = sticker ? sticker.border / k : 0;
+  const pad = sticker ? b + 2 / k : 0;
+  const shadow = sticker ? Math.max(1, size / 48) / k : 0;
+
   return (
     <svg
       ref={svg}
@@ -135,24 +163,32 @@ export const Pip = forwardRef<PipHandle, PipProps>(function Pip(
       className={`pip pip-${pose}${anim ? ` pip-anim-${anim.kind}` : ""} ${className}`}
       width={size}
       height={size}
-      viewBox="-8 -4 120 112"
+      viewBox={`${-8 - pad} ${-4 - pad} ${120 + 2 * pad} ${112 + 2 * pad}`}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
       <g className="pip-body">
+        {sticker && (
+          <>
+            <g transform={`translate(${shadow} ${shadow * 1.4})`} opacity="0.15">
+              {silhouette(o + b, INK)}
+            </g>
+            {silhouette(o + b, "#fff")}
+            {silhouette(o, INK)}
+          </>
+        )}
         {arms && (
           <g stroke={ARM} strokeWidth="7" strokeLinecap="round" fill="none">
             {arms}
           </g>
         )}
         <path d="M52 22V10" stroke={ARM} strokeWidth="4" strokeLinecap="round" />
-        <circle className="pip-signal" cx="52" cy="8" r="5" fill="#f2b100" />
-        <circle cx="52" cy="58" r="36" fill="#ff7a33" />
-        <path d="M24 50a30 30 0 0 1 22-24" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="5" strokeLinecap="round" />
-        <circle cx="33" cy="64" r="5" fill="#ffb48a" />
-        <circle cx="71" cy="64" r="5" fill="#ffb48a" />
+        <circle className="pip-signal" cx="52" cy="8" r="5" fill={SIGNAL} />
+        <circle cx="52" cy="58" r="36" fill={BODY} />
+        <circle cx="33" cy="64" r="5" fill={CHEEK} />
+        <circle cx="71" cy="64" r="5" fill={CHEEK} />
         {eyes}
         {mouth}
       </g>

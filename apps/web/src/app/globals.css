@@ -1,128 +1,174 @@
-/* Neuronaut v3: "Daylight mission control" (docs/design-v3.md).
-   A bright white console, one orbit violet for anything you can press, Pip in tangerine,
-   and signal colours that each mean one thing. Depth comes from a bottom edge, not soft shadows. */
+/* Neuronaut v4: "Show your work" (/DESIGN.md).
+   A student's notebook: flat cool paper, white quad-ruled sheets, ink text, one orange (Pip),
+   red pen, highlighter and ballpoint. Light only: paper has no dark mode.
+   The first block is the real palette. Everything after "Legacy aliases" maps the names the app
+   screens already use onto it, so they keep working until each screen is migrated. */
+
+/* ---- Metric-matched fallbacks ----
+   What text is drawn in until each web font arrives. Every face is a local system font scaled so
+   a long run of English text is the same width, with the web font's own ascent and descent, so
+   nothing reflows when the swap happens. Measured per weight in Chromium against the shipped
+   files, on the course's own lesson text: width ratio of the web font to Arial (or Arial Bold, Courier New) for size-adjust; ascent
+   and descent per em divided by that ratio for the overrides. layout.tsx names these families. */
+@font-face { font-family: "Atkinson Next Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"); size-adjust: 99.6%; ascent-override: 98.80%; descent-override: 31.73%; line-gap-override: 0%; }
+@font-face { font-family: "Atkinson Next Fallback"; font-weight: 500; src: local("Arial"), local("ArialMT"); size-adjust: 102.46%; ascent-override: 96.04%; descent-override: 30.84%; line-gap-override: 0%; }
+@font-face { font-family: "Atkinson Next Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 99.27%; ascent-override: 99.12%; descent-override: 31.83%; line-gap-override: 0%; }
+@font-face { font-family: "Schibsted Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 101%; ascent-override: 96.73%; descent-override: 25.54%; line-gap-override: 0%; }
+@font-face { font-family: "Schibsted Fallback"; font-weight: 800; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 102.97%; ascent-override: 94.88%; descent-override: 25.06%; line-gap-override: 0%; }
+@font-face { font-family: "Shantell Fallback"; font-weight: 500; src: local("Arial"), local("ArialMT"); size-adjust: 112.3%; ascent-override: 90.83%; descent-override: 28.5%; line-gap-override: 0%; }
+@font-face { font-family: "Shantell Fallback"; font-weight: 600; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 107.56%; ascent-override: 94.83%; descent-override: 29.75%; line-gap-override: 0%; }
+@font-face { font-family: "Atkinson Mono Fallback"; font-weight: 400; src: local("Courier New"), local("CourierNewPSMT"); size-adjust: 105.31%; ascent-override: 93.44%; descent-override: 30.01%; line-gap-override: 0%; }
+@font-face { font-family: "Atkinson Mono Fallback"; font-weight: 700; src: local("Courier New Bold"), local("CourierNewPS-BoldMT"); size-adjust: 105.31%; ascent-override: 93.44%; descent-override: 30.01%; line-gap-override: 0%; }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Ink and surfaces */
-  --ink: #1c1a3a;
-  --ink-2: #4e4a75;
-  --ink-3: #666290;
-  --paper: #fff8ee;          /* warm paper: the page */
-  --paper-2: #fff0e1;
-  --paper-warm: #ffe9d6;
-  --hero-tint: #fff8ee;
-  --line: #f0e4d6;          /* decorative hairlines only */
-  --edge: #e8d8c6;          /* 2px card/option outline + bottom edge on white surfaces */
-  --line-strong: #8f8070;   /* boundaries that must be seen: inputs, idle radio rings */
+  /* ---- Palette (the only hues) ---- */
+  --paper: #f5f7fa;          /* page background */
+  --sheet: #ffffff;          /* notebook sheets and cards */
+  --grid: #d3e0ee;           /* quad rule, on .sheet only */
+  --margin: #f2a0a8;         /* red margin line on sheets */
+  --ink: #14171c;            /* text, dark bands, button lip */
+  --graphite: #545b66;       /* secondary text: 6.4:1 on paper */
+  --pip: #ff5a1f;            /* brand, primary button fill. Text on it is ink (5.8:1), never white */
+  --pip-deep: #b8400e;       /* orange text on light: 5.2:1 on paper */
+  --redpen: #d62839;         /* wrong answers, corrections, annotations: 5.0:1 on sheet */
+  --highlighter: #ffe34d;    /* highlight swipes behind ink text */
+  --ballpoint: #1f3fbf;      /* links, info, focus ring, "selected": 7.8:1 on paper */
+  --ok: #1f7a3a;             /* correct-answer check only: 5.4:1 on sheet */
 
-  /* Primary: Pip orange, from the logo's goal-dot and the mascot. Text on it is ink, never white. */
-  --accent: #ff7a33;
-  --accent-edge: #c2490f;
-  --accent-ink: #a93a0a;    /* "Ember": orange text and links, 6:1 on paper */
-  --accent-soft: #ffe3cf;   /* "Peach" */
-  --on-primary: #1c1a3a;
-  --on-accent: #ffffff;     /* white text on unit, good and bad fills */
+  /* Tints and shades of the hues above (no new hues) */
+  --pip-tint: #fff4ec;
+  --ballpoint-tint: #e8ecfa;
+  --ballpoint-deep: #162e8c;
+  --redpen-tint: #fce9eb;
+  --redpen-deep: #a81c2b;
+  --ok-tint: #e6f2ea;
+  --ok-deep: #165a2a;
+  --highlighter-tint: #fff8d1;
+  --rule: rgb(20 23 28 / 0.12);       /* 1px sheet border, thin ink rules */
+  --rule-strong: rgb(20 23 28 / 0.28);
 
-  /* Selection: violet means "chosen / in progress / focused", nothing else. */
-  --select: #5b3df5;
-  --select-edge: #3b21b8;
-  --select-ink: #4a2be0;
-  --select-soft: #ede9ff;
-
-  /* Feedback */
-  --good: #0a7a50;
-  --good-edge: #075c3c;
-  --bad: #d42a4c;
-  --bad-edge: #a51c39;
-
-  /* Units (banner fills with white text) */
-  --m1: #5b3df5;
-  --m2: #0b7f8c;
-  --m3: #c02a7e;
-  --m1-edge: #3b21b8; --m2-edge: #075f69; --m3-edge: #8f1c5c;
-  --m1-soft: var(--accent-soft); --m2-soft: #ddf5f7; --m3-soft: #ffe9f4;
-
-  /* Night (closing band, footer) */
-  --night: #17153a;
-  --night-2: #221f4d;
-  --on-night: #ffffff;
-  --on-night-2: #c9c6e8;
-
-  /* Aliases the app screens already use */
-  --ink-64: var(--ink-2);
-  --ink-80: #33305a;
-  --fill: #e9e6f7;
-  --surface: #ffffff;
+  /* ---- Legacy aliases (app screens still use these names) ---- */
+  --ink-2: var(--graphite);
+  --ink-3: var(--graphite);
+  --ink-64: var(--graphite);
+  --ink-80: #2b3038;
+  --paper-2: #e9edf2;
+  --paper-warm: var(--paper-2);
+  --hero-tint: var(--paper);
+  --surface: var(--sheet);
   --surface-2: var(--paper-2);
-  --link: var(--accent-ink);
+  --fill: #e6eaf0;
+  --line: #dde1e7;           /* decorative hairlines only */
+  --edge: #c9ced6;           /* card/option outline on white surfaces */
+  --line-strong: #6b727d;    /* boundaries that must be seen: inputs, idle radio rings (4.9:1) */
+
+  --accent: var(--pip);
+  --accent-edge: var(--ink);
+  --accent-ink: var(--pip-deep);
+  --accent-soft: var(--pip-tint);
+  --on-primary: var(--ink);
+  --on-accent: #ffffff;      /* white text on unit, good and bad fills (all >= 4.9:1) */
+
+  /* "Selected / in progress / focused" is ballpoint blue. */
+  --select: var(--ballpoint);
+  --select-edge: var(--ballpoint-deep);
+  --select-ink: var(--ballpoint);
+  --select-soft: var(--ballpoint-tint);
+
+  --good: var(--ok);
+  --good-edge: var(--ok-deep);
+  --bad: var(--redpen);
+  --bad-edge: var(--redpen-deep);
+
+  /* Units (banner fills with white text): ink 18:1, ballpoint 8.3:1, pip-deep 5.6:1 */
+  --m1: var(--ink);
+  --m2: var(--ballpoint);
+  --m3: var(--pip-deep);
+  --m1-edge: #000000; --m2-edge: var(--ballpoint-deep); --m3-edge: #8a300a;
+  --m1-soft: var(--paper-2); --m2-soft: var(--ballpoint-tint); --m3-soft: var(--pip-tint);
+
+  --night: var(--ink);
+  --night-2: #1f242c;
+  --on-night: var(--paper);
+  --on-night-2: #c3c9d2;     /* 10.8:1 on ink */
+
+  --link: var(--ballpoint);
   --blue: var(--accent);
   --blue-soft: var(--accent-soft);
 
-  --leaf: var(--good);
-  --leaf-ink: #0a6b47;
-  --leaf-soft: #ddf7ea;
+  --leaf: var(--ok);
+  --leaf-ink: var(--ok);
+  --leaf-soft: var(--ok-tint);
 
-  --danger: var(--bad);
-  --danger-ink: #b01238;
-  --danger-soft: #ffe8ec;
+  --danger: var(--redpen);
+  --danger-ink: var(--redpen-deep);
+  --danger-soft: var(--redpen-tint);
 
-  --sun: #855400;           /* XP text */
-  --sun-fill: #ffc533;      /* XP fill. Never white text on this. */
-  --sun-edge: #d99a00;
-  --sun-soft: #fff4d1;
+  --sun: var(--ink);                 /* XP text */
+  --sun-fill: var(--highlighter);    /* XP fill. Never white text on this. */
+  --sun-edge: var(--ink);
+  --sun-soft: var(--highlighter-tint);
 
-  --spark: #b3400a;         /* streak text */
-  --spark-fill: #ff7a33;    /* Pip, flame, brand dot. Never white text on this. */
-  --spark-edge: #d9541a;
-  --spark-soft: #ffeee3;
+  --spark: var(--pip-deep);          /* streak text */
+  --spark-fill: var(--pip);          /* Pip, flame, brand dot. Never white text on this. */
+  --spark-edge: var(--pip-deep);
+  --spark-soft: var(--pip-tint);
 
-  --glass: rgb(255 255 255 / 0.92);
+  --glass: var(--paper);
   --glass-filter: none;
   --glass-edge: var(--line);
   --hair: 1px;
 
-  /* Type */
-  --font-display: var(--font-fredoka), ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
-  --font-text: var(--font-lexend), system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* ---- Type ----
+     Headings only: Schibsted Grotesk. Everything you read or press: Atkinson Hyperlegible Next.
+     Handwriting (notes, captions, Pip's name): Shantell Sans. Numbers: Atkinson Hyperlegible Mono.
+     --font-display is the old name app screens use for buttons, chips and labels; those are UI,
+     so it points at the text face. Headings get --font-head from the h1-h4 rule below. */
+  --font-head: var(--font-schibsted), sans-serif;
+  --font-text: var(--font-atkinson), sans-serif;
+  --font-note: var(--font-shantell), cursive;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+  --font-display: var(--font-text);
   --font-ui: var(--font-text);
   --font-body: var(--font-text);
-  --font-note: var(--font-display);
 
   /* Spacing: 4px base */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
   --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px;
-  --pad: clamp(20px, 5vw, 48px);
-  --sec-pad: clamp(64px, 8vw, 104px);
+  --pad: clamp(20px, 5vw, 40px);
+  --sec-pad: clamp(64px, 9vw, 128px);
   --head-gap: clamp(28px, 4vw, 48px);
   --nav-h: 64px;
 
-  /* Radii */
-  --r-xs: 8px;
-  --r-sm: 12px;
-  --r-btn: 16px;
-  --r-inner: 16px;
-  --r-card: 24px;
-  --r-xl: 32px;
+  /* Radii: sheets 2px, buttons and inputs 10px. No big rounded cards. */
+  --r-sheet: 2px;
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-btn: 10px;
+  --r-inner: 8px;
+  --r-card: 4px;
+  --r-xl: 4px;
   --r-pill: 999px;
   --radius: var(--r-card);
   --radius-sm: var(--r-inner);
 
-  /* Shadows are rare; depth comes from the bottom edge. */
-  --sh-1: 0 1px 2px rgb(28 26 58 / 0.08);
-  --sh-2: 0 8px 24px -8px rgb(28 26 58 / 0.18);
-  --sh-3: 0 20px 44px -16px rgb(28 26 58 / 0.24);
+  /* No soft blurred shadows. Depth is a hard edge. */
+  --sh-sheet: 0 1px 0 rgb(20 23 28 / 0.08);
+  --sh-1: var(--sh-sheet);
+  --sh-2: 0 2px 0 rgb(20 23 28 / 0.12);
+  --sh-3: 0 4px 0 rgb(20 23 28 / 0.15);
   --shadow-float: var(--sh-2);
   --depth: 4px;
-  --depth-lg: 6px;
+  --depth-lg: 4px;
 
-  /* Motion */
+  /* Motion: 150-600ms, ease-out */
   --dur-1: 80ms;
   --dur-2: 160ms;
   --dur-3: 260ms;
   --dur-4: 420ms;
-  --dur-5: 700ms;
+  --dur-5: 600ms;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out: var(--ease);
   --ease-apple: var(--ease);
@@ -136,53 +182,6 @@
     --ease-spring: linear(0, 0.103, 0.331, 0.589, 0.815, 0.98, 1.079, 1.122, 1.123, 1.101, 1.069, 1.038, 1.012, 0.996, 0.987, 0.984, 0.986, 0.989, 0.993, 0.997, 1, 1.001, 1.002, 1.002, 1.002, 1.001, 1);
     --ease-spring-soft: linear(0, 0.098, 0.306, 0.531, 0.726, 0.871, 0.965, 1.018, 1.042, 1.046, 1.04, 1.03, 1.02, 1.011, 1.005, 1.001, 0.999, 0.998, 0.998, 0.998, 0.999, 0.999, 1);
   }
-}
-
-/* Dark theme: the same tokens, redefined. Unit colours and the bright fills are unchanged. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #f1efff;
-    --ink-2: #b9b5db;
-    --ink-3: #9c98c4;
-    --ink-80: #dcd9f5;
-    --paper: #131127;
-    --paper-2: #1a1833;
-    --paper-warm: #221c2e;
-    --hero-tint: #1a1740;
-    --surface: #1d1a3a;
-    --line: #2c2952;
-    --edge: #37336a;
-    --line-strong: #7f7bae;
-    --fill: #252247;
-
-    --accent: #ff8a4c;
-    --accent-edge: #c2490f;
-    --accent-ink: #ffb088;
-    --accent-soft: #3a2114;
-    --select: #7b62ff; --select-edge: #4a30cc; --select-ink: #b5a6ff; --select-soft: #2a2360;
-    --paper: #15111c; --paper-2: #1d1724; --hero-tint: #15111c;
-    --m2-soft: #10343a; --m3-soft: #3a1630;
-
-    --good: #0b8457; --good-edge: #086443;
-    --leaf-ink: #4fd6a0;
-    --leaf-soft: #0f2e25;
-    --bad: #d42a4c; --bad-edge: #a51c39;
-    --danger-ink: #ff8098;
-    --danger-soft: #3a1422;
-    --sun: #ffd257;
-    --sun-soft: #33280a;
-    --spark: #ff9a62;
-    --spark-soft: #3a1f10;
-
-    --night: #0d0b1f; --night-2: #17153a;
-    --glass: rgb(19 17 39 / 0.94);
-    --sh-1: 0 1px 2px rgb(0 0 0 / 0.5);
-    --sh-2: 0 8px 24px -8px rgb(0 0 0 / 0.6);
-    --sh-3: 0 20px 44px -16px rgb(0 0 0 / 0.7);
-  }
-}
-@media (max-width: 767px) {
-  :root { --r-card: 20px; --r-xl: 24px; --nav-h: 56px; }
 }
 
 * { box-sizing: border-box; }
@@ -200,105 +199,123 @@ body {
   text-rendering: optimizeLegibility;
 }
 img { display: block; max-width: 100%; height: auto; }
-a { color: var(--accent-ink); text-decoration: none; }
-a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
-::selection { background: rgb(91 61 245 / 0.2); color: var(--ink); }
-:root { caret-color: var(--accent); accent-color: var(--accent); }
+/* Link/Text: ballpoint. Links inside running text are always underlined (never colour alone). */
+a { color: var(--ballpoint); text-decoration: none; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+:where(p, li, dd, dt, td, figcaption, blockquote) > a:not([class]) { text-decoration: underline; }
+.link { color: var(--ballpoint); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.link:hover { text-decoration-thickness: 2.5px; }
+::selection { background: var(--highlighter); color: var(--ink); }
+:root { caret-color: var(--ballpoint); accent-color: var(--ballpoint); }
 /* The ring follows each element's own radius: outline only, no radius override. */
-:focus-visible { outline: 3px solid var(--select); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ballpoint); outline-offset: 3px; }
 h1, h2, h3, h4 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: 0;
+  font-family: var(--font-head);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
 }
+h3, h4 { font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
 p { margin: 0; text-wrap: pretty; }
 button { font: inherit; color: inherit; letter-spacing: inherit; }
+/* Numbers: tabular figures in the text face. The mono face is for single keys and codes (.mono). */
 .num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
 html, body { overflow-x: clip; }
 #main { overflow-x: clip; }
 
-.wrap { width: 100%; max-width: calc(1200px + 2 * var(--pad)); margin-inline: auto; padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); }
+.wrap { width: 100%; max-width: calc(1240px + 2 * var(--pad)); margin-inline: auto; padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); }
 .wrap-narrow { width: min(680px, 100% - 40px); margin-inline: auto; }
-.skip { position: absolute; left: 16px; top: -64px; z-index: 300; background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: var(--r-sm); font: 600 16px var(--font-display); }
+.skip { position: absolute; left: 16px; top: -64px; z-index: 300; background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: var(--r-btn); font: 700 16px var(--font-text); }
 .skip:focus { top: 12px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Type scale */
-.t-display { font-family: var(--font-display); font-size: clamp(40px, 6.2vw, 72px); font-weight: 700; letter-spacing: -0.01em; line-height: 1.04; }
-.t-h2, .section-h { font-family: var(--font-display); font-size: clamp(28px, 3.8vw, 44px); font-weight: 600; letter-spacing: 0; line-height: 1.12; max-width: 22ch; }
-.t-h3 { font-family: var(--font-display); font-size: clamp(21px, 1.8vw, 26px); font-weight: 600; letter-spacing: 0; line-height: 1.2; }
-.t-lead, .lede, .section-sub { font-size: clamp(17px, 0.6vw + 15px, 20px); font-weight: 400; line-height: 1.55; letter-spacing: 0; color: var(--ink-2); max-width: 60ch; }
-.t-caption { font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--ink-3); }
-.note { font-family: var(--font-note); font-weight: 600; color: var(--accent-ink); line-height: 1.1; }
+/* Type scale (DESIGN.md). Measures are in em, not ch: 1ch is the width of "0" in whichever font is
+   showing, so a ch measure changes (and text rewraps) when the web font replaces the fallback.
+   One ch of Atkinson is 0.648em, so 68ch = 44.1em and 60ch = 38.9em. */
+.t-display { font-family: var(--font-head); font-size: clamp(2.75rem, 1.6rem + 5vw, 5.5rem); font-weight: 800; letter-spacing: -0.02em; line-height: 0.98; }
+.t-h2, .section-h { font-family: var(--font-head); font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem); font-weight: 800; letter-spacing: -0.015em; line-height: 1.05; max-width: 14.1em; }
+.t-h3 { font-family: var(--font-head); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.t-lead, .lede, .section-sub { font-size: 1.25rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; color: var(--graphite); max-width: 38.9em; }
+.t-body { font-size: 1.125rem; line-height: 1.6; max-width: 44.1em; }
+.t-small { font-size: 0.9375rem; line-height: 1.5; }
+.t-caption { font-size: 0.9375rem; font-weight: 500; line-height: 1.5; color: var(--graphite); }
+/* Handwriting: notes, captions, Pip's name. Never body copy, never buttons. */
+.note { font-family: var(--font-note); font-weight: 500; font-size: 1.125rem; line-height: 1.25; color: var(--redpen); }
+
+/* ----- Sheet -----
+   White notebook paper: 24px quad rule and a red margin line. Only for the few surfaces the spec
+   names (questions, honor code, lesson frame, planner). The page itself stays flat paper. */
+.sheet {
+  --sheet-margin: 56px;
+  position: relative;
+  background-color: var(--sheet);
+  background-image:
+    linear-gradient(to right, transparent calc(var(--sheet-margin) - 1.5px), var(--margin) calc(var(--sheet-margin) - 1.5px), var(--margin) var(--sheet-margin), transparent var(--sheet-margin)),
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px, 24px 24px;
+  background-position: 0 0, -1px -1px, -1px -1px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sheet);
+  box-shadow: var(--sh-sheet);
+}
+@media (max-width: 767px) { .sheet { --sheet-margin: 28px; } }
 
 /* ----- Buttons -----
-   One recipe: a flat face over a darker bottom edge (a zero-blur shadow, so it takes no layout space).
-   Pressing moves the face down by the edge depth and the edge disappears.
-   API: --b background, --f foreground, --e edge. */
+   Button/Primary: Pip orange, ink text, 2px ink border, a solid ink lip. Pressing moves the face
+   down 3px and the lip shrinks to 1px. API: --b background, --f foreground, --e lip. */
 .btn {
-  --b: var(--accent); --f: var(--on-primary); --e: var(--accent-edge);
+  --b: var(--pip); --f: var(--ink); --e: var(--ink); --lip: 4px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 48px; padding: 12px 24px;
-  border: 0; border-radius: var(--r-btn);
+  min-height: 48px; padding: 12px 22px;
+  border: 2px solid var(--ink); border-radius: var(--r-btn);
   background: var(--b); color: var(--f);
-  font: 600 17px/1.1 var(--font-display); letter-spacing: 0.01em;
+  font: 700 1.0625rem/1.2 var(--font-text); letter-spacing: 0;
   text-decoration: none; white-space: nowrap; cursor: pointer;
-  box-shadow: 0 var(--depth) 0 var(--e);
-  transition: transform var(--dur-1) ease-out, box-shadow var(--dur-1) ease-out, filter 120ms ease, background-color var(--dur-2) ease;
+  box-shadow: 0 var(--lip) 0 var(--e);
+  transition: transform var(--dur-1) ease-out, box-shadow var(--dur-1) ease-out, background-color var(--dur-2) ease-out;
   -webkit-tap-highlight-color: transparent; user-select: none;
 }
 .btn:hover { text-decoration: none; }
-@media (hover: hover) and (pointer: fine) { .btn:hover { filter: brightness(1.06); } }
-.btn:active { transform: translateY(var(--depth)); box-shadow: 0 0 0 var(--e); filter: none; }
-.btn:focus-visible { outline: 3px solid var(--select); outline-offset: 3px; }
-.btn-primary, .btn-spark, .btn-blue { --b: var(--accent); --f: var(--on-primary); --e: var(--accent-edge); }
-.btn-leaf { --b: var(--good); --f: #fff; --e: var(--good-edge); }
-.btn-wrong { --b: var(--bad); --f: #fff; --e: var(--bad-edge); }
-.btn-sun { --b: var(--sun-fill); --f: #1c1a3a; --e: var(--sun-edge); }
-.btn-sun:focus-visible { outline-color: var(--sun-fill); }
-.btn-dark { --b: var(--ink); --f: var(--paper); --e: color-mix(in srgb, var(--ink) 62%, #000); }
-.btn-inverse, .btn-white { --b: #fff; --f: #1c1a3a; --e: rgb(0 0 0 / 0.2); }
-.btn-inverse:focus-visible, .btn-white:focus-visible { outline-color: #fff; }
-/* Secondary: white, outlined, edged. */
-.btn-ghost {
-  --b: var(--surface); --f: var(--accent-ink); --e: var(--edge);
-  box-shadow: inset 0 0 0 2px var(--e), 0 var(--depth) 0 var(--e);
+.btn:active { transform: translateY(calc(var(--lip) - 1px)); box-shadow: 0 1px 0 var(--e); }
+.btn:focus-visible { outline: 3px solid var(--ballpoint); outline-offset: 3px; }
+.btn-primary, .btn-spark, .btn-blue { --b: var(--pip); --f: var(--ink); }
+.btn-leaf { --b: var(--ok); --f: #fff; }
+.btn-wrong { --b: var(--redpen); --f: #fff; }
+.btn-sun { --b: var(--highlighter); --f: var(--ink); }
+.btn-dark { --b: var(--ink); --f: var(--paper); --e: var(--graphite); }
+.btn-inverse, .btn-white, .btn-ghost { --b: var(--sheet); --f: var(--ink); }
+/* On the ink footer band the ring and lip must show against ink. */
+.btn.on-dark { border-color: var(--paper); --e: var(--paper); }
+.btn.on-dark:focus-visible { outline-color: var(--highlighter); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover, .btn-inverse:hover, .btn-white:hover { background: var(--pip-tint); }
 }
-.btn-ghost:active { box-shadow: inset 0 0 0 2px var(--e); }
-@media (hover: hover) and (pointer: fine) { .btn-ghost:hover { filter: none; background: var(--paper-2); } }
 .btn:disabled, .btn[aria-disabled="true"] {
-  --b: var(--fill); --f: var(--ink-3); --e: var(--edge);
-  cursor: not-allowed; opacity: 1; filter: none; transform: none; box-shadow: 0 var(--depth) 0 var(--e);
+  --b: var(--fill); --f: var(--graphite); --e: var(--line-strong);
+  border-color: var(--line-strong);
+  cursor: not-allowed; opacity: 1; transform: none; box-shadow: 0 var(--lip) 0 var(--e);
 }
-.btn-sm { min-height: 44px; padding: 8px 16px; font-size: 15px; border-radius: var(--r-sm); --depth: 3px; }
-.btn-lg { min-height: 56px; padding: 14px 28px; font-size: 18px; }
+.btn-sm { min-height: 44px; padding: 8px 16px; font-size: 1rem; --lip: 3px; }
+.btn-lg { min-height: 54px; padding: 14px 22px; }
 .btn-block { width: 100%; }
-/* True ghost: text only, with a chevron that nudges on hover. */
+/* Text link styled as an action: ballpoint, underlined, no trailing arrow. */
 .btn-secondary, .chev-link {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px;
-  font: 600 16px var(--font-display); letter-spacing: 0.005em; color: var(--accent-ink);
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px;
+  font: 500 1.0625rem var(--font-text); color: var(--ballpoint);
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
   background: none; border: 0; cursor: pointer;
 }
-.btn-secondary::after, .chev-link::after { content: "›"; font-size: 1.15em; line-height: 1; transform: translateY(-0.04em); transition: transform 200ms var(--ease); }
-.btn-secondary:hover::after, .chev-link:hover::after { transform: translate(3px, -0.04em); }
-.btn-secondary.on-dark, .chev-link.on-dark { color: #fff; }
+.btn-secondary:hover, .chev-link:hover { text-decoration-thickness: 2.5px; }
+.btn-secondary.on-dark, .chev-link.on-dark { color: var(--paper); }
 
-/* Skeleton shimmer: paper-2 base with a moving 20% white highlight. */
-.skel {
-  display: inline-block; border-radius: 8px; color: transparent !important;
-  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.2) 50%, transparent 100%) var(--paper-2);
-  background-size: 200% 100%; background-repeat: no-repeat;
-  animation: shimmer 1.4s linear infinite;
-}
+/* Skeleton: a flat paper-2 block (no shimmer). */
+.skel { display: inline-block; border-radius: var(--r-xs); color: transparent !important; background: var(--paper-2); }
 .skel * { visibility: hidden; }
-@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
-@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 
-* { scrollbar-color: rgb(28 26 58 / 0.28) transparent; scrollbar-width: thin; }
+* { scrollbar-color: rgb(20 23 28 / 0.28) transparent; scrollbar-width: thin; }
 
-/* Form fields read in the text face; small loud chrome uses the display face. */
 input, textarea, select { font-family: var(--font-text); }
-.chip, .pill, .level-badge, .runner-count, .bar-val, .xp-flyer, .option-key { font-family: var(--font-display); }

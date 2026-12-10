@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Flame, X, XCircle } from "lucide-react";
 import Link from "next/link";
 import { checkAnswer, type Answer, type Exercise } from "@neuronaut/core";
 import { ExerciseView, exercisePrompt } from "./exercise";
+import { Note, RedPen, Sheet } from "./notebook";
 
 export interface RunItem {
   key: string;
@@ -37,20 +37,27 @@ function buzz(pattern: number | number[]) {
 }
 
 /**
- * Runs a set of questions the way learning apps do: pick, Check, and a feedback sheet.
+ * Runs a set of questions, one per notebook sheet: pick, Check, and the marking appears on the
+ * sheet itself (a green check in the margin, or a red-pen circle and a handwritten reason).
  * A miss shows the right answer and why, then the question comes back at the end of the run.
+ * `stack` draws the sheet as the top index card of a pile (Review and Practice).
  */
 export function Runner({
   items,
   exitHref,
   onFinish,
   xp,
+  noun = "Question",
+  stack = false,
 }: {
   items: RunItem[];
   exitHref: string;
   onFinish: (r: RunResult[], meta: RunMeta) => void;
   /** XP shown on a right answer, matching what the engine will award. */
   xp?: { first: number; retry: number };
+  /** What one item is called in the counter: "Question 2 of 5" or "Card 2 of 5". */
+  noun?: "Question" | "Card";
+  stack?: boolean;
 }) {
   const [queue, setQueue] = useState<RunItem[]>(items);
   const [i, setI] = useState(0);
@@ -61,9 +68,14 @@ export function Runner({
   const [combo, setCombo] = useState(0);
   const [best, setBest] = useState(0);
   const started = useRef(0);
+  const feedback = useRef<HTMLDivElement>(null);
   useEffect(() => {
     started.current = performance.now();
   }, []);
+  // The marking is written on the sheet; on a small screen, bring it into view above the action bar.
+  useEffect(() => {
+    if (verdict) feedback.current?.scrollIntoView({ block: "nearest" });
+  }, [verdict]);
 
   const item = queue[i];
   const missedBefore = misses[item.key] ?? 0;
@@ -121,81 +133,96 @@ export function Runner({
   const solved = Object.keys(done).length;
   const progress = solved / items.length;
   const isRepeat = i >= items.length;
+  const place = items.findIndex((it) => it.key === item.key) + 1;
   const gain = xp ? (missedBefore ? xp.retry : xp.first) : 0;
+  // Choice and true/false mark the option itself; the other kinds get their mark beside the feedback.
+  const marksOption = item.exercise.kind === "choice" || item.exercise.kind === "truefalse";
+  const comesBack = (misses[item.key] ?? 0) <= MAX_REQUEUE;
+  const left = Math.min(2, queue.length - i - 1 + (verdict === "wrong" && comesBack ? 1 : 0));
 
   return (
     <div className="runner">
-      <div className="runner-top wrap-narrow">
-        <Link href={exitHref} className="icon-btn" aria-label="Quit">
-          <X aria-hidden />
-        </Link>
+      <div className="runner-top wrap-read">
+        <div className="runner-top-row">
+          <p className="runner-count num">
+            {noun} {place} of {items.length}
+            {isRepeat ? ", again" : ""}
+          </p>
+          <span className="runner-combo num" aria-live="polite">
+            {combo >= 2 ? `${combo} in a row` : null}
+          </span>
+          <Link href={exitHref} className="runner-quit">
+            Quit
+          </Link>
+        </div>
         <div
-          className="runner-bar"
+          className="inkbar"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={items.length}
           aria-valuenow={solved}
           aria-label={`${solved} of ${items.length} questions done`}
         >
-          <span style={{ width: `${Math.max(progress * 100, 3)}%` }} />
+          <span style={{ width: `${progress * 100}%` }} />
         </div>
-        <span className="runner-combo num" data-on={combo >= 2} aria-live="polite">
-          {combo >= 2 ? (
-            <>
-              <Flame size={16} aria-hidden /> {combo} in a row
-            </>
-          ) : null}
-        </span>
       </div>
 
-      <div className="runner-body wrap-narrow" key={`${item.key}-${i}`} data-verdict={verdict ?? undefined}>
-        {isRepeat ? <p className="runner-again">Let&rsquo;s try this one again</p> : null}
-        <h1 className="runner-prompt">{exercisePrompt(item.exercise)}</h1>
-        <ExerciseView exercise={item.exercise} seed={item.key} locked={verdict !== null} reveal={verdict === "wrong"} onChange={onChange} />
+      <div className="runner-body wrap-read" key={`${item.key}-${i}`} data-verdict={verdict ?? undefined}>
+        <Sheet className="q-sheet" data-stack={stack ? left : undefined}>
+          {isRepeat ? (
+            <Note tone="graphite" rotate={-1} className="runner-again">
+              this one again
+            </Note>
+          ) : null}
+          <h1 className="runner-prompt">{exercisePrompt(item.exercise)}</h1>
+          <ExerciseView exercise={item.exercise} seed={item.key} locked={verdict !== null} reveal={verdict === "wrong"} onChange={onChange} />
+
+          <div className="q-feedback" ref={feedback} data-verdict={verdict ?? undefined}>
+            {verdict === "right" && (
+              <>
+                {marksOption ? null : <RedPen shape="check" draw="now" color="var(--ok)" className="q-mark" />}
+                {gain > 0 ? (
+                  <Note as="span" rotate={-3} className="q-xp num">
+                    +{gain} xp
+                  </Note>
+                ) : null}
+                <p className="q-explain">
+                  <strong>{PRAISE[i % PRAISE.length]}</strong> {item.exercise.explain}
+                </p>
+              </>
+            )}
+            {verdict === "wrong" && (
+              <>
+                {marksOption ? null : <RedPen shape="x" draw="now" className="q-mark" />}
+                <Note rotate={-1} className="q-why">
+                  Not quite. {item.exercise.explain}
+                </Note>
+                <p className="q-answer">{answerText(item.exercise)}</p>
+                {comesBack ? <p className="q-note">This one will come back at the end.</p> : null}
+              </>
+            )}
+          </div>
+        </Sheet>
+        <p className="runner-keys">{keyHint(item.exercise)} Enter checks your answer, then continues.</p>
       </div>
 
       <div className={`runner-foot ${verdict ? `is-${verdict}` : ""}`}>
-        <div className="wrap-narrow runner-foot-row">
+        <div className="wrap-read runner-foot-row">
           <div className="visually-hidden" aria-live="assertive">
-            {verdict === "right" ? "Correct." : verdict === "wrong" ? `Incorrect. ${answerText(item.exercise)}` : ""}
+            {verdict === "right" ? `Correct. ${item.exercise.explain}` : verdict === "wrong" ? `Incorrect. ${answerText(item.exercise)}. ${item.exercise.explain}` : ""}
           </div>
           {verdict === null && (
             <>
-              <p className="runner-hint">{answer ? "Press Check, or Enter." : keyHint(item.exercise)}</p>
-              <button type="button" className="btn btn-spark btn-lg runner-cta" disabled={!answer} onClick={check}>
+              <p className="runner-hint">{answer ? "Ready when you are." : "Pick an answer first."}</p>
+              <button type="button" className="btn btn-primary btn-lg runner-cta" disabled={!answer} onClick={check}>
                 Check
               </button>
             </>
           )}
-          {verdict === "right" && (
+          {verdict !== null && (
             <>
-              <div className="feedback">
-                <CheckCircle2 className="fb-icon" aria-hidden />
-                <div>
-                  <p className="fb-title">
-                    {PRAISE[i % PRAISE.length]}
-                    {gain > 0 ? <span className="fb-xp num"> +{gain} XP</span> : null}
-                  </p>
-                  <p className="fb-explain">{item.exercise.explain}</p>
-                </div>
-              </div>
-              <button type="button" className="btn btn-leaf btn-lg runner-cta" onClick={next} autoFocus>
-                Continue
-              </button>
-            </>
-          )}
-          {verdict === "wrong" && (
-            <>
-              <div className="feedback">
-                <XCircle className="fb-icon" aria-hidden />
-                <div>
-                  <p className="fb-title">Not quite</p>
-                  <p className="fb-answer">{answerText(item.exercise)}</p>
-                  <p className="fb-explain">{item.exercise.explain}</p>
-                  {(misses[item.key] ?? 0) <= MAX_REQUEUE ? <p className="fb-note">This one will come back at the end.</p> : null}
-                </div>
-              </div>
-              <button type="button" className="btn btn-lg runner-cta btn-wrong" onClick={next} autoFocus>
+              <p className="runner-verdict">{verdict === "right" ? "Correct" : "Not quite"}</p>
+              <button type="button" className="btn btn-primary btn-lg runner-cta" onClick={next} autoFocus>
                 Continue
               </button>
             </>
@@ -223,12 +250,12 @@ export function answerText(ex: Exercise): string {
 function keyHint(ex: Exercise): string {
   switch (ex.kind) {
     case "choice":
-      return "Pick an answer. Keys 1 to 4 work too.";
+      return "Keys 1 to 4 or A to D pick an answer.";
     case "truefalse":
-      return "Pick True or False. Keys 1 and 2 work too.";
+      return "Keys T and F (or 1 and 2) pick an answer.";
     case "order":
-      return "Tap the tiles in order.";
+      return "Tap the tiles in order. Tap a placed tile to take it back.";
     case "match":
-      return "Match each item with its pair.";
+      return "Pick an item on the left, then its match on the right.";
   }
 }

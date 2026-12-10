@@ -105,8 +105,8 @@ export default function HowWeBuiltItPage() {
       <p>
         We studied how Duolingo, Quizlet, Brilliant and Khan Academy design practice and kept the patterns that help
         learning, not the ones that pressure teens. In a lesson you pick an answer and press Check. A miss shows the right
-        answer and why straight away, and the question comes back at the end of the lesson, up to twice. The path shows one
-        clear next step and a mastery ring on every finished lesson. <Link href="/practice/flashcards">Flashcards</Link> turn
+        answer and why straight away, and the question comes back at the end of the lesson, up to twice. The course page marks one
+        clear next step and shows a mastery level on every finished lesson. <Link href="/practice/flashcards">Flashcards</Link> turn
         each idea and each true-or-false claim into a card you sort into &ldquo;Still learning&rdquo; or &ldquo;Know
         it&rdquo;, and the ones you&rsquo;re still learning come back next round. <Link href="/practice/match">Match</Link>{" "}
         pairs terms with their meanings, with an optional clock and no penalty for a wrong pair. There are no lives, no
