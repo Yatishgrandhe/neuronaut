@@ -15,7 +15,11 @@ export function Hero() {
       {/* The NASA sunrise behind the hero. A real <img> in the HTML, not a CSS background, so the
           browser finds it in the first bytes and fetches it at once (it is often the largest paint). */}
       <picture className="h6-hero-bg">
+        {/* Phones: no photo (a narrow screen has no empty sides to fill, and the extra request would
+            make it the largest paint on a slow connection). An empty 1x1 GIF, no network; CSS draws a glow. */}
+        <source media="(max-width: 767px)" srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
         <source
+          media="(min-width: 768px)"
           type="image/avif"
           srcSet="/hero/iss-sunrise-960.avif 960w, /hero/iss-sunrise-1600.avif 1600w, /hero/iss-sunrise-2560.avif 2560w"
           sizes="100vw"
