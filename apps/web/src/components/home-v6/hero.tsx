@@ -12,6 +12,25 @@ import { HeroConsole } from "./hero-console";
 export function Hero() {
   return (
     <section className="h6-hero" aria-labelledby="hero-h">
+      {/* The NASA sunrise behind the hero. A real <img> in the HTML, not a CSS background, so the
+          browser finds it in the first bytes and fetches it at once (it is often the largest paint). */}
+      <picture className="h6-hero-bg">
+        <source
+          type="image/avif"
+          srcSet="/hero/iss-sunrise-960.avif 960w, /hero/iss-sunrise-1600.avif 1600w, /hero/iss-sunrise-2560.avif 2560w"
+          sizes="100vw"
+        />
+        <img
+          src="/hero/iss-sunrise-1600.webp"
+          srcSet="/hero/iss-sunrise-960.webp 960w, /hero/iss-sunrise-1600.webp 1600w, /hero/iss-sunrise-2560.webp 2560w"
+          sizes="100vw"
+          width={2560}
+          height={1707}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+        />
+      </picture>
       <div className="w6 h6-col">
         <h1 id="hero-h" className="h6-h1">
           How AI works, and how to use it <span className="h6-under">without cheating</span>.

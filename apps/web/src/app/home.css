@@ -24,28 +24,12 @@
 }
 /* The photo behind the hero: the orbital sunrise. A white fade (solid at the top, clear by 78%) sits over
    it, so the headline, subline, prompt bar and chips stay on near-white; the glow shows at the sides and
-   round the globe. Fallback: webp by url(); AVIF and WebP by image-set() where it is supported. */
-.h6-hero {
-  --h6-fade: linear-gradient(to bottom, #fff 0%, rgb(255 255 255 / 0.92) 38%, rgb(255 255 255 / 0) 78%);
-  background-color: var(--v6-bg);
-  background-image: var(--h6-fade), url("/hero/iss-sunrise-1600.webp");
-  background-image: var(--h6-fade), image-set("/hero/iss-sunrise-1600.avif" type("image/avif"), "/hero/iss-sunrise-1600.webp" type("image/webp"));
-  background-position: center, center 70%;
-  background-size: auto, cover;
-  background-repeat: no-repeat;
-}
-@media (max-width: 767px) {
-  .h6-hero {
-    background-image: var(--h6-fade), url("/hero/iss-sunrise-960.webp");
-    background-image: var(--h6-fade), image-set("/hero/iss-sunrise-960.avif" type("image/avif"), "/hero/iss-sunrise-960.webp" type("image/webp"));
-  }
-}
-@media (min-width: 1700px) {
-  .h6-hero {
-    background-image: var(--h6-fade), url("/hero/iss-sunrise-2560.webp");
-    background-image: var(--h6-fade), image-set("/hero/iss-sunrise-2560.avif" type("image/avif"), "/hero/iss-sunrise-2560.webp" type("image/webp"));
-  }
-}
+   round the globe. It is an <img> in hero.tsx (AVIF, WebP fallback) so it is fetched straight away. */
+.h6-hero { position: relative; isolation: isolate; background-color: var(--v6-bg); }
+.h6-hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.h6-hero-bg img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; }
+/* White over the top of the photo, so all hero text sits on near-white. */
+.h6-hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, #fff 0%, rgb(255 255 255 / 0.92) 38%, rgb(255 255 255 / 0) 78%); }
 .h6-col { max-width: calc(768px + 2 * var(--v6-gutter)); }
 .v6 .h6-h1 { font-size: clamp(1.75rem, 8.2vw, 2.25rem); }
 /* The one hand-drawn mark on the page: a cobalt underline under "without cheating". */
