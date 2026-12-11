@@ -288,9 +288,9 @@ export function Faq() {
 /* ------------------------------ 9. Where to next ------------------------------ */
 
 const NEXT = [
-  { href: "/learn", label: "Browse all three units" },
-  { href: "/practice", label: "Try a practice set" },
-  { href: "/ask", label: "Ask Pip a question" },
+  { href: "/learn", label: "Browse all three units", pip: false },
+  { href: "/practice", label: "Try a practice set", pip: false },
+  { href: "/ask", label: "Ask Pip a question", pip: true },
 ];
 
 export function WhereNext() {
@@ -298,12 +298,16 @@ export function WhereNext() {
     <section className="h6-next" aria-labelledby="next-h">
       <div className="w6 h6-next-row">
         <h2 id="next-h" className="h6-next-h">
+          <span className="h6-next-dot" aria-hidden="true" />
           Where to next?
         </h2>
         <ul className="h6-next-list">
           {NEXT.map((n) => (
             <li key={n.href}>
-              <Link href={n.href} className="chip6 h6-next-chip">
+              <Link
+                href={n.href}
+                className={n.pip ? "h6-next-btn h6-next-btn--pip" : "h6-next-btn"}
+              >
                 {n.label} {Arrow}
               </Link>
             </li>

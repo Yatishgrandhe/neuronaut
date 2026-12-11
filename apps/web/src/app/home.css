@@ -592,12 +592,48 @@
 }
 
 /* ---------- 9. Where to next ---------- */
-.h6-next { padding-block: var(--v6-s32); border-top: 1px solid var(--v6-line-2); }
+.h6-next {
+  background: var(--v6-sand);
+  border-top: 1px solid var(--v6-line-2);
+  border-bottom: 1px solid var(--v6-line-2);
+  padding-block: 28px;
+}
 .h6-next-row { display: grid; gap: var(--v6-s16); }
-.v6 .h6-next-h { font: 500 0.8125rem/1.4 var(--v6-sans); letter-spacing: 0.08em; }
-.h6-next-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--v6-s12); }
-.v6 .h6-next-chip { color: var(--v6-ink); padding-inline: var(--v6-s16); font-size: 1rem; }
-@media (min-width: 1024px) { .h6-next-row { grid-template-columns: auto 1fr; align-items: center; gap: var(--v6-s48); } }
+.v6 .h6-next-h {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0;
+  font: 500 0.9375rem/1.4 var(--v6-sans); color: var(--v6-ink);
+  text-transform: none; letter-spacing: normal;
+}
+.h6-next-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff5a1f; flex: none; }
+.h6-next-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.v6 .h6-next-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 8px 14px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--v6-line-2);
+  border-bottom: 3px solid var(--v6-edge);
+  color: var(--v6-ink);
+  font: 500 0.9375rem/1.2 var(--v6-sans);
+  text-decoration: none;
+  transition: border-color var(--v6-dur) ease-out, background-color var(--v6-dur) ease-out;
+}
+.v6 .h6-next-btn > span[aria-hidden="true"] { color: var(--v6-muted); }
+.v6 .h6-next-btn:hover { border-color: var(--v6-ink); }
+.v6 .h6-next-btn:active { border-bottom-width: 1px; transform: translateY(2px); margin-bottom: 2px; }
+.v6 .h6-next-btn:focus-visible { outline: 3px solid var(--v6-accent); outline-offset: 3px; }
+.v6 .h6-next-btn--pip {
+  background: var(--v6-orange-tint);
+  border-color: #f5c2a8;
+  border-bottom-color: #e8956c;
+  color: var(--v6-orange-text);
+}
+.v6 .h6-next-btn--pip:hover { border-color: var(--v6-orange-text); }
+@media (prefers-reduced-motion: reduce) { .v6 .h6-next-btn { transition: none; } }
+@media (min-width: 768px) {
+  .h6-next-row { grid-template-columns: auto 1fr; align-items: center; gap: 32px; }
+  .h6-next-list { justify-content: flex-end; }
+}
 
 /* The review week's label (was small caps): quiet sentence case. */
 .wk-label { font: 500 var(--v6-small)/1.5 var(--v6-sans); color: var(--v6-muted); }

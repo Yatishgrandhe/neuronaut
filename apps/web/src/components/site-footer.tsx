@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PipSticker } from "./notebook/pip-sticker";
+import { Wordmark } from "./brand";
 import { modules } from "@neuronaut/core";
 import { WORK_LOG } from "@/lib/records";
 
@@ -44,20 +44,18 @@ const [y, m, d] = lastUpdatedIso.split("-").map(Number);
 const lastUpdated = `${MONTHS[m - 1]} ${d}, ${y}`;
 
 /**
- * The site footer (v6, dark variant): the serif wordmark, one line on what Neuronaut is, link
- * columns, the privacy promise in plain words, then small print (last updated, image credits).
+ * The site footer: the wordmark and a short mission line, link columns, the privacy promise in
+ * plain words, then small print (last updated, image credits).
  */
 export function SiteFooter() {
   return (
     <footer className="ft">
-      <div className="w6">
-        <div className="ft-top">
-          <p className="ft-wordmark" aria-hidden="true">
-            <PipSticker size={72} rotate={-6} className="ft-mark" />
-            neuronaut
-          </p>
+      <div className="w6 ft-grid">
+        <div className="ft-brand">
+          <Link href="/" className="ft-logo" aria-label="Neuronaut home"><Wordmark size={26} /></Link>
           {/* TODO(owner): name the people who made Neuronaut here if you want to; /about names nobody yet. */}
-          <p className="ft-what">Made by the Neuronaut team to help students use AI honestly.</p>
+          <p className="ft-mission">Neuronaut is a free course that helps students understand how AI works and use it honestly.</p>
+          <p className="ft-made">Made by the Neuronaut team for classrooms and self-learners.</p>
         </div>
         <nav className="ft-cols" aria-label="Footer">
           {COLUMNS.map((col) => (
@@ -75,18 +73,21 @@ export function SiteFooter() {
             </div>
           ))}
         </nav>
-        <p className="ft-promise">No ads, no trackers.</p>
-        <div className="ft-small">
-          <p>
-            Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>.
-          </p>
-          <p>
-            Home page globe: the Earth&rsquo;s horizon at night, photographed from the International Space Station. NASA.
-            Hero photo: orbital sunrise over the Pacific, photographed from the ISS by NASA astronaut Jessica Meir (iss074e0796544). NASA, public domain.
-            Other photos are credited on{" "}
-            <Link href="/about#credits">About</Link>.
-          </p>
-        </div>
+      </div>
+      <div className="w6 ft-bar">
+        <p className="ft-promise">No ads, no trackers. Your progress stays in this browser.</p>
+        <span className="ft-tag">Free for students and classrooms</span>
+      </div>
+      <div className="w6 ft-small">
+        <p>
+          Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>.
+        </p>
+        <p>
+          Home page globe: the Earth&rsquo;s horizon at night, photographed from the International Space Station. NASA.
+          Hero photo: orbital sunrise over the Pacific, photographed from the ISS by NASA astronaut Jessica Meir (iss074e0796544). NASA, public domain.
+          Other photos are credited on{" "}
+          <Link href="/about#credits">About</Link>.
+        </p>
       </div>
     </footer>
   );

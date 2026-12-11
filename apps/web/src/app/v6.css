@@ -289,35 +289,33 @@ html.menu-open { overflow: clip; }
 @media (max-height: 560px) { .hd-sheet-links a { min-height: 52px; font-size: 1.625rem; } }
 
 /* ---------- Footer (every page) ----------
-   The dark variant: large serif wordmark, one line on what this is, link columns, the privacy
-   promise in plain words, small print for credits. */
-.ft { background: var(--v6-dark); color: var(--v6-on-dark-muted); padding: var(--v6-s48) 0 var(--v6-s32); font: 400 1rem/1.6 var(--v6-sans); }
+   The dark variant on the midnight palette. A brand block (logo, mission, one line on the team)
+   sits beside four link columns (two on a phone). Below, a ruled bar carries the privacy promise
+   and a tag, then small print for credits. Compact, with hairlines, like the rest of v6. */
+.ft { padding: var(--v6-s48) 0 var(--v6-s32); background: var(--v6-dark); color: var(--v6-on-dark-muted); font: 400 0.9375rem/1.6 var(--v6-sans); }
 .ft :focus-visible { outline: 3px solid var(--v6-accent-on-dark); outline-offset: 3px; }
-.ft-top { display: grid; gap: var(--v6-s24); padding-bottom: var(--v6-s64); container-type: inline-size; }
-/* Sized to the footer width so the mark and word never run into the line beside them. */
-.ft-top .ft-wordmark { font-size: min(7.5rem, 16cqi); white-space: nowrap; }
-.ft-wordmark { margin: 0; font: 500 clamp(3.5rem, 1.6rem + 8vw, 7.5rem)/0.9 var(--v6-serif); letter-spacing: -0.035em; color: var(--v6-on-dark); }
-/* The same logo as the header: Pip sticker, then "neuronaut" in the heading face. */
-.ft-wordmark { display: flex; align-items: center; gap: 0.22em; font-family: var(--font-schibsted), sans-serif; font-weight: 800; letter-spacing: -0.03em; }
-.ft-mark { flex: none; }
-.ft-what { max-width: 20.4em; font-size: 1.125rem; line-height: 1.5; color: var(--v6-on-dark); }
-.ft-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--v6-s32) var(--v6-s24); padding-block: var(--v6-s48); border-top: 1px solid var(--v6-line-dark); }
-.ft-h { margin: 0 0 var(--v6-s4); font: 500 0.8125rem/1.4 var(--v6-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v6-on-dark-muted); }
-.ft-list { list-style: none; margin: 0; padding: 0; display: grid; }
-.ft-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--v6-on-dark); text-decoration: none; }
-.ft-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.ft-promise { padding-block: var(--v6-s32); border-top: 1px solid var(--v6-line-dark); font: 500 clamp(1.25rem, 1.1rem + 0.62vw, 1.5rem)/1.3 var(--v6-sans); color: var(--v6-on-dark); text-wrap: balance; }
-.ft-small { display: grid; gap: var(--v6-s8); padding-top: var(--v6-s24); border-top: 1px solid var(--v6-line-dark); font-size: var(--v6-small); line-height: 1.5; }
+.ft-grid { display: grid; gap: 40px; }
+.ft-logo { display: inline-flex; align-items: center; min-height: 44px; color: var(--v6-on-dark); text-decoration: none; }
+.ft-logo:hover { text-decoration: none; }
+.ft-logo .wordmark-text { font-size: 1.375rem; color: var(--v6-on-dark); }
+.ft-mission { max-width: 34ch; margin: var(--v6-s16) 0 0; color: var(--v6-on-dark-muted); font-size: 0.9375rem; line-height: 1.6; }
+.ft-made { margin: var(--v6-s12) 0 0; color: var(--v6-on-dark-muted); font-size: 0.8125rem; }
+.ft-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--v6-s32) var(--v6-s24); margin: 0; padding: 0; border: 0; }
+.ft-h { margin: 0 0 var(--v6-s12); font: 600 0.75rem/1.4 var(--v6-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--v6-on-dark-muted); }
+.ft-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ft-link { display: inline-flex; align-items: center; min-height: 32px; color: rgb(244 246 250 / 0.86); text-decoration: none; }
+.ft-link:hover { color: var(--v6-on-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ft-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: var(--v6-s48); padding-top: var(--v6-s24); border-top: 1px solid var(--v6-line-dark); }
+.ft-promise { margin: 0; font: 500 0.9375rem var(--v6-sans); color: var(--v6-on-dark); }
+.ft-tag { display: inline-flex; align-items: center; gap: var(--v6-s8); padding: 4px 10px; border: 1px solid var(--v6-line-dark); border-radius: var(--v6-r-key); background: rgb(244 246 250 / 0.05); color: var(--v6-on-dark); font: 500 0.8125rem var(--v6-sans); }
+.ft-tag::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--v6-pip); }
+.ft-small { display: grid; gap: var(--v6-s8); margin-top: var(--v6-s24); font-size: 0.8125rem; line-height: 1.5; color: var(--v6-on-dark-muted); }
 .ft-small p { max-width: 48em; }
 .ft-small a { color: var(--v6-on-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 @media (min-width: 768px) {
+  .ft { padding-top: var(--v6-s64); }
+  .ft-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 4fr); column-gap: var(--v6-s48); align-items: start; }
   .ft-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .ft { padding-top: var(--v6-s96); }
-  .ft-top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--v6-s48); }
-  .ft-top .ft-wordmark { font-size: min(7.5rem, 9.5cqi); }
-  .ft-what { justify-self: end; }
 }
 /* On the notebook pages the ink "what next" band sits straight on the footer. */
 .page-end + .ft { padding-top: var(--v6-s64); }
