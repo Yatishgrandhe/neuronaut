@@ -36,10 +36,11 @@ function MenuStats() {
 const isV6 = (path: string) => path === "/" || path === "/styleguide" || path.startsWith("/lesson/");
 
 /**
- * The site header (v6): a sticky, full-width 72px bar with a hairline under it. Left, the logo (the
- * Pip sticker and "neuronaut"); centre, six links in a tray; right, a quiet "Build my plan" button
- * (from 1200px; it is in the phone menu below that) and the one filled button ("Start lesson 1", or "Continue 2.3" for a
- * returning visitor). Its height is fixed from the server HTML on, so nothing shifts.
+ * The site header (v6): a sticky, full-width 68px bar. As the page scrolls it morphs into a floating
+ * capsule (nav.css, driven by --hd-p). Left, the logo (the Pip sticker and "neuronaut"); centre, six
+ * links; right, a quiet "Build my plan" link (from 1200px; it is in the phone menu below that) and the
+ * one filled button ("Start lesson 1", or "Continue 2.3" for a returning visitor). Its height is fixed
+ * from the server HTML on, so nothing shifts.
  * Below 1200px the links move into a full-screen menu: a modal dialog, focus kept inside it, Esc closes.
  */
 export function Header() {
@@ -51,65 +52,32 @@ export function Header() {
   const sheetRef = useRef<HTMLDivElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
 
-  // Scroll-linked bar. Every animation frame with a scroll, three CSS variables are written straight
-  // to the header (no React re-render, one layout read per frame); CSS turns them into transform
-  // and opacity only, so the page never reflows:
-  //  --hd-p:    0..1, how far the bar has "settled" over the first 96px (shadow, rail, tray, logo).
-  //  --hd-y:    0..-H px, the bar's slide. It moves by exactly the distance scrolled (down hides,
-  //             up reveals) and is capped by the scroll position, so at the top it is always shown.
-  //  --hd-read: 0..1 page progress, the orange rail along the bottom edge.
-  // When scrolling stops with the bar half out, it snaps to fully in or fully out.
-  // The bar never slides while its menu is open, while something in it has focus, or with reduced motion.
+  // Scroll-linked morph. On every animation frame with a scroll, one CSS variable is written straight
+  // to the header (no React re-render); nav.css turns it into the capsule, the links and the logo, so
+  // the header keeps its height and the page never reflows:
+  //  --hd-p: 0..1, how far the bar has become a capsule over the first 48px of scroll.
+  // With reduced motion the same variable only snaps (0 at the top, 1 once the page has moved on):
+  // an appearance change, not movement.
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const SETTLE = 96;
-    let lastY = window.scrollY;
-    let offset = 0; // px the bar is slid up
+    const RAMP = 48;
     let frame = 0;
-    let idle = 0;
-    const pinned = () => still.matches || header.contains(document.activeElement) || document.documentElement.classList.contains("menu-open");
-    const write = () => {
-      header.style.setProperty("--hd-y", `${-offset}px`);
-    };
     const update = () => {
       frame = 0;
       const y = Math.max(0, window.scrollY);
-      const h = header.offsetHeight + 2; // +2: the rail and shadow go too
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      header.style.setProperty("--hd-read", max > 0 ? Math.min(1, y / max).toFixed(4) : "0");
-      header.style.setProperty("--hd-p", Math.min(1, y / SETTLE).toFixed(3));
-      delete header.dataset.snap; // scrolling again: follow the finger, no easing
-      offset = pinned() ? 0 : Math.min(Math.max(offset + (y - lastY), 0), h, y);
-      lastY = y;
-      write();
-      clearTimeout(idle);
-      idle = window.setTimeout(() => {
-        // Settle a half-hidden bar: past halfway and away from the top, finish hiding; otherwise show.
-        if (offset > 0 && offset < h) {
-          header.dataset.snap = "true";
-          offset = offset > h / 2 && y > h ? h : 0;
-          write();
-        }
-      }, 140);
+      const p = still.matches ? (y > 24 ? 1 : 0) : Math.min(1, y / RAMP);
+      header.style.setProperty("--hd-p", p.toFixed(3));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    const reveal = () => {
-      header.dataset.snap = "true";
-      offset = 0;
-      write();
-    };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    header.addEventListener("focusin", reveal);
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(idle);
       window.removeEventListener("scroll", onScroll);
-      header.removeEventListener("focusin", reveal);
     };
   }, [path]);
 
@@ -177,7 +145,7 @@ export function Header() {
   return (
     <>
       <header ref={headerRef} className={isV6(path) ? "hd v6-flag" : "hd"}>
-        <span className="hd-rail" aria-hidden="true" />
+        <span className="hd-shell" aria-hidden="true" />
         <div className="w6 hd-row">
           <Link href="/" className="hd-brand" id="nav-logo" aria-label="Neuronaut home" onClick={() => setOpen(false)}>
             <Wordmark size={30} />

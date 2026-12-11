@@ -19,13 +19,13 @@ const COLORS: { name: string; token: string; hex: string; use: string; dark?: bo
   { name: "Cobalt", token: "--v6-accent", hex: "#2B3FD6", use: "Links, selected, correct, “fine”, focus. 7.54 on white; white on it 7.54.", dark: true },
   { name: "Cobalt, deep", token: "--v6-accent-deep", hex: "#1F2FB0", use: "Link hover.", dark: true },
   { name: "Pip orange", token: "--v6-btn", hex: "#FF5A1F", use: "The filled button, with an ink label (5.76). Never white text on it (3.12)." },
-  { name: "Orange lip", token: "--v6-btn-lip", hex: "#C2410C", use: "The border and 3px lip of the orange button. Never text.", dark: true },
+  { name: "Orange edge", token: "--v6-btn-lip", hex: "#C2410C", use: "The edge of the crosses badge, the verdict scale and the orange dot. Never text.", dark: true },
   { name: "Orange text", token: "--v6-orange-text", hex: "#B93A0A", use: "Orange as text. 5.72 on white, 5.14 on the orange tint.", dark: true },
   { name: "Orange tint", token: "--v6-orange-tint", hex: "#FFF0E8", use: "Behind the “+10 xp” badge, with a #F5C2A8 edge.", edge: true },
   { name: "Muted red", token: "--v6-red", hex: "#A33A2C", use: "Wrong answers, “crosses the line”. 6.56 on white, 5.64 on its tint.", dark: true },
   { name: "Red tint", token: "--v6-red-tint", hex: "#F8EBE7", use: "Behind a wrong answer.", edge: true },
   { name: "Edge", token: "--v6-edge", hex: "#7C8492", use: "The outline of a control. 3.77 on white, 3.33 on mist.", dark: true },
-  { name: "Edge, deep", token: "--v6-edge-deep", hex: "#646B78", use: "The lip under a white control. 5.36 on white.", dark: true },
+  { name: "Edge, deep", token: "--v6-edge-deep", hex: "#646B78", use: "A darker edge under white controls (no lip). 5.36 on white.", dark: true },
   { name: "Midnight", token: "--v6-dark", hex: "#121633", use: "The dark variant: the globe, the honor section, the footer.", dark: true },
   { name: "Gold", token: "--v6-gold", hex: "#FFB020", use: "The globe’s unit-opening nodes only. 9.66 on midnight." },
 ];
@@ -58,7 +58,7 @@ export default function StyleGuide() {
         <p className="t6-lead">
           The tokens and pieces the home page and the lessons are built from. Editorial serif for headlines, a plain sans for
           everything you read or press, cobalt for links and right answers, Pip orange for the one filled button, and controls you
-          can feel: a crisp edge and a solid lip instead of a shadow.
+          can feel: a hairline edge, a soft shadow and a small give when pressed.
         </p>
       </header>
 
@@ -119,15 +119,15 @@ export default function StyleGuide() {
         <ul className="sg-shapes">
           <li className="card6">
             <strong>Card</strong>
-            <span className="t6-small">Radius 10, a 1px border, about 20px of padding. No shadow, no tilt.</span>
+            <span className="t6-small">Radius 16, a 1px hairline, about 20px of padding. No tilt.</span>
           </li>
-          <li className="card6 sg-lip">
-            <strong>Lip</strong>
-            <span className="t6-small">Things you press have a solid lip along the bottom: 3px on buttons, 2px on chips and answer rows. Pressing collapses it.</span>
+          <li className="card6 sg-elevation">
+            <strong>Elevation</strong>
+            <span className="t6-small">No lips. Things you press have a 1px hairline (or none, on the orange button), a soft shadow, and scale to 98% (97% on chips and tags) when pressed.</span>
           </li>
           <li className="card6">
             <strong>Radius</strong>
-            <span className="t6-small">Cards 10. Buttons, chips and answer rows 8. Tags, badges and keycaps 6. Nothing is a pill.</span>
+            <span className="t6-small">Cards 16. Actions, chips and tags are pills. Answer rows 14. Keycaps 8. Badges 6.</span>
           </li>
         </ul>
       </section>
@@ -137,8 +137,8 @@ export default function StyleGuide() {
 
         <h3>Buttons and links</h3>
         <p className="t6-small sg-note">
-          Radius 8, weight 600, a 1px border and a 3px lip in a darker shade of the button. Press one: the lip collapses and it drops 2px.
-          The filled button is Pip orange with an ink label.
+          Pills, weight 600, a soft shadow and no outline. Press one: it scales to 98%.
+          The filled button is Pip orange with an ink label; the quiet one is white with a hairline edge.
         </p>
         <div className="sg-row">
           <Link href="/start" className="btn btn-primary btn-lg">
@@ -170,7 +170,7 @@ export default function StyleGuide() {
         </div>
 
         <h3>Chips</h3>
-        <p className="t6-small sg-note">Rectangles, radius 8, a 2px lip. Hover and selected take an ink edge; the dot fills when chosen.</p>
+        <p className="t6-small sg-note">Pills with a 1px hairline and no lip. Hover and selected take an ink edge; the dot fills when chosen.</p>
         <div className="sg-row">
           <span className="chip6">
             <span className="chip6-dot" aria-hidden="true" />
@@ -183,7 +183,7 @@ export default function StyleGuide() {
         </div>
 
         <h3>Tags</h3>
-        <p className="t6-small sg-note">Compact presets (the hero’s goals): mist, radius 6, a 2px lip, no radio circle. Chosen takes an ink edge, the tint and a tick on the corner.</p>
+        <p className="t6-small sg-note">Compact pill presets (the hero’s goals): mist, a 1px hairline, no lip, no radio circle. Chosen takes an ink edge, the tint and a tick on the corner.</p>
         <div className="sg-row">
           <span className="tag6">Understand how AI works</span>
           <span className="tag6" data-on="">
@@ -195,7 +195,7 @@ export default function StyleGuide() {
         </div>
 
         <h3>Keycaps and badges</h3>
-        <p className="t6-small sg-note">Answer letters are square keys: mist, a 1px edge, radius 6, 12px mono. “+10 xp” is a square-cornered badge, orange text on the orange tint (5.14), level, in a card’s top row.</p>
+        <p className="t6-small sg-note">Answer letters are keycaps: mist, a 1px hairline, radius 8, 12px mono. “+10 xp” is a square-cornered badge, orange text on the orange tint (5.14), level, in a card’s top row.</p>
         <div className="sg-row">
           {["A", "B", "C", "D"].map((k) => (
             <span key={k} className="key6">

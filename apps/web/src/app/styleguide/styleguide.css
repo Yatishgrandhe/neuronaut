@@ -27,7 +27,7 @@
 .sg-shapes li { display: grid; gap: var(--v6-s8); align-content: start; padding: var(--v6-s24); }
 .sg-shapes .t6-small { color: var(--v6-muted); }
 .sg-shapes li { padding: 20px; }
-.sg-lip { border: 1px solid var(--v6-edge); border-bottom: 3px solid var(--v6-edge-deep); }
+.sg-elevation { box-shadow: 0 1px 2px rgb(18 22 51 / 0.06); }
 .sg-note { max-width: 44em; margin-bottom: var(--v6-s16); color: var(--v6-muted); }
 .sg-on-dark { margin-top: var(--v6-s16); padding: var(--v6-s24); border-radius: var(--v6-r-card); background: var(--v6-dark); }
 .sg-verdicts { list-style: none; margin: 0; padding: 0; }

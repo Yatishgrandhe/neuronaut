@@ -1,72 +1,112 @@
-/* Navbar (v6): tray nav with a raised current key; overrides the .hd rules in v6.css.
-   Loaded after v6.css, so every selector here is prefixed with .hd (or .hd-sheet) to win on specificity.
-   Colour only comes from the v6 tokens. --v6-accent (cobalt) is used for focus outlines and nothing else. */
+/* Navbar: a sticky bar that morphs into a floating capsule as the page scrolls. Overrides the .hd rules
+   in v6.css. Loaded after v6.css, so selectors here repeat .hd (or .hd-sheet) to win on specificity.
+   Colour only comes from the v6 tokens. --v6-accent (cobalt) is used for focus outlines and nothing else.
+   header.tsx writes --hd-p (0..1) to the header on every scrolled frame. Everything that morphs reads it:
+   the header keeps its fixed height, and only transforms, opacity and an absolutely placed layer change,
+   so the page never reflows. */
 
 /* ---------- Bar ---------- */
 .hd {
+  --hd-p: 0;
   height: 68px;
-  background: #fff;
-  border-bottom: 1px solid var(--v6-line-2);
+  background: transparent;
+  border-bottom: 0;
+  box-shadow: none;
+  isolation: isolate; /* the capsule (z-index -1) paints above the bar's own background and below its content */
 }
-.hd .hd-row {
+/* The row. Its box is the capsule's width once the bar has settled (980px, so the row never reaches past
+   the capsule), and its content stays 24 to 32px inside it. v6.css gives .w6 a max-width and padding
+   through a :not(:has(.v6-flag)) selector (specificity 0,3,1) on the notebook pages; the body prefix
+   matches that, and this file loads later, so it wins. All row properties are set here, in one rule. */
+body .hd .hd-row.w6 {
   grid-template-columns: auto 1fr auto;
-  gap: 24px;
+  gap: 16px;
+  max-width: calc(1240px - var(--hd-p) * 260px);
+  margin-inline: auto;
+  padding-inline: max(calc(24px + var(--hd-p) * 8px), env(safe-area-inset-left)) max(calc(24px + var(--hd-p) * 8px), env(safe-area-inset-right));
 }
 
-/* ---------- Nav tray (desktop, 1200px and up) ---------- */
+/* ---------- Capsule: the layer behind the bar ----------
+   Inset, radius, fill, blur, border and shadow all follow --hd-p. It is absolutely placed, so moving it
+   repaints the header only. At --hd-p 0 it is invisible and the bar is a plain transparent strip. */
+.hd .hd-shell {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--hd-p) * 8px);
+  bottom: calc(var(--hd-p) * 8px);
+  left: calc(var(--hd-p) * max(12px, (100% - 980px) / 2));
+  right: calc(var(--hd-p) * max(12px, (100% - 980px) / 2));
+  border-radius: calc(var(--hd-p) * 999px);
+  background: rgb(255 255 255 / calc(0.78 * var(--hd-p)));
+  -webkit-backdrop-filter: saturate(180%) blur(calc(var(--hd-p) * 18px));
+  backdrop-filter: saturate(180%) blur(calc(var(--hd-p) * 18px));
+  border: 1px solid rgb(20 23 28 / calc(0.08 * var(--hd-p)));
+  box-shadow: 0 8px 32px rgb(18 22 51 / calc(0.10 * var(--hd-p)));
+  pointer-events: none;
+}
+
+/* The logo eases down by 8% as the bar becomes a capsule. */
+.hd .hd-brand {
+  transform: scale(calc(1 - 0.08 * var(--hd-p)));
+  transform-origin: left center;
+}
+
+/* ---------- Links (no tray) ---------- */
 .hd .hd-nav {
   display: inline-flex;
   justify-self: center;
-  box-sizing: border-box;
-  gap: 2px;
-  padding: 4px;
-  background: var(--v6-sand);
-  border: 1px solid var(--v6-line);
-  border-radius: 12px;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: 0;
 }
 .hd .hd-nav .hd-link {
+  position: relative;
+  white-space: nowrap;
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
   height: 36px;
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 999px;
+  background: transparent;
   font: 500 0.9375rem/1 var(--v6-sans);
   color: var(--v6-muted);
   text-decoration: none;
-  transition: color var(--v6-dur) ease-out, background-color var(--v6-dur) ease-out, border-color var(--v6-dur) ease-out;
+  transition: color var(--v6-dur) ease-out, background-color var(--v6-dur) ease-out;
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
   .hd .hd-nav .hd-link:hover {
     color: var(--v6-ink);
-    background: rgb(255 255 255 / 0.7);
+    background: rgb(20 23 28 / 0.05);
   }
 }
 .hd .hd-nav .hd-link:focus-visible {
   outline: 2px solid var(--v6-accent);
   outline-offset: 2px;
+  border-radius: 999px;
 }
 
-/* The raised key: the current page reads as a pressed-up white key. Its bottom border is 2px, so the
-   top padding of 1px keeps the label on the same line as the other links (the 1px is only for that). */
+/* The current page: ink label, and a 4px Pip dot centred under the label. */
 .hd .hd-nav .hd-link[aria-current="page"] {
-  background: #fff;
+  background: transparent;
   color: var(--v6-ink);
-  border-color: var(--v6-line-2);
-  border-bottom: 2px solid var(--v6-edge);
-  padding: 1px 14px 0;
 }
-.hd .hd-nav .hd-link[aria-current="page"]::before {
+.hd .hd-nav .hd-link[aria-current="page"]::after {
   content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: var(--v6-pip);
+  transform: translateX(-50%);
 }
 
 /* Pip icon beside "Ask Pip": the svg fills the 18px box. */
@@ -89,51 +129,68 @@
   gap: 8px;
 }
 
-/* "Build my plan": a quiet tactile button. Also used in the mobile sheet, so it is styled there too. */
-.hd .hd-plan,
-.hd-sheet .hd-plan {
+/* "Build my plan": a quiet text link in the bar. */
+.hd .hd-plan {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--v6-line-2);
-  border-bottom: 3px solid var(--v6-edge);
-  border-radius: var(--v6-r-btn);
-  background: #fff;
-  color: var(--v6-ink);
-  font: 600 0.9375rem/1 var(--v6-sans);
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--v6-muted);
+  font: 500 0.9375rem/1 var(--v6-sans);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--v6-dur) ease-out, border-color var(--v6-dur) ease-out;
+  transition: color var(--v6-dur) ease-out;
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
-  .hd .hd-plan:hover,
-  .hd-sheet .hd-plan:hover {
-    border-color: var(--v6-ink);
+  .hd .hd-plan:hover {
+    color: var(--v6-ink);
   }
 }
-.hd .hd-plan:active,
-.hd-sheet .hd-plan:active {
-  border-bottom-width: 1px;
-  margin-bottom: 2px;
-  transform: translateY(2px);
-}
-.hd .hd-plan:focus-visible,
-.hd-sheet .hd-plan:focus-visible {
+.hd .hd-plan:focus-visible {
   outline: 3px solid var(--v6-accent);
   outline-offset: 3px;
 }
 
-/* The filled button keeps v6's orange and lip (colours are not redefined here); only its size changes. */
-.hd .hd-cta {
+/* "Start lesson 1" (and "Continue 2.3"): a refined filled pill, Pip orange with an ink label.
+   v6.css styles .hd-cta with a lip and a press state (specificity 0,2,0 and 0,4,0); the rules below
+   repeat the selectors and load later, so they win. The sheet's copy of the button shares the look. */
+.hd .hd-cta,
+.hd-sheet .hd-cta {
   box-sizing: border-box;
-  height: 40px;
-  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  min-height: 36px;
   padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #ff5a1f;
+  color: #14171c;
+  font: 600 0.875rem/1 var(--v6-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgb(18 22 51 / 0.12);
+  transition: background 150ms, transform 150ms;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.hd .hd-cta:not([aria-disabled="true"]):hover,
+.hd-sheet .hd-cta:not([aria-disabled="true"]):hover {
+  background: #ff6d36;
+}
+.hd .hd-cta:not([aria-disabled="true"]):active,
+.hd-sheet .hd-cta:not([aria-disabled="true"]):active {
+  background: #ff5a1f;
+  transform: scale(0.97);
+  box-shadow: 0 1px 2px rgb(18 22 51 / 0.12);
 }
 
 /* Menu button: only shown below 1200px. */
@@ -143,8 +200,10 @@
 
 /* ---------- Breakpoint: below 1200px ---------- */
 @media (max-width: 1199px) {
-  .hd .hd-row {
+  /* Below the desktop bar the row fills the capsule instead of sitting in a 980px box. */
+  body .hd .hd-row.w6 {
     grid-template-columns: auto 1fr auto;
+    max-width: none;
   }
   .hd .hd-nav,
   .hd .hd-plan {
@@ -158,6 +217,11 @@
   .hd .hd-menu {
     display: block;
   }
+  /* Same capsule on a phone and a tablet, with a narrower inset. */
+  .hd .hd-shell {
+    left: calc(var(--hd-p) * 10px);
+    right: calc(var(--hd-p) * 10px);
+  }
 }
 
 /* ---------- Below 480px ---------- */
@@ -165,7 +229,7 @@
   .hd {
     height: 60px;
   }
-  .hd .hd-row {
+  body .hd .hd-row.w6 {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
   }
@@ -176,7 +240,7 @@
   .hd .hd-cta {
     min-width: 0;
     padding: 0 12px;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
   }
   .hd .hd-menu {
     margin-right: -6px;
@@ -184,43 +248,6 @@
   .hd-sheet {
     inset: 60px 0 0 0;
   }
-}
-
-/* ---------- Scroll-linked bar (variables written by header.tsx every scrolled frame) ----------
-   --hd-y (px) slides the bar with the scroll; --hd-p (0..1) settles it over the first 96px.
-   Only transform and opacity change, so nothing reflows. No transition while scrolling (it tracks
-   the scroll exactly); data-snap adds a short ease only when it settles a half-hidden bar. */
-.hd {
-  --hd-read: 0; --hd-p: 0; --hd-y: 0px;
-  transform: translate3d(0, var(--hd-y), 0);
-  transition: none;
-  will-change: transform;
-}
-.hd[data-snap="true"] { transition: transform 220ms var(--v6-ease); }
-/* The settled shadow: a layer whose opacity follows --hd-p (opacity is composited, box-shadow isn't). */
-.hd::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  box-shadow: 0 6px 16px -10px rgb(18 22 51 / 0.28);
-  opacity: var(--hd-p);
-}
-.hd .hd-rail {
-  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-  background: var(--v6-pip);
-  transform: scaleX(var(--hd-read)); transform-origin: 0 50%;
-  opacity: var(--hd-p);
-  pointer-events: none;
-}
-/* The tray brightens from mist to white as the bar settles: a white layer under the links. */
-.hd .hd-nav { position: relative; isolation: isolate; }
-.hd .hd-nav::before {
-  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit;
-  background: #fff; opacity: var(--hd-p); pointer-events: none;
-}
-/* The logo eases down a touch (6%) as the bar settles. */
-.hd .hd-brand { transform: scale(calc(1 - 0.06 * var(--hd-p))); transform-origin: 0 50%; }
-@media (prefers-reduced-motion: reduce) {
-  .hd, .hd[data-snap="true"] { transition: none; transform: none; }
-  .hd .hd-brand { transform: none; }
 }
 
 /* ---------- Mobile sheet ---------- */
@@ -248,14 +275,45 @@
   gap: 12px;
   padding: 24px 0;
 }
-.hd-sheet .hd-sheet-cta,
-.hd-sheet .hd-sheet-plan-btn {
+
+/* In the sheet, "Build my plan" is a full-width outlined button. */
+.hd-sheet .hd-plan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   width: 100%;
   height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgb(20 23 28 / 0.12);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--v6-ink);
+  font: 600 0.9375rem/1 var(--v6-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .hd-sheet .hd-plan:hover {
+    border-color: var(--v6-ink);
+  }
+}
+.hd-sheet .hd-plan:focus-visible {
+  outline: 3px solid var(--v6-accent);
+  outline-offset: 3px;
+}
+.hd-sheet .hd-sheet-cta {
+  width: 100%;
+  height: 52px;
+  min-height: 52px;
   justify-content: center;
+  border-radius: 999px;
+  font-size: 1rem;
 }
 
-/* ---------- Reduced motion ---------- */
+/* ---------- Reduced motion ----------
+   The capsule still appears on scroll, but header.tsx snaps --hd-p to 0 or 1 in that case, so there
+   are no transitions to remove here beyond the colour and press effects. */
 @media (prefers-reduced-motion: reduce) {
   .hd .hd-nav .hd-link,
   .hd .hd-plan,

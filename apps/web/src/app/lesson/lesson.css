@@ -14,14 +14,16 @@
 .v6 .runner-quit:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .v6 .inkbar { height: 4px; border-radius: 2px; background: var(--v6-line-2); overflow: hidden; }
 .v6 .inkbar > span { background: var(--v6-accent); border-radius: 2px; }
+/* v6.1: the Ask Pip button is a pill with a hairline and a soft shadow; no lip. */
 .pd-open {
   flex: none; display: inline-flex; align-items: center; gap: var(--v6-s8); min-height: 44px; padding: 0 var(--v6-s16) 0 var(--v6-s12);
-  border: 1px solid var(--v6-edge); border-bottom: 3px solid var(--v6-edge-deep); border-radius: var(--v6-r-btn); background: var(--v6-surface); color: var(--v6-ink);
+  border: 1px solid rgb(20 23 28 / 0.12); border-radius: 999px; background: var(--v6-surface); color: var(--v6-ink);
+  box-shadow: 0 1px 2px rgb(18 22 51 / 0.06);
   font: 600 0.9375rem/1 var(--v6-sans); cursor: pointer;
-  transition: border-color var(--v6-dur) ease-out, background-color var(--v6-dur) ease-out;
+  transition: transform 150ms ease-out, border-color var(--v6-dur) ease-out, background-color var(--v6-dur) ease-out;
 }
-.pd-open:active { border-bottom-width: 1px; margin-bottom: 2px; transform: translateY(2px); }
-@media (hover: hover) and (pointer: fine) { .pd-open:hover { border-color: var(--v6-ink); } }
+.pd-open:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) { .pd-open:hover { border-color: rgb(20 23 28 / 0.24); } }
 .pd-open-pip { display: block; line-height: 0; }
 
 /* ----- The column ----- */
@@ -32,14 +34,14 @@
 .v6 .runner-body { padding: var(--v6-s24) 0 0; scroll-margin-top: 72px; }
 .flow-head + .runner-body { padding-top: var(--v6-s32); }
 /* One idea per card. */
-.flow-card { padding: 20px; border: 1px solid var(--v6-line-2); border-radius: var(--v6-r-card); background: var(--v6-surface); }
+.flow-card { padding: 20px; border: 1px solid var(--v6-line-2); border-radius: 16px; background: var(--v6-surface); }
 .v6 .flow-card h2 { font-size: clamp(1.5rem, 1.3rem + 0.85vw, 1.875rem); line-height: 1.15; }
 .flow-card p { margin-top: var(--v6-s16); line-height: 1.65; max-width: 39em; }
 .v6 [data-step-h]:focus-visible { outline-offset: 6px; border-radius: 4px; }
 /* The key sentence sits on the soft tint (no highlighter here). */
 .v6 .mark { padding: 0.1em 0.2em; margin: 0 -0.2em; border-radius: 4px; background: var(--v6-tint); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* A check-yourself question: a card on the tint's edge, not a notebook sheet. */
-.v6 .sheet.q-sheet { position: relative; padding: 20px; border: 1px solid var(--v6-line-2); border-left: 3px solid var(--v6-accent); border-radius: var(--v6-r-card); background: var(--v6-surface); box-shadow: none; }
+.v6 .sheet.q-sheet { position: relative; padding: 20px; border: 1px solid var(--v6-line-2); border-left: 3px solid var(--v6-accent); border-radius: 16px; background: var(--v6-surface); box-shadow: none; }
 .flow-kicker { min-height: 24px; display: flex; align-items: center; margin-bottom: var(--v6-s8); font: 500 0.8125rem/1.4 var(--v6-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v6-accent); }
 .v6 .runner-prompt { font: 600 clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem)/1.35 var(--v6-sans); letter-spacing: -0.005em; margin-bottom: var(--v6-s16); }
 .v6 .statement { font: 500 1.1875rem/1.45 var(--v6-sans); }
@@ -50,12 +52,12 @@
 @media (min-width: 768px) { .flow-card, .v6 .sheet.q-sheet { padding: var(--v6-s24); } }
 
 /* ----- Options, tiles -----
-   Tactile rows: radius 8, a 1px edge and a 2px lip a step darker; hover and selected take an ink
-   edge. The letter is a keycap: mist, 1px edge, radius 6, 12px mono. */
-.v6 .option { min-height: 52px; border: 1px solid var(--v6-edge); border-bottom: 2px solid var(--v6-edge-deep); border-radius: var(--v6-r-btn); font: 400 1.0625rem/1.4 var(--v6-sans); }
-.v6 .option:not(:disabled):active { border-bottom-width: 1px; margin-bottom: 1px; transform: translateY(1px); }
-@media (hover: hover) and (pointer: fine) { .v6 .option:not(:disabled):not([aria-checked="true"]):hover { background: var(--v6-surface); border-color: var(--v6-ink); } }
-.v6 .option-key { width: 28px; height: 28px; border: 1px solid var(--v6-edge); border-bottom-width: 2px; border-radius: var(--v6-r-key); background: var(--v6-sand); font: 600 0.75rem/1 var(--v6-mono); color: var(--v6-ink); }
+   v6.1: answer rows are 14px rounded rectangles with a 1px hairline and no lip; pressed to 98%.
+   Hover and selected take an ink edge. The letter is a keycap: mist, a hairline, radius 8, 12px mono. */
+.v6 .option { min-height: 52px; border: 1px solid rgb(20 23 28 / 0.12); border-radius: 14px; font: 400 1.0625rem/1.4 var(--v6-sans); transition: transform 150ms ease-out, background-color var(--v6-dur) ease-out, border-color var(--v6-dur) ease-out; }
+.v6 .option:not(:disabled):active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) { .v6 .option:not(:disabled):not([aria-checked="true"]):hover { background: var(--v6-surface); border-color: rgb(20 23 28 / 0.24); } }
+.v6 .option-key { width: 28px; height: 28px; border: 1px solid rgb(20 23 28 / 0.12); border-radius: 8px; background: var(--v6-sand); font: 600 0.75rem/1 var(--v6-mono); color: var(--v6-ink); }
 .v6 .option[aria-checked="true"] { border-color: var(--v6-ink); background: var(--v6-tint); }
 .v6 .option[aria-checked="true"] .option-key { border-color: var(--v6-ink); background: var(--v6-ink); color: var(--v6-on-dark); }
 .v6 .option:disabled:not([data-mark]) { border-color: var(--v6-line-2); color: var(--v6-muted); box-shadow: none; background: transparent; }
@@ -66,8 +68,8 @@
 .v6 .option[data-mark="wrong"] .option-key { border-color: var(--v6-red); background: var(--v6-red); color: #fff; }
 /* The marks are in the row itself here: no pen circle, no check out in a margin. */
 .v6 .rp.option-check, .v6 .rp.option-circle, .v6 .rp.q-mark { display: none; }
-.v6 .tile { border: 1px solid var(--v6-edge); border-bottom: 2px solid var(--v6-edge-deep); border-radius: var(--v6-r-btn); font-family: var(--v6-sans); }
-.v6 .tile[data-used="true"] { border: 1px dashed var(--v6-line-2); margin-bottom: 1px; }
+.v6 .tile { border: 1px solid rgb(20 23 28 / 0.12); border-radius: 14px; font-family: var(--v6-sans); }
+.v6 .tile[data-used="true"] { border: 1px dashed var(--v6-line-2); }
 .v6 .tile-placed, .v6 .match-tile[aria-pressed="true"] { border-color: var(--v6-ink); background: var(--v6-sand); }
 .v6 .order-line { border-bottom: 1px solid var(--v6-edge); }
 .v6 .match-tile:disabled:not([data-paired="true"]) { border-color: var(--v6-line-2); }
@@ -110,7 +112,7 @@
 .v6 .rc-grade { transform: none; padding: 0; font: 500 2.5rem/1.1 var(--v6-serif); color: var(--v6-accent); }
 .v6 .rp.rc-circle { display: none; }
 .v6 .nb-note.rc-note { font: 500 1.0625rem/1.5 var(--v6-sans); color: var(--v6-ink); }
-.v6 .done-actions { padding: var(--v6-s24); border: 0; border-radius: var(--v6-r-card); background: var(--v6-tint); }
+.v6 .done-actions { padding: var(--v6-s24); border: 0; border-radius: 16px; background: var(--v6-tint); }
 .v6 .done-next { font: 600 1.125rem/1.3 var(--v6-sans); }
 .v6 .stamp { transform: none; border-width: 1px; }
 .v6 .pip-sticker { transform: none !important; }
@@ -143,4 +145,4 @@
 .pd-form-row { display: flex; align-items: flex-end; gap: var(--v6-s8); }
 .pd-form textarea { flex: 1; min-width: 0; min-height: 48px; padding: var(--v6-s12); resize: none; border: 1px solid var(--v6-edge); border-radius: var(--v6-r-btn); background: var(--v6-surface); color: var(--v6-ink); font: 400 1rem/1.4 var(--v6-sans); }
 .pd-form textarea::placeholder { color: var(--v6-muted); }
-@media (prefers-reduced-motion: reduce) { .pd[open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pd[open] { animation: none; } .pd-open, .v6 .option, .v6 .tile { transition: none; } }

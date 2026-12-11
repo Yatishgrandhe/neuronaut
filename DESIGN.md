@@ -441,8 +441,8 @@ every page.** The copy is unchanged except for the elements the brief names ("Se
   label, midnight dark variant). **Logo = the Pip sticker + "neuronaut"** in Schibsted Grotesk 800.
 - **Brief A, centred hero**: one centred column, a prompt bar with a deterministic line check, a
   verdict card, and a hand-rolled canvas globe of the twelve lessons (see "Home page" below).
-- **Brief B, tactile UI**: no pills, 8px radii, 1px borders with a solid bottom lip, keycaps, no
-  tilts, no soft shadows (see "Shape, depth, motion" and "Components" below).
+- **Brief B, tactile UI**: no tilts. The pills, lips and no-shadow rules below are superseded by
+  v6.1 (see "v6.1 polish" at the end of this section).
 - **Deliberately not applied, per owner decision (2026-12-10):** the warm-palette parts of those
   later briefs. Wherever they say cream #FAF9F6, terracotta #E85D2A, warm stone #DCD7CD / #57534E,
   charcoal #1C1B18 / #18181B, emerald, frosted or dark-glass surfaces, a brain / node icon as the
@@ -483,13 +483,13 @@ The live palette. Every ratio below is WCAG contrast, computed.
 | `--v6-accent` (cobalt) | #2B3FD6 | Links, selected, correct, "fine", focus. 7.54 on white, 6.66 on mist, 6.42 on tint; white on it 7.54 |
 | `--v6-accent-deep` | #1F2FB0 | Link hover. White on it 10.04 |
 | `--v6-btn` (Pip orange) | #FF5A1F | The filled button. Label is `--v6-on-btn` = ink, 5.76. **Never white text on it (3.12, fails)** |
-| `--v6-btn-hover` | #FF6C36 | Filled button, hover. Ink on it 6.37 |
-| `--v6-btn-lip` | #C2410C | Border and 3px lip of the orange button; the edge of the "crosses" badge and the scale. A border only, never text |
+| `--v6-btn-hover` | #FF6D36 | Filled button, hover. Ink on it 6.37 |
+| `--v6-btn-lip` | #C2410C | The edge of the "crosses" badge, the verdict scale and the orange dot (no longer the button's lip, v6.1). A border only, never text |
 | `--v6-orange-text` | #B93A0A | Orange as text on white, if ever needed. 5.72 |
 | `--v6-red` | #A33A2C | Wrong answers, "crosses the line". 6.56 on white, 5.64 on red tint; white on it 6.56 |
 | `--v6-red-tint` | #F8EBE7 | Behind a wrong answer. Ink 15.42 |
 | `--v6-edge` | #7C8492 | The outline of a control. 3.77 on white, 3.33 on mist (3:1 needed) |
-| `--v6-edge-deep` | #646B78 | The lip under a white control. 5.36 on white |
+| `--v6-edge-deep` | #646B78 | A darker edge under white controls (no lip, v6.1). 5.36 on white |
 | `--v6-line` / `--v6-line-2` | ink at 10% / 18% | Hairlines and card borders |
 | `--v6-pip` | #FF5A1F | Pip himself |
 | `--v6-gold` | #FFB020 | The globe's unit-opening nodes only. 9.66 on midnight |
@@ -545,13 +545,14 @@ replaces the fallback. `text-wrap: balance` on every heading.
 
 ## Shape, depth, motion (tactile, Brief B)
 
-- **No pills.** Radius: cards 10, buttons / chips / answer rows / inputs 8, tags / badges / keycaps
-  6. Nothing is pill-shaped, the "+10 xp" badge included.
-- **Borders and lips, not shadows.** Cards: 1px at 18% ink, about 20px of padding. Things you press
-  have a crisp 1px border plus a solid bottom "lip" in a darker shade of themselves: 3px on buttons,
-  the prompt bar and the verdict card, 2px on chips, tags, answer rows, tiles and keycaps. On `:active`
-  the lip collapses to 1px and the control drops by the difference (a matching bottom margin keeps
-  its box the same size, so nothing around it moves). No blurred drop shadow anywhere on v6.
+- **Radii (v6.1).** Cards 16. Actions (buttons), chips and tags are pills (999px). Answer rows and
+  tiles 14. Prompt bar 14. Keycaps 8. Badges 6. Concentric: an outer radius is the inner radius plus
+  the padding around it. The "+10 xp" badge stays a square-cornered 6.
+- **Hairlines and soft elevation, not lips.** Cards and controls have a 1px hairline (10 to 24% ink)
+  and no lip. Actions take a soft ambient shadow, `0 1px 2px rgb(18 22 51 / 0.06)` to `0.14`. No
+  other v6 surface casts a shadow, and nothing has a solid bottom border any more.
+- **Press.** Pressing scales the control: 98% for buttons and answer rows, 97% for chips and tags.
+  No translate, no margin trick.
 - **No tilts.** No rotated cards, notes or feedback on a v6 route. The Pip sticker in the logo keeps
   its slight rotation; nothing else is rotated.
 - Motion: 200ms ease-out (150 to 250). Hover changes a border to ink (and the orange button's fill a
@@ -562,17 +563,18 @@ replaces the fallback. `text-wrap: balance` on every heading.
 ## Components
 
 - **Button** (`.v6 .btn`, `.hd-cta`): padding 10px 16px (large 14px 24px), min-height 44 (large 52),
-  weight 600, radius 8, 1px border + 3px lip. Filled: Pip orange, **ink label**, border and lip
-  `--v6-btn-lip`. Quiet (`.btn-quiet`): white, `--v6-edge` border, `--v6-edge-deep` lip. On dark
-  (`.on-dark`): near-white with a muted lip. Text link: underlined cobalt; `.link-arrow` carries the
+  weight 600, a pill with no outline and a soft shadow (`0 1px 2px` at 14%), scale 98% on press.
+  Filled: Pip orange, **ink label**. Quiet (`.btn-quiet`): white, a 1px hairline at 12% ink and a
+  shadow at 6%; hover takes a 24% edge and a 3% ink wash. On dark (`.on-dark`): near-white with a
+  muted hairline. Text link: underlined cobalt; `.link-arrow` carries the
   trailing arrow where the first brief names it.
-- **Chip** (`.chip6`): a rectangle, radius 8, 1px edge, 2px lip; hover and selected take an ink
+- **Chip** (`.chip6`): a pill, a 1px hairline at 10% ink, no lip, scale 97% on press; hover and selected take an ink
   border, selected also the tint and a filled radio dot (never colour alone). Radio semantics stay.
-- **Keycap** (`.key6`, `.q6-key`, `.option-key` in a lesson): 28px square, mist, 1px edge with a 2px
-  bottom, radius 6, 12px mono 600. The A / B / C / D of an answer row, `aria-hidden`, so the
+- **Keycap** (`.key6`, `.q6-key`, `.option-key` in a lesson): 28px square, mist, a 1px hairline at 12% ink,
+  radius 8, 12px mono 600. The A / B / C / D of an answer row, `aria-hidden`, so the
   accessible name of the option is unchanged.
-- **Tag** (`.tag6`): the hero's goal presets. Compact, no radio circle: mist, radius 6, a 1px solid
-  edge (#C5CAD4) and a 2px lip, 13.5px weight 500, 7px 12px, 36px tall. Hover darkens the edge.
+- **Tag** (`.tag6`): the hero's goal presets. Compact pills, no radio circle: mist, a 1px hairline at
+  10% ink, no lip, 13.5px weight 500, 7px 12px, 36px tall. Hover takes a 24% edge.
   Chosen: ink edge, the tint, and a small cobalt tick on the corner (never colour alone). Still a
   radio group (`role="radio"`, `aria-checked`, arrow keys).
 - **Status badge** (`.xp-tag`; `.q-xp` in a lesson): "+10 xp" as a crisp radius-6 rectangle, orange
@@ -582,11 +584,11 @@ replaces the fallback. `text-wrap: balance` on every heading.
 - **Verdict badge** (`.lc-badge` under `[data-verdict]`): "Fine: coach mode" (cobalt on tint, a
   tick), "Depends: ask your teacher" (ink on mist, a question mark), "Crosses the line" (muted red
   on its tint, an orange bar and edge, a cross). Icon + words, never colour alone.
-- **Card** (`.card6`): white, 1px border, radius 10.
+- **Card** (`.card6`): white, 1px hairline, radius 16 (v6.1).
 - **Answer row** (`.q6-opt`, and `.option` in a lesson): correct is cobalt on the tint with a
   tick; wrong is the muted red on its tint with a cross and the reason in words. Never colour alone.
 - **Header** (`components/header.tsx`): a sticky, full-width 72px bar in the page colour with a
-  hairline under it, always (no floating pill, no transparent state). Left: the logo. Centre: six
+  hairline under it at the top, then (v6.1) a floating capsule as the page scrolls. Left: the logo. Centre: six
   15px links (underline on hover, cobalt underline when current). Right: a quiet text link "See all
   12 lessons" (from 1280px, where it fits) and the one filled button, orange with an ink label:
   "Start lesson 1", or "Continue 2.3" for a returning visitor. "Build my plan" (to `/start`) is a
@@ -616,7 +618,7 @@ replaces the fallback. `text-wrap: balance` on every heading.
    - **Subhead**, unchanged: "Twelve lessons, four to six minutes each. Free, no account — your
      progress stays in this browser." (a returning visitor gets "Welcome back. You're on 2.3 ...").
      16px on a phone. Its box holds the height of the longer variant.
-   - **Prompt bar** (max 640): white, 1px edge, 3px lip, radius 10. Pip, a text field (hidden label
+   - **Prompt bar** (max 640): translucent frosted white, a 1px hairline, a soft shadow, radius 14 (v6.1). Pip, a text field (hidden label
      "Test a school prompt", placeholder `Paste a school prompt or try "Write my history thesis"`)
      and the orange "Check line" button. Enter submits; an empty box checks the example on offer
      and fills it in (never a dead click).
@@ -630,7 +632,7 @@ replaces the fallback. `text-wrap: balance` on every heading.
      saves the goal (`neuronaut.onboarding.v1`), fills in a request typical of that goal, checks it,
      and points the card's lesson button at that goal's first open lesson (`onboarding/plan.ts`:
      1.1, 2.1 or 3.1 for a new visitor).
-   - **Verdict card** (max 620, solid white, 1px edge, 3px lip, no blur), compact: about 200px tall
+   - **Verdict card** (max 620, translucent frosted white with a 1px hairline and a soft shadow, v6.1; solid white where backdrop-filter is unsupported), compact: about 200px tall
      on a desktop. The globe starts 28px above its bottom edge (16 on a phone), so the card sits on
      the rim. Left: an **"Example" tag** (mist, sentence case) until the visitor checks something of
      their own, the verdict badge, the request in quotes, one sentence in Pip's voice
@@ -762,14 +764,15 @@ The brief requires these, so on v6 routes they are allowed. Everywhere else the 
 | Round-number stats strips | No longer an exception: the strip was removed on 2026-12-10 | Owner decision |
 | All-caps tracked labels | Caps metadata lines and stat labels | Brief: "small caps metadata" (never a pill or eyebrow above the h1) |
 | Trailing arrows after links | "See every lesson →" and the links the brief names | Brief names them; other links have none |
-| "No soft blurred shadows" / "big soft-shadow rounded cards" | No longer an exception: radius-10 cards, no shadows at all (Brief B) | Tactile brief |
+| "No soft blurred shadows" / "big soft-shadow rounded cards" | Soft ambient shadow on actions only (`0 1px 2px`, 6 to 14% ink). Cards and everything else have none | Owner-approved polish, v6.1 (2026-12-11) |
 | "No gradients" | Two, both on the globe's canvas: the soft radial glow under a node, and the fade that blends the horizon photo into the midnight | Brief A: "a subtle radial glow on globe nodes"; owner request 2026-12-10 for a background photo |
 | The ruled-paper page (v4) | Not drawn on v6 routes | Brief: off-white page |
 | Pip-orange primary button (v4) | Kept: the primary is Pip orange with an ink label | Owner decision 2026-12-10: the live palette |
+| "backdrop-blur glass cards" | Translucent frosted glass ONLY on four surfaces: the floating navbar capsule, the hero prompt bar, the hero verdict card and the lesson dock over the globe. Each has a solid fallback where `backdrop-filter` is unsupported | Owner-approved exception, v6.1 (2026-12-11) |
 
 Not used, though the brief offered them: Newsreader, Instrument Serif and Geist (still banned
 fonts), a serif-italic accent word (the underline is used instead), deep green or tomato as the
-accent, and everything listed under "Deliberately not applied" at the top of this section. Still never, on any route: purple / indigo / violet, gradients and gradient text, glass,
+accent, and everything listed under "Deliberately not applied" at the top of this section. Still never, on any route: purple / indigo / violet, gradients and gradient text, glass (except the four v6.1 surfaces),
 glow blobs, noise, emoji or sparkle icons, Inter, icon-in-tinted-square feature cards, bento grids,
 logo walls, fake testimonials, the banned copy words.
 
@@ -795,3 +798,25 @@ Two rules keep our own code out of that task and out of any second one:
   only let React hydrate section by section in time-sliced steps.
 WCAG 2.2 AA: one h1, landmarks, visible focus, tabs / accordion / chips / menu all keyboard-operable,
 44px targets, reduced motion honoured.
+
+## v6.1 polish (owner-approved 2026-12-11)
+
+The palette and the type are unchanged (the live palette). What changes on v6 routes:
+
+- **Lips removed.** Nothing on v6 has a solid bottom lip any more. Controls have a 1px hairline (10 to
+  24% ink); actions also get a soft ambient shadow, `0 1px 2px rgb(18 22 51 / 0.06)` to `0.14`. Pressing
+  scales the control (98%, or 97% for chips and tags). There is no translate and no margin trick.
+- **Pills for actions.** Buttons, chips and tags are pills (radius 999px). Keycaps 8, answer rows and
+  tiles 14, cards 16, badges 6.
+- **Concentric radii.** An outer radius is the inner radius plus the padding around it.
+- **Frosted glass, by exception.** Translucent frosted glass is allowed ONLY on four surfaces: the
+  floating navbar capsule, the hero prompt bar, the hero verdict card and the lesson dock over the
+  globe. Each has a solid fallback where `backdrop-filter` is unsupported. This is an owner-approved
+  exception to the BANNED "backdrop-blur glass cards" item, and it applies nowhere else.
+- **Navbar.** The header is flush and transparent at the top of the page and morphs into a floating
+  capsule as the page scrolls. The morph is driven continuously by scroll position, not by an on/off
+  class. The earlier hide-on-scroll and the reading rail are removed.
+- **Palette.** Unchanged, except the orange hover fill (`--v6-btn-hover`) is #FF6D36. The orange
+  button keeps its ink label (#14171C, 5.76). Never white text on orange.
+- **Reduced motion.** Presses still scale, but transitions are switched off in the lesson's
+  reduced-motion block.

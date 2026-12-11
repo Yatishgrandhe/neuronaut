@@ -37,12 +37,6 @@ function goalLesson(goal: GoalId, state: ProgressState) {
   return unit?.lessons.find((l) => !state.lessons[l.id] && isLessonUnlocked(state, l.id));
 }
 
-const ICON = {
-  fine: <path d="M4.5 10.5l3.5 3.5 7.5-8" />,
-  crosses: <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />,
-  depends: <path d="M7.4 7.6a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2M10 14.9v.1" />,
-};
-
 /** `text: null` keeps whatever request the card already shows (a lesson picked on the globe). */
 type Shown = { text: string | null; lesson: string; by: "check" | "goal" | "globe" };
 
@@ -290,15 +284,11 @@ export function HeroConsole() {
         <div className="w6 h6-card-wrap">
           <section className="lc-card" aria-label="Line check result" data-verdict={result.verdict} data-globe-cover="">
             <div className="lc-verdict" aria-live={picked && picked.by !== "globe" ? "polite" : "off"} aria-atomic="true">
-              <p className="lc-top">
-                {/* Until the visitor checks something of their own, the card says plainly that this is an example. */}
-                {!picked?.text && <span className="lc-eg">Example</span>}
-                <span className="lc-badge">
-                  <svg className="lc-ico" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-                    {ICON[result.verdict]}
-                  </svg>
-                  {LINE_LABEL[result.verdict]}
-                </span>
+              {/* One status line. Until the visitor checks something of their own, the card says plainly that this is an example. */}
+              <p className="lc-status" data-verdict={result.verdict}>
+                <span className="lc-dot" aria-hidden="true" />
+                {LINE_LABEL[result.verdict]}
+                {!picked?.text && <span className="lc-eg"> · Example</span>}
               </p>
               <p className="lc-quote">
                 <span className="visually-hidden">{picked?.text ? "You asked: " : "The example request: "}</span>&ldquo;{shownText}&rdquo;
@@ -319,6 +309,7 @@ export function HeroConsole() {
                 </span>
                 <div className="lc-track" aria-hidden="true">
                   <span className="lc-you" style={{ width: `${result.you}%` }} />
+                  <span className="lc-ai" />
                 </div>
                 <div className="lc-ticks" aria-hidden="true">
                   {TICKS.map((t) => (
