@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, Schibsted_Grotesk, Shantell_Sans } from "next/font/google";
+import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next, IBM_Plex_Sans, Schibsted_Grotesk, Shantell_Sans, Source_Serif_4 } from "next/font/google";
+import { Suspense } from "react";
 import { Header } from "@/components/header";
 import { ProgressProvider } from "@/components/progress";
 import { RouteFade } from "@/components/route-fade";
@@ -11,8 +12,30 @@ import "./globals.css";
 import "./site.css";
 import "./chrome.css";
 import "./v5.css";
+import "./v6.css";
+import "./nav.css";
 
-// Four faces, only the weights DESIGN.md lists.
+// v6 (home, lessons, /styleguide, and the header and footer on every page): Source Serif 4 for the
+// wordmark and h1/h2, IBM Plex Sans for everything else. Both are variable in weight only (one small
+// file each; the serif's optical-size axis would triple its file). Their fallbacks are
+// metric-matched per weight in v6.css.
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  variable: "--font-source-serif",
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Source Serif Fallback", "Georgia", "serif"],
+});
+const plex = IBM_Plex_Sans({
+  subsets: ["latin"],
+  variable: "--font-plex",
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Plex Sans Fallback", "Arial", "sans-serif"],
+});
+
+// The v4 notebook pages (learn, practice, review, ask, progress, about ...) keep their four faces,
+// only the weights DESIGN.md lists.
 // Schibsted Grotesk: headings. Atkinson Hyperlegible Next: everything you read or press.
 // Shantell Sans: handwritten notes and captions. Atkinson Hyperlegible Mono: numbers.
 // Fallbacks: each face names a metric-matched local fallback declared in globals.css ("... Fallback").
@@ -73,7 +96,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${schibsted.variable} ${atkinson.variable} ${shantell.variable} ${atkinsonMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sourceSerif.variable} ${plex.variable} ${schibsted.variable} ${atkinson.variable} ${shantell.variable} ${atkinsonMono.variable}`} suppressHydrationWarning>
       {/* Extensions sometimes add attributes to <body>; don't treat that as a mismatch. */}
       <body suppressHydrationWarning>
         <a className="skip" href="#main">
@@ -85,10 +108,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main id="main">
             <RouteFade>{children}</RouteFade>
           </main>
-          <PageEnd />
-          <FooterGate>
-            <SiteFooter />
-          </FooterGate>
+          {/* Its own hydration boundary (nothing suspends): the footer is hydrated apart from the page, in time-sliced steps. */}
+          <Suspense>
+            <PageEnd />
+            <FooterGate>
+              <SiteFooter />
+            </FooterGate>
+          </Suspense>
         </ProgressProvider>
       </body>
     </html>

@@ -112,7 +112,8 @@ export default function AboutPage() {
         </ul>
         <p className="about-intro">
           Typefaces, all from Google Fonts under the SIL Open Font License 1.1 and self-hosted through next/font:
-          Schibsted Grotesk (Bakken &amp; Bæck, Henrik Kongsvoll) for headings; Atkinson Hyperlegible Next and Atkinson
+          Source Serif 4 (Frank Grießhammer, Adobe) and IBM Plex Sans (Mike Abbink, Bold Monday, IBM) for the home page,
+          lessons, header and footer; Schibsted Grotesk (Bakken &amp; Bæck, Henrik Kongsvoll) for headings; Atkinson Hyperlegible Next and Atkinson
           Hyperlegible Mono (Braille Institute, Applied Design Works, Elliott Scott, Megan Eiswerth, Letters From Sweden)
           for text and letter keys; Shantell Sans (Shantell Martin, Arrow Type, Anya Danilova) for handwritten notes.
           Icons: Lucide (ISC License). Every asset and licence is on the copyright checklist.
@@ -126,7 +127,9 @@ export default function AboutPage() {
           under the <a href="https://unsplash.com/license">Unsplash License</a>. Thank you to every photographer. The 1960
           photo of the Mark I Perceptron on the home page is by the U.S. Navy (National Museum of the U.S. Navy, photo
           330-PSA-80-60), public domain, from{" "}
-          <a href="https://commons.wikimedia.org/wiki/File:330-PSA-80-60_(USN_710739)_(20897323365).jpg">Wikimedia Commons</a>.
+          <a href="https://commons.wikimedia.org/wiki/File:330-PSA-80-60_(USN_710739)_(20897323365).jpg">Wikimedia Commons</a>. The
+          Earth&rsquo;s horizon at night on the home page&rsquo;s globe is from a NASA photograph taken on the International Space
+          Station.
         </p>
         <ul className="credit-grid">
           {keys.map((k) => {

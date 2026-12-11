@@ -2,12 +2,13 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { createProgress, mergeProgress, parseProgress, type ProgressState } from "@neuronaut/core";
+import { useBrowserValue } from "./hydration";
 
 const KEY = "neuronaut.progress.v1";
 const SERVER_STATE = createProgress(new Date(0));
 
-/* A tiny external store over localStorage, read through useSyncExternalStore
-   so server HTML and the first client render agree. */
+/* A tiny external store over localStorage, read through useBrowserValue (hydration.ts) so server
+   HTML and the first client render agree, and the switch to the stored progress is not one long task. */
 let cache: ProgressState | null = null;
 const listeners = new Set<() => void>();
 
@@ -46,8 +47,6 @@ function subscribe(l: () => void) {
     window.removeEventListener("storage", onStorage);
   };
 }
-const noop = () => () => {};
-
 interface Ctx {
   state: ProgressState;
   ready: boolean;
@@ -60,8 +59,7 @@ interface Ctx {
 const ProgressContext = createContext<Ctx | null>(null);
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
-  const state = useSyncExternalStore(subscribe, getSnapshot, () => SERVER_STATE);
-  const ready = useSyncExternalStore(noop, () => true, () => false);
+  const { value: state, ready } = useBrowserValue(subscribe, getSnapshot, SERVER_STATE);
 
   useEffect(() => {
     // Ask the browser to keep our data (Safari may otherwise evict it after 7 idle days).
@@ -96,8 +94,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }
 
+const subscribeNever = () => () => {};
+
 export function useProgress(): Ctx {
   const ctx = useContext(ProgressContext);
   if (!ctx) throw new Error("useProgress must be used inside <ProgressProvider>");
-  return ctx;
+  // The provider switches to saved progress right after the root hydrates, but sections inside
+  // <Suspense> hydrate later and would then read the saved progress while their server HTML shows
+  // the first-visit state: a hydration mismatch. Each consumer reports the server state while it is
+  // itself hydrating, and the real one straight after.
+  const hydrating = useSyncExternalStore(subscribeNever, () => false, () => true);
+  const serverCtx = useMemo<Ctx>(() => ({ ...ctx, state: SERVER_STATE, ready: false }), [ctx]);
+  return hydrating ? serverCtx : ctx;
 }

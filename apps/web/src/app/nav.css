@@ -1,0 +1,261 @@
+/* Navbar (v6): tray nav with a raised current key; overrides the .hd rules in v6.css.
+   Loaded after v6.css, so every selector here is prefixed with .hd (or .hd-sheet) to win on specificity.
+   Colour only comes from the v6 tokens. --v6-accent (cobalt) is used for focus outlines and nothing else. */
+
+/* ---------- Bar ---------- */
+.hd {
+  height: 68px;
+  background: #fff;
+  border-bottom: 1px solid var(--v6-line-2);
+}
+.hd .hd-row {
+  grid-template-columns: auto 1fr auto;
+  gap: 24px;
+}
+
+/* ---------- Nav tray (desktop, 1200px and up) ---------- */
+.hd .hd-nav {
+  display: inline-flex;
+  justify-self: center;
+  box-sizing: border-box;
+  gap: 2px;
+  padding: 4px;
+  background: var(--v6-sand);
+  border: 1px solid var(--v6-line);
+  border-radius: 12px;
+}
+.hd .hd-nav .hd-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: 500 0.9375rem/1 var(--v6-sans);
+  color: var(--v6-muted);
+  text-decoration: none;
+  transition: color var(--v6-dur) ease-out, background-color var(--v6-dur) ease-out, border-color var(--v6-dur) ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .hd .hd-nav .hd-link:hover {
+    color: var(--v6-ink);
+    background: rgb(255 255 255 / 0.7);
+  }
+}
+.hd .hd-nav .hd-link:focus-visible {
+  outline: 2px solid var(--v6-accent);
+  outline-offset: 2px;
+}
+
+/* The raised key: the current page reads as a pressed-up white key. Its bottom border is 2px, so the
+   top padding of 1px keeps the label on the same line as the other links (the 1px is only for that). */
+.hd .hd-nav .hd-link[aria-current="page"] {
+  background: #fff;
+  color: var(--v6-ink);
+  border-color: var(--v6-line-2);
+  border-bottom: 2px solid var(--v6-edge);
+  padding: 1px 14px 0;
+}
+.hd .hd-nav .hd-link[aria-current="page"]::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--v6-pip);
+}
+
+/* Pip icon beside "Ask Pip": the svg fills the 18px box. */
+.hd .hd-nav .hd-link .hd-link-ico {
+  display: inline-flex;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.hd .hd-nav .hd-link .hd-link-ico svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Right group ---------- */
+.hd .hd-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* "Build my plan": a quiet tactile button. Also used in the mobile sheet, so it is styled there too. */
+.hd .hd-plan,
+.hd-sheet .hd-plan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--v6-line-2);
+  border-bottom: 3px solid var(--v6-edge);
+  border-radius: var(--v6-r-btn);
+  background: #fff;
+  color: var(--v6-ink);
+  font: 600 0.9375rem/1 var(--v6-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--v6-dur) ease-out, border-color var(--v6-dur) ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .hd .hd-plan:hover,
+  .hd-sheet .hd-plan:hover {
+    border-color: var(--v6-ink);
+  }
+}
+.hd .hd-plan:active,
+.hd-sheet .hd-plan:active {
+  border-bottom-width: 1px;
+  margin-bottom: 2px;
+  transform: translateY(2px);
+}
+.hd .hd-plan:focus-visible,
+.hd-sheet .hd-plan:focus-visible {
+  outline: 3px solid var(--v6-accent);
+  outline-offset: 3px;
+}
+
+/* The filled button keeps v6's orange and lip (colours are not redefined here); only its size changes. */
+.hd .hd-cta {
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+/* Menu button: only shown below 1200px. */
+.hd .hd-menu {
+  display: none;
+}
+
+/* ---------- Breakpoint: below 1200px ---------- */
+@media (max-width: 1199px) {
+  .hd .hd-row {
+    grid-template-columns: auto 1fr auto;
+  }
+  .hd .hd-nav,
+  .hd .hd-plan {
+    display: none;
+  }
+  /* The nav is hidden, so the right group is placed in the third column explicitly. */
+  .hd .hd-right {
+    grid-column: 3;
+    justify-self: end;
+  }
+  .hd .hd-menu {
+    display: block;
+  }
+}
+
+/* ---------- Below 480px ---------- */
+@media (max-width: 479px) {
+  .hd {
+    height: 60px;
+  }
+  .hd .hd-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .hd .hd-right {
+    grid-column: 2;
+    gap: 4px;
+  }
+  .hd .hd-cta {
+    min-width: 0;
+    padding: 0 12px;
+    font-size: 0.875rem;
+  }
+  .hd .hd-menu {
+    margin-right: -6px;
+  }
+  .hd-sheet {
+    inset: 60px 0 0 0;
+  }
+}
+
+/* ---------- Scroll reactions (set by header.tsx) ----------
+   All of it is transform, opacity and box-shadow on the bar itself, so the page never reflows.
+   1. Settle: past 8px the hairline becomes a crisp two-step shadow and the tray tightens.
+   2. Get out of the way: scrolling down past the hero slides the bar up; any scroll up brings it back.
+   3. Reading rail: a 2px Pip-orange line on the bottom edge, scaled to how far down the page you are. */
+.hd {
+  --hd-read: 0;
+  transition: transform 260ms var(--v6-ease), box-shadow 200ms ease-out, border-color 200ms ease-out;
+  will-change: transform;
+}
+.hd[data-scrolled="true"] {
+  border-bottom-color: transparent;
+  box-shadow: 0 1px 0 var(--v6-line-2), 0 6px 16px -10px rgb(18 22 51 / 0.22);
+}
+.hd[data-hidden="true"] { transform: translateY(calc(-100% - 2px)); }
+.hd .hd-rail {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--v6-pip);
+  transform: scaleX(var(--hd-read)); transform-origin: 0 50%;
+  opacity: 0; transition: opacity 200ms ease-out;
+  pointer-events: none;
+}
+.hd[data-scrolled="true"] .hd-rail { opacity: 1; }
+.hd .hd-nav { transition: padding 200ms ease-out, background-color 200ms ease-out; }
+.hd[data-scrolled="true"] .hd-nav { background: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .hd { transition: none; }
+  .hd[data-hidden="true"] { transform: none; }
+}
+
+/* ---------- Mobile sheet ---------- */
+.hd-sheet {
+  inset: 68px 0 0 0;
+  background: #fff; /* solid: --page-bg is see-through paper on the notebook pages */
+}
+.hd-sheet .hd-sheet-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  font: 500 1.25rem/1.2 var(--v6-sans);
+  color: var(--v6-ink);
+  text-decoration: none;
+}
+.hd-sheet .hd-sheet-link[aria-current="page"] {
+  color: var(--v6-orange-text);
+  box-shadow: inset 3px 0 0 var(--v6-pip);
+  padding-left: 12px;
+  text-decoration: none;
+}
+.hd-sheet .hd-sheet-foot {
+  display: grid;
+  gap: 12px;
+  padding: 24px 0;
+}
+.hd-sheet .hd-sheet-cta,
+.hd-sheet .hd-sheet-plan-btn {
+  width: 100%;
+  height: 52px;
+  justify-content: center;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hd .hd-nav .hd-link,
+  .hd .hd-plan,
+  .hd .hd-cta,
+  .hd .hd-menu span,
+  .hd-sheet .hd-sheet-link,
+  .hd-sheet .hd-plan {
+    transition: none;
+  }
+}

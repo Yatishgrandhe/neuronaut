@@ -16,11 +16,13 @@ import {
 } from "@neuronaut/core";
 import { BadgeGlyph } from "./badge";
 import { lessonIndex } from "./home-sky/content";
+import { lessonSteps } from "./lesson-flow";
+import { PipDrawer } from "./pip-drawer";
 import { Mark, Note, PipSticker, RedPen } from "./notebook";
 import { useProgress } from "./progress";
 import { Runner, type RunMeta, type RunResult } from "./runner";
 
-type Phase = "cards" | "quiz" | "done";
+type Phase = "run" | "done";
 
 /** A card's last sentence is its key sentence (as on the home page); one-sentence cards have none. */
 function keySentence(body: string): { lead: string; key: string | null } {
@@ -29,12 +31,27 @@ function keySentence(body: string): { lead: string; key: string | null } {
   return { lead: sentences.slice(0, -1).join("").trim(), key: sentences[sentences.length - 1].trim() };
 }
 
+/** An idea card's text, with its key sentence on the soft tint. */
+function CardBody({ body }: { body: string }) {
+  const { lead, key } = keySentence(body);
+  return (
+    <>
+      {lead}
+      {key ? (
+        <>
+          {" "}
+          <Mark draw="none">{key}</Mark>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 export function LessonPlayer({ lessonId }: { lessonId: string }) {
   const lesson = getLesson(lessonId)!;
   const mod = getModule(lesson.moduleId)!;
   const { state, setState, ready } = useProgress();
-  const [phase, setPhase] = useState<Phase>("cards");
-  const [card, setCard] = useState(0);
+  const [phase, setPhase] = useState<Phase>("run");
   const [outcome, setOutcome] = useState<{ events: ProgressEvent[]; accuracy: number; meta: RunMeta; next?: { id: string; title: string } } | null>(null);
 
   const n = lessonIndex[lesson.id]?.n ?? "";
@@ -64,67 +81,29 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
     setPhase("done");
   };
 
-  if (phase === "cards") {
-    const c = lesson.cards[card];
-    const last = card === lesson.cards.length - 1;
-    const { lead, key } = keySentence(c.body);
-    return (
-      <div className="read-screen">
-        <div className="wrap-read runner-top">
-          <div className="runner-top-row">
-            <p className="runner-count num">
-              Lesson {n} · Idea {card + 1} of {lesson.cards.length}
-            </p>
-            <Link href={`/learn/${mod.id}`} className="runner-quit">
-              Back to {mod.title}
-            </Link>
-          </div>
-          <div
-            className="inkbar"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={lesson.cards.length}
-            aria-valuenow={card + 1}
-            aria-label={`Idea ${card + 1} of ${lesson.cards.length}`}
-          >
-            <span style={{ width: `${((card + 1) / lesson.cards.length) * 100}%` }} />
-          </div>
-        </div>
-        <div className="wrap-read">
-          <article className="read-card" key={card}>
-            <h1>{c.title}</h1>
-            <p>
-              {lead}
-              {key ? (
-                <>
-                  {" "}
-                  <Mark draw="now">{key}</Mark>
-                </>
-              ) : null}
-            </p>
-          </article>
-          <div className="read-actions">
-            {card > 0 && (
-              <button type="button" className="btn-secondary read-back" onClick={() => setCard(card - 1)}>
-                Back
-              </button>
-            )}
-            <button type="button" className="btn btn-primary btn-lg" autoFocus onClick={() => (last ? setPhase("quiz") : setCard(card + 1))}>
-              {last ? "Start the questions" : "Next idea"}
-            </button>
-          </div>
-        </div>
-      </div>
+  if (phase === "run") {
+    // The reading view: idea cards with check-yourself questions between them (lesson-flow.ts).
+    const steps = lessonSteps(lesson).map((st) =>
+      st.kind === "card"
+        ? { key: `${lesson.id}:card${st.index}`, card: { title: st.card.title, body: <CardBody body={st.card.body} /> } }
+        : { key: `${lesson.id}:${st.exercise.id}`, exercise: st.exercise },
     );
-  }
-
-  if (phase === "quiz") {
     return (
       <Runner
-        items={lesson.exercises.map((e) => ({ key: `${lesson.id}:${e.id}`, exercise: e }))}
+        items={steps}
         exitHref={`/learn/${mod.id}`}
         onFinish={finish}
         xp={state.lessons[lesson.id] ? undefined : { first: XP.correctFirstTry, retry: XP.correctAfterRetry }}
+        flow={{
+          title: lesson.title,
+          meta: (
+            <>
+              Lesson <span className="num">{n}</span> · <span className="num">{lesson.minutes}</span> min
+            </>
+          ),
+          exitLabel: mod.title,
+          aside: <PipDrawer lessonId={lesson.id} lessonTitle={lesson.title} />,
+        }}
       />
     );
   }

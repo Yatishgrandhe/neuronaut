@@ -6,7 +6,8 @@ import { Mark, Note, Sheet } from "../notebook";
 import { useProgress } from "../progress";
 import "../../app/planner.css";
 
-type Day = { label: string; date?: string; today: boolean; slips: string[] };
+export type PlanDay = { label: string; date?: string; today: boolean; slips: string[]; /** How far out each slip was moved, e.g. "+3 days" (same order as slips). */ gaps?: string[] };
+type Day = PlanDay;
 
 const NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -23,12 +24,19 @@ const EXAMPLE: Day[] = [
 ];
 const EXAMPLE_STATS = { streak: 3, xp: 140 };
 
+/* The review schedule's boxes, in days (BOX_INTERVAL_DAYS in packages/core/src/engine.ts). */
+const GAP_DAYS = [0, 1, 3, 7, 16];
+const gapText = (box: number | undefined) => {
+  const d = GAP_DAYS[Math.min(GAP_DAYS.length, Math.max(1, box ?? 1)) - 1];
+  return d === 0 ? "same day" : `+${d} day${d === 1 ? "" : "s"}`;
+};
+
 /** Today and the next six days, with the lesson number of every review question due on each. */
-function realWeek(review: Record<string, { key: string; due: string }>): Day[] {
+export function realWeek(review: Record<string, { key: string; due: string; box?: number }>): Day[] {
   const now = new Date();
   const days: Day[] = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-    return { label: NAMES[d.getDay()], date: dayKey(d), today: i === 0, slips: [] };
+    return { label: NAMES[d.getDay()], date: dayKey(d), today: i === 0, slips: [], gaps: [] };
   });
   const last = days[6].date!;
   for (const r of Object.values(review)) {
@@ -37,9 +45,16 @@ function realWeek(review: Record<string, { key: string; due: string }>): Day[] {
     if (!n) continue;
     // Anything overdue is due today.
     const day = days.find((d) => d.date === r.due) ?? days[0];
-    if (!day.slips.includes(n)) day.slips.push(n);
+    if (!day.slips.includes(n)) {
+      day.slips.push(n);
+      day.gaps!.push(gapText(r.box));
+    }
   }
-  days.forEach((d) => d.slips.sort());
+  days.forEach((d) => {
+    const pairs = d.slips.map((s, i) => [s, d.gaps![i]] as const).sort((a, b) => a[0].localeCompare(b[0]));
+    d.slips = pairs.map((p) => p[0]);
+    d.gaps = pairs.map((p) => p[1]);
+  });
   return days;
 }
 

@@ -1,5 +1,5 @@
-/* Site chrome (DESIGN.md v4, "Show your work"): notebook pieces, nav, menu sheet, footer,
-   route bar. */
+/* Site chrome: notebook pieces (v4), the /start bar, the page-end band, route bar.
+   The header, menu and footer are in v6.css. */
 
 /* ---------- Shared motion ---------- */
 .route { animation: route-enter 160ms var(--ease) backwards; }
@@ -79,8 +79,9 @@
 /* ---------- Notebook: PipSticker ---------- */
 .pip-sticker { display: inline-block; line-height: 0; flex: none; }
 
-/* ---------- Nav ----------
-   Sticky 64px paper bar; a 1px rule appears only once the page has scrolled. */
+/* ---------- Setup header (/start only) ----------
+   The site header and footer are v6 now (.hd and .ft in v6.css). These rules are what is left for
+   the focused bar /start draws (wordmark and "Skip setup"), which v5.css turns into its pill. */
 .site-header {
   position: sticky; top: 0; z-index: 60; height: var(--nav-h);
   background: var(--paper); color: var(--ink);
@@ -95,70 +96,8 @@
 .brand-link { color: inherit; display: inline-flex; min-height: 44px; align-items: center; border-radius: var(--r-xs); }
 .brand-link:hover { text-decoration: none; }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; }
-.wordmark-text { font: 800 1.375rem/1 var(--font-head); letter-spacing: -0.02em; }
-.main-nav { display: flex; gap: 2px; margin-inline: auto; }
-.main-nav a {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--r-xs);
-  font: 500 1rem/1.2 var(--font-text); color: inherit;
-  text-decoration: underline transparent 1.5px; text-underline-offset: 6px;
-  transition: text-decoration-color var(--dur-2) ease-out;
-}
-.main-nav a:hover { text-decoration-color: currentColor; }
-.main-nav a[aria-current="page"] { font-weight: 700; text-decoration-color: var(--redpen); text-decoration-thickness: 2.5px; }
+.wordmark-text { font: 800 1.375rem/1 var(--font-schibsted), sans-serif; letter-spacing: -0.02em; } /* the logo face, on every page */
 .header-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
-.main-nav + .header-right { margin-left: 0; }
-/* Fixed minimum width: "Start lesson 1" (server) and "Continue 2.3" (after mount) take the same space.
-   The lip hangs 3px below the face; nudge up so face + lip sit centred in the bar. */
-.nav-start { min-width: 9.25rem; margin-top: -3px; transition: opacity 200ms ease-out, transform var(--dur-1) ease-out, box-shadow var(--dur-1) ease-out; }
-.nav-start[data-show="false"] { opacity: 0; pointer-events: none; }
-.menu-btn { display: none; position: relative; width: 44px; height: 44px; margin-right: -8px; border: 0; background: none; color: inherit; cursor: pointer; border-radius: var(--r-xs); }
-.menu-btn[data-open="true"] { background: var(--hdr-fill, var(--fill)); }
-@media (hover: hover) and (pointer: fine) { .menu-btn:hover { background: var(--hdr-fill, var(--fill)); } }
-.menu-btn span { position: absolute; left: 12px; top: calc(50% - 1.25px); width: 20px; height: 2.5px; background: currentColor; border-radius: 2px; transition: transform 200ms var(--ease); }
-.menu-btn span:first-child { transform: translateY(-4px); }
-.menu-btn span:last-child { transform: translateY(4px); }
-.menu-btn[data-open="true"] span:first-child { transform: rotate(45deg); }
-.menu-btn[data-open="true"] span:last-child { transform: rotate(-45deg); }
-/* Full-screen menu: flat paper, big ink links with thin rules between them. */
-.menu-sheet {
-  position: fixed; inset: var(--nav-h) 0 0 0; z-index: 59; overflow-y: auto; display: flex; flex-direction: column;
-  background: var(--paper); padding-bottom: max(24px, env(safe-area-inset-bottom));
-  animation: menu-fade 150ms ease-out both;
-}
-@keyframes menu-fade { from { opacity: 0; } }
-.menu-links { display: grid; padding-block: 8px 24px; }
-.menu-link { border-bottom: 1px solid var(--rule-strong); }
-.menu-links a {
-  display: flex; align-items: center; min-height: 60px;
-  font: 800 1.75rem/1.1 var(--font-head); letter-spacing: -0.015em; color: var(--ink);
-}
-.menu-links a:hover { text-decoration: none; color: var(--pip-deep); }
-.menu-links a[aria-current="page"] { text-decoration: underline var(--redpen) 3px; text-underline-offset: 6px; }
-.menu-foot { margin-top: auto; display: grid; gap: 16px; padding-bottom: 6px; }
-.menu-stats { color: var(--graphite); font-size: 1rem; }
-.menu-stats a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; gap: 0.3em; }
-.html-menu-lock, html.menu-open { overflow: clip; }
-@media (max-width: 1023px) {
-  .main-nav { display: none; }
-  .main-nav + .header-right { margin-left: auto; }
-  .menu-btn { display: block; }
-}
-@media (max-width: 389px) { .header-row { gap: 10px; } .wordmark-text { font-size: 1.125rem; } .nav-start { min-width: 8.25rem; padding-inline: 8px; } }
-
-/* ---------- Footer ----------
-   Full-bleed ink band, paper text. Focus rings inside are highlighter yellow (14:1 on ink). */
-.ft { background: var(--ink); color: var(--on-night-2); padding: clamp(56px, 8vw, 96px) 0 32px; font-size: 1rem; }
-.ft :focus-visible { outline-color: var(--highlighter); }
-.ft-wordmark { margin: 0 0 clamp(32px, 5vw, 56px); font: 800 clamp(3.5rem, 15vw, 12rem)/0.82 var(--font-head); letter-spacing: -0.03em; color: var(--paper); }
-.ft-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
-.ft-h { margin: 0 0 4px; font: 700 1rem/1.4 var(--font-text); letter-spacing: 0; color: var(--paper); }
-.ft-list { list-style: none; margin: 0; padding: 0; display: grid; }
-.ft-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--on-night-2); text-decoration: none; }
-.ft-link:hover { color: var(--paper); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-.ft-bottom { display: grid; gap: 6px; margin-top: 40px; padding-top: 24px; border-top: 1px solid rgb(245 247 250 / 0.2); font-size: 0.9375rem; line-height: 1.5; }
-.ft-bottom p { max-width: 51.8em; }
-.ft-bottom a { color: var(--paper); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-@media (max-width: 767px) { .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- Page end ----------
    The ink band a reading page ends on (components/page-end.tsx): what to do next, one primary

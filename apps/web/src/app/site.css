@@ -87,7 +87,7 @@
 /* ============================== Lesson: questions ============================== */
 .runner { display: grid; grid-template-rows: auto 1fr auto; min-height: calc(100svh - var(--runner-off, 0px)); }
 /* Review and Practice keep the nav above the runner. */
-.site-header ~ #main .runner { --runner-off: var(--nav-h); }
+.hd ~ #main .runner, .site-header ~ #main .runner { --runner-off: var(--nav-h); }
 .runner-body { padding: 24px 0 40px; }
 .q-sheet { --ck: 24px; --q-gap: 14px; padding: 20px 14px 22px calc(var(--sheet-margin) + var(--q-gap)); }
 .q-sheet[data-stack] { margin: 0 10px 10px 0; }
@@ -518,7 +518,7 @@
   .doc-table td::before { content: attr(data-label); font-weight: 700; color: var(--graphite); }
 }
 @media print {
-  .skip, .site-header, footer.ft, .page-end, .doc-actions, .route-bar { display: none !important; }
+  .skip, .hd, .site-header, footer.ft, .page-end, .doc-actions, .route-bar { display: none !important; }
   .doc { padding: 0; }
   .doc-table-wrap { overflow: visible; border: 0; }
   .doc-table { font-size: 10.5px; }

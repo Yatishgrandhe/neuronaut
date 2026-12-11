@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback } from "react";
+import { useBrowserValue } from "../hydration";
 
 /** Why the learner is here (step 2). */
 export type GoalId = "how" | "school" | "line" | "curious";
@@ -49,7 +50,7 @@ function parse(raw: unknown): OnboardingState {
 }
 
 /* The same tiny external store as components/progress.tsx: a cached snapshot over localStorage,
-   read through useSyncExternalStore so the server HTML and the first client render agree. */
+   read through useBrowserValue so the server HTML and the first client render agree. */
 let cache: OnboardingState | null = null;
 const listeners = new Set<() => void>();
 
@@ -88,15 +89,12 @@ function subscribe(l: () => void) {
     window.removeEventListener("storage", onStorage);
   };
 }
-const noop = () => () => {};
-
 /**
  * The setup answers kept in this browser. `ready` is false on the server and during hydration,
  * so callers can draw the first-visit version first and swap after mount.
  */
 export function useOnboarding() {
-  const state = useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
-  const ready = useSyncExternalStore(noop, () => true, () => false);
+  const { value: state, ready } = useBrowserValue(subscribe, getSnapshot, EMPTY);
   const update = useCallback((patch: Partial<OnboardingState>) => write({ ...getSnapshot(), ...patch }), []);
   const finish = useCallback((patch: Partial<OnboardingState> = {}) => {
     const now = getSnapshot();

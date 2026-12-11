@@ -56,13 +56,21 @@ export const PASSAGES: Passage[] = allLessons.flatMap((lesson) => {
   ];
 });
 
-const tokens = PASSAGES.map((p) => tokenize(p.text));
-const df = new Map<string, number>();
-for (const toks of tokens) for (const t of new Set(toks)) df.set(t, (df.get(t) ?? 0) + 1);
-const avgLen = tokens.reduce((n, t) => n + t.length, 0) / tokens.length;
+// The index is built on the first search, not when the module loads: every page imports this
+// package, and only Ask Pip searches.
+let index: { tokens: string[][]; df: Map<string, number>; avgLen: number } | null = null;
+function getIndex() {
+  if (index) return index;
+  const tokens = PASSAGES.map((p) => tokenize(p.text));
+  const df = new Map<string, number>();
+  for (const toks of tokens) for (const t of new Set(toks)) df.set(t, (df.get(t) ?? 0) + 1);
+  const avgLen = tokens.reduce((n, t) => n + t.length, 0) / tokens.length;
+  return (index = { tokens, df, avgLen });
+}
 
 /** The top `k` passages for `query`, best first. Passages that share no word are left out. */
 export function searchLessons(query: string, k = 4, boostLessonId?: string): Passage[] {
+  const { tokens, df, avgLen } = getIndex();
   const q = tokenize(query);
   const N = PASSAGES.length;
   return PASSAGES.map((p, i) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { checkAnswer, type Answer, type Exercise } from "@neuronaut/core";
 import { ExerciseView, exercisePrompt } from "./exercise";
@@ -10,6 +10,15 @@ export interface RunItem {
   key: string;
   exercise: Exercise;
 }
+
+/** A reading step in a lesson flow: one idea card between the questions. */
+export interface ReadItem {
+  key: string;
+  card: { title: string; body: ReactNode };
+}
+
+type Step = RunItem | ReadItem;
+const isRead = (s: Step): s is ReadItem => "card" in s;
 
 export interface RunResult {
   key: string;
@@ -24,6 +33,20 @@ export interface RunMeta {
   bestCombo: number;
 }
 
+/** Lesson mode: a reading view. Idea cards and questions stack down one column as you continue. */
+export interface RunFlow {
+  /** The lesson title: the page's h1. */
+  title: string;
+  /** "Lesson 1.1 · 4 min" */
+  meta: ReactNode;
+  exitLabel: string;
+  /** Drawn at the right of the top bar (the Ask Pip button). */
+  aside?: ReactNode;
+}
+
+type Verdict = "right" | "wrong";
+type Past = { verdict: Verdict; gain: number; comesBack: boolean };
+
 const PRAISE = ["Nice work!", "Exactly right.", "You've got it.", "Sharp thinking.", "Correct!"];
 /** A missed question comes back at the end of the run, at most this many extra times. */
 const MAX_REQUEUE = 2;
@@ -37,10 +60,11 @@ function buzz(pattern: number | number[]) {
 }
 
 /**
- * Runs a set of questions, one per notebook sheet: pick, Check, and the marking appears on the
- * sheet itself (a green check in the margin, or a red-pen circle and a handwritten reason).
+ * Runs a set of questions, one per sheet: pick, Check, and the marking appears on the sheet itself.
  * A miss shows the right answer and why, then the question comes back at the end of the run.
  * `stack` draws the sheet as the top index card of a pile (Review and Practice).
+ * `flow` is lesson mode (v6): the items may include idea cards, everything already done stays on
+ * the page above the current step, and "Continue" reveals the next one.
  */
 export function Runner({
   items,
@@ -49,8 +73,9 @@ export function Runner({
   xp,
   noun = "Question",
   stack = false,
+  flow,
 }: {
-  items: RunItem[];
+  items: Step[];
   exitHref: string;
   onFinish: (r: RunResult[], meta: RunMeta) => void;
   /** XP shown on a right answer, matching what the engine will award. */
@@ -58,17 +83,20 @@ export function Runner({
   /** What one item is called in the counter: "Question 2 of 5" or "Card 2 of 5". */
   noun?: "Question" | "Card";
   stack?: boolean;
+  flow?: RunFlow;
 }) {
-  const [queue, setQueue] = useState<RunItem[]>(items);
+  const [queue, setQueue] = useState<Step[]>(items);
   const [i, setI] = useState(0);
   const [answer, setAnswer] = useState<Answer | null>(null);
-  const [verdict, setVerdict] = useState<"right" | "wrong" | null>(null);
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [past, setPast] = useState<Record<number, Past>>({});
   const [misses, setMisses] = useState<Record<string, number>>({});
   const [done, setDone] = useState<Record<string, RunResult>>({});
   const [combo, setCombo] = useState(0);
   const [best, setBest] = useState(0);
   const started = useRef(0);
   const feedback = useRef<HTMLDivElement>(null);
+  const current = useRef<HTMLDivElement>(null);
   useEffect(() => {
     started.current = performance.now();
   }, []);
@@ -76,13 +104,24 @@ export function Runner({
   useEffect(() => {
     if (verdict) feedback.current?.scrollIntoView({ block: "nearest" });
   }, [verdict]);
+  // Lesson mode: the next step appears under the last one. Bring it to the top and move focus to its heading.
+  useEffect(() => {
+    if (!flow || i === 0) return;
+    const el = current.current;
+    if (!el) return;
+    el.querySelector<HTMLElement>("[data-step-h]")?.focus({ preventScroll: true });
+    el.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [flow, i]);
 
+  const questions = items.filter((it): it is RunItem => !isRead(it));
   const item = queue[i];
+  const reading = isRead(item);
   const missedBefore = misses[item.key] ?? 0;
   const onChange = useCallback((a: Answer | null) => setAnswer(a), []);
+  const gain = xp && !reading ? (missedBefore ? xp.retry : xp.first) : 0;
 
   const check = useCallback(() => {
-    if (!answer || verdict) return;
+    if (isRead(item) || !answer || verdict) return;
     const ok = checkAnswer(item.exercise, answer);
     setVerdict(ok ? "right" : "wrong");
     buzz(ok ? 20 : [30, 40, 30]);
@@ -101,6 +140,8 @@ export function Runner({
     }
   }, [answer, verdict, item, missedBefore, combo]);
 
+  const comesBack = (misses[item.key] ?? 0) <= MAX_REQUEUE;
+
   const next = useCallback(() => {
     let q = queue;
     if (verdict === "wrong" && (misses[item.key] ?? 0) <= MAX_REQUEUE) {
@@ -108,118 +149,197 @@ export function Runner({
       setQueue(q);
     }
     if (i + 1 >= q.length) {
-      const results = items.map((it) => done[it.key] ?? { key: it.key, correct: false, retried: true });
+      const results = questions.map((it) => done[it.key] ?? { key: it.key, correct: false, retried: true });
       onFinish(results, { ms: performance.now() - started.current, bestCombo: best });
       return;
     }
+    if (verdict) setPast((p) => ({ ...p, [i]: { verdict, gain, comesBack } }));
     setI(i + 1);
     setAnswer(null);
     setVerdict(null);
-  }, [queue, verdict, misses, item, i, items, done, best, onFinish]);
+  }, [queue, verdict, misses, item, i, questions, done, best, onFinish, gain, comesBack]);
 
   // Enter checks, then continues (anywhere on the page, like Duolingo on the web).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat) return;
       if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) return;
+      // Not while typing, and not inside the Ask Pip drawer.
+      if (e.target instanceof HTMLElement && e.target.closest("dialog, textarea, input")) return;
       e.preventDefault();
-      if (verdict) next();
+      if (verdict || reading) next();
       else check();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [verdict, next, check]);
+  }, [verdict, reading, next, check]);
 
   const solved = Object.keys(done).length;
-  const progress = solved / items.length;
+  const cards = items.filter(isRead);
+  const cardsRead = queue.slice(0, i).filter(isRead).length;
+  const total = items.length;
+  const doneSteps = solved + cardsRead;
+  const progress = doneSteps / total;
   const isRepeat = i >= items.length;
-  const place = items.findIndex((it) => it.key === item.key) + 1;
-  const gain = xp ? (missedBefore ? xp.retry : xp.first) : 0;
-  // Choice and true/false mark the option itself; the other kinds get their mark beside the feedback.
-  const marksOption = item.exercise.kind === "choice" || item.exercise.kind === "truefalse";
-  const comesBack = (misses[item.key] ?? 0) <= MAX_REQUEUE;
+  const place = reading ? 0 : questions.findIndex((it) => it.key === item.key) + 1;
   const left = Math.min(2, queue.length - i - 1 + (verdict === "wrong" && comesBack ? 1 : 0));
 
-  return (
-    <div className="runner">
-      <div className="runner-top wrap-read">
-        <div className="runner-top-row">
-          <p className="runner-count num">
-            {noun} {place} of {items.length}
-            {isRepeat ? ", again" : ""}
-          </p>
-          <span className="runner-combo num" aria-live="polite">
-            {combo >= 2 ? `${combo} in a row` : null}
-          </span>
-          <Link href={exitHref} className="runner-quit">
-            Quit
-          </Link>
+  /** One question on its sheet. `v` is its marking, if it has one yet. */
+  const question = (it: RunItem, idx: number, live: boolean, v: Past | null, repeat: boolean) => {
+    // Choice and true/false mark the option itself; the other kinds get their mark beside the feedback.
+    const marksOption = it.exercise.kind === "choice" || it.exercise.kind === "truefalse";
+    const Prompt = flow ? "h2" : "h1";
+    return (
+      <Sheet className="q-sheet" data-stack={stack ? left : undefined}>
+        {flow ? <p className="flow-kicker">Check yourself</p> : null}
+        {repeat ? (
+          <Note tone="graphite" rotate={-1} className="runner-again">
+            this one again
+          </Note>
+        ) : null}
+        <Prompt className="runner-prompt" data-step-h="" tabIndex={flow ? -1 : undefined}>
+          {exercisePrompt(it.exercise)}
+        </Prompt>
+        <ExerciseView exercise={it.exercise} seed={it.key} locked={!live || v !== null} reveal={v?.verdict === "wrong"} onChange={live ? onChange : noop} />
+
+        <div className="q-feedback" ref={live ? feedback : undefined} data-verdict={v?.verdict}>
+          {v?.verdict === "right" && (
+            <>
+              {marksOption ? null : <RedPen shape="check" draw="now" color="var(--ok)" className="q-mark" />}
+              {v.gain > 0 ? (
+                <Note as="span" rotate={-3} className="q-xp num">
+                  +{v.gain} xp
+                </Note>
+              ) : null}
+              <p className="q-explain">
+                <strong>{PRAISE[idx % PRAISE.length]}</strong> {it.exercise.explain}
+              </p>
+            </>
+          )}
+          {v?.verdict === "wrong" && (
+            <>
+              {marksOption ? null : <RedPen shape="x" draw="now" className="q-mark" />}
+              <Note rotate={-1} className="q-why">
+                Not quite. {it.exercise.explain}
+              </Note>
+              <p className="q-answer">{answerText(it.exercise)}</p>
+              {v.comesBack ? <p className="q-note">This one will come back at the end.</p> : null}
+            </>
+          )}
         </div>
-        <div
-          className="inkbar"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={items.length}
-          aria-valuenow={solved}
-          aria-label={`${solved} of ${items.length} questions done`}
-        >
-          <span style={{ width: `${progress * 100}%` }} />
+      </Sheet>
+    );
+  };
+
+  const liveMark: Past | null = verdict ? { verdict, gain, comesBack } : null;
+  // Lesson mode shows every step so far; Review and Practice show one card at a time.
+  const shown = flow ? queue.slice(0, i + 1).map((step, idx) => ({ step, idx })) : [{ step: item, idx: i }];
+
+  return (
+    <div className={flow ? "runner runner-flow" : "runner"}>
+      <div className={flow ? "runner-top flow-top" : "runner-top wrap-read"}>
+        <div className={flow ? "wrap-read" : undefined}>
+          <div className="runner-top-row">
+            {flow ? (
+              <Link href={exitHref} className="runner-quit flow-back">
+                <span aria-hidden="true">←</span> {flow.exitLabel}
+              </Link>
+            ) : (
+              <>
+                <p className="runner-count num">
+                  {noun} {place} of {questions.length}
+                  {isRepeat ? ", again" : ""}
+                </p>
+                <span className="runner-combo num" aria-live="polite">
+                  {combo >= 2 ? `${combo} in a row` : null}
+                </span>
+                <Link href={exitHref} className="runner-quit">
+                  Quit
+                </Link>
+              </>
+            )}
+            {flow?.aside}
+          </div>
+          <div
+            className="inkbar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={flow ? total : questions.length}
+            aria-valuenow={flow ? doneSteps : solved}
+            aria-label={flow ? `${doneSteps} of ${total} steps done` : `${solved} of ${questions.length} questions done`}
+          >
+            <span style={{ width: `${(flow ? progress : solved / questions.length) * 100}%` }} />
+          </div>
         </div>
       </div>
 
-      <div className="runner-body wrap-read" key={`${item.key}-${i}`} data-verdict={verdict ?? undefined}>
-        <Sheet className="q-sheet" data-stack={stack ? left : undefined}>
-          {isRepeat ? (
-            <Note tone="graphite" rotate={-1} className="runner-again">
-              this one again
-            </Note>
-          ) : null}
-          <h1 className="runner-prompt">{exercisePrompt(item.exercise)}</h1>
-          <ExerciseView exercise={item.exercise} seed={item.key} locked={verdict !== null} reveal={verdict === "wrong"} onChange={onChange} />
-
-          <div className="q-feedback" ref={feedback} data-verdict={verdict ?? undefined}>
-            {verdict === "right" && (
-              <>
-                {marksOption ? null : <RedPen shape="check" draw="now" color="var(--ok)" className="q-mark" />}
-                {gain > 0 ? (
-                  <Note as="span" rotate={-3} className="q-xp num">
-                    +{gain} xp
-                  </Note>
-                ) : null}
-                <p className="q-explain">
-                  <strong>{PRAISE[i % PRAISE.length]}</strong> {item.exercise.explain}
-                </p>
-              </>
-            )}
-            {verdict === "wrong" && (
-              <>
-                {marksOption ? null : <RedPen shape="x" draw="now" className="q-mark" />}
-                <Note rotate={-1} className="q-why">
-                  Not quite. {item.exercise.explain}
-                </Note>
-                <p className="q-answer">{answerText(item.exercise)}</p>
-                {comesBack ? <p className="q-note">This one will come back at the end.</p> : null}
-              </>
-            )}
-          </div>
-        </Sheet>
-        <p className="runner-keys">{keyHint(item.exercise)} Enter checks your answer, then continues.</p>
+      <div className="runner-main">
+        {flow ? (
+          <header className="wrap-read flow-head">
+            <p className="t6-meta">{flow.meta}</p>
+            <h1>{flow.title}</h1>
+          </header>
+        ) : null}
+        {shown.map(({ step, idx }) => {
+          const live = idx === i;
+          return (
+            <div
+              className="runner-body wrap-read"
+              key={`${step.key}-${idx}`}
+              ref={live ? current : undefined}
+              data-verdict={live ? (verdict ?? undefined) : past[idx]?.verdict}
+              data-past={live ? undefined : ""}
+            >
+              {isRead(step) ? (
+                <article className="flow-card">
+                  <h2 data-step-h="" tabIndex={-1}>
+                    {step.card.title}
+                  </h2>
+                  <p>{step.card.body}</p>
+                </article>
+              ) : (
+                question(step, idx, live, live ? liveMark : (past[idx] ?? null), idx >= items.length)
+              )}
+            </div>
+          );
+        })}
+        {reading ? null : <p className="runner-keys wrap-read">{keyHint(item.exercise)} Enter checks your answer, then continues.</p>}
       </div>
 
       <div className={`runner-foot ${verdict ? `is-${verdict}` : ""}`}>
         <div className="wrap-read runner-foot-row">
           <div className="visually-hidden" aria-live="assertive">
-            {verdict === "right" ? `Correct. ${item.exercise.explain}` : verdict === "wrong" ? `Incorrect. ${answerText(item.exercise)}. ${item.exercise.explain}` : ""}
+            {reading ? "" : verdict === "right" ? `Correct. ${item.exercise.explain}` : verdict === "wrong" ? `Incorrect. ${answerText(item.exercise)}. ${item.exercise.explain}` : ""}
           </div>
-          {verdict === null && (
+          {reading ? (
             <>
-              <p className="runner-hint">{answer ? "Ready when you are." : "Pick an answer first."}</p>
+              <p className="runner-hint num">
+                Idea {cardsRead + 1} of {cards.length}
+              </p>
+              <button type="button" className="btn btn-primary btn-lg runner-cta" onClick={next}>
+                Continue
+              </button>
+            </>
+          ) : verdict === null ? (
+            <>
+              <p className="runner-hint">
+                {flow ? (
+                  <span className="num">
+                    Question {place} of {questions.length}
+                    {isRepeat ? ", again" : ""}
+                    {combo >= 2 ? ` · ${combo} in a row` : ""}
+                  </span>
+                ) : answer ? (
+                  "Ready when you are."
+                ) : (
+                  "Pick an answer first."
+                )}
+              </p>
               <button type="button" className="btn btn-primary btn-lg runner-cta" disabled={!answer} onClick={check}>
                 Check
               </button>
             </>
-          )}
-          {verdict !== null && (
+          ) : (
             <>
               <p className="runner-verdict">{verdict === "right" ? "Correct" : "Not quite"}</p>
               <button type="button" className="btn btn-primary btn-lg runner-cta" onClick={next} autoFocus>
@@ -232,6 +352,8 @@ export function Runner({
     </div>
   );
 }
+
+const noop = () => {};
 
 /** The right answer in words. */
 export function answerText(ex: Exercise): string {

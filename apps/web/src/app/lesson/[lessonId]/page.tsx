@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { allLessons, getLesson, getModule } from "@neuronaut/core";
 import { LessonPlayer } from "@/components/lesson-player";
+import "../lesson.css";
 
 export function generateStaticParams() {
   return allLessons.map((l) => ({ lessonId: l.id }));
@@ -29,10 +30,10 @@ async function LessonBody({ params }: { params: PageProps<"/lesson/[lessonId]">[
   if (!lesson) notFound();
   const mod = getModule(lesson.moduleId);
   return (
-    <>
+    <div className="v6 lesson6">
       <LessonPlayer lessonId={lessonId} />
       {mod ? (
-        <aside className="wrap lesson-sources" aria-label="Sources for this lesson">
+        <aside className="wrap-read lesson-sources" aria-label="Sources for this lesson">
           <p>
             <strong>Sources.</strong> Written by the Neuronaut team and checked against{" "}
             {mod.sources.map((s, i) => (
@@ -45,6 +46,6 @@ async function LessonBody({ params }: { params: PageProps<"/lesson/[lessonId]">[
           </p>
         </aside>
       ) : null}
-    </>
+    </div>
   );
 }

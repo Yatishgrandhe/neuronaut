@@ -3,11 +3,16 @@
 Source: the owner's redesign brief of 2026-12-09. This file is the rule book for all UI work.
 It replaces `apps/web/docs/design-v3.md` ("Daylight mission control"), which stays only as history.
 
-> **Two systems live here.** The home page (`/`) and setup (`/start`) follow
-> **"v5: Modern home and onboarding"** at the end of this file, which supersedes the v4 rules for
-> those two routes (including "no soft shadows", "2px sheets" and the ruled-paper page). Every other
-> page is still v4, as written below. Where the v4 text below describes the home page or /start,
-> it is history: v5 wins.
+> **Three systems live here.**
+> - **v6, "Editorial coursebook"** (last section of this file): the home page (`/`), a lesson
+>   (`/lesson/[id]`), `/styleguide`, and the header and footer every page draws. Owner brief of
+>   2026-12-10. v6 wins on those routes, including over the BANNED items it lists as exceptions.
+> - **v5**: setup (`/start`) only. Its home-page half is superseded by v6.
+> - **v4, "Show your work"**: every other page (learn, practice, review, ask, progress, about and
+>   the record pages), as written below, under the v6 header and footer.
+>
+> Where the v4 or v5 text describes the home page, the nav, the footer or the lesson screen, it is
+> history: v6 wins.
 
 ## Repo adaptations (read first)
 
@@ -289,6 +294,9 @@ at 1280×720, 1440×900, 1920×1080). No horizontal overflow; nothing important 
 
 # v5: Modern home and onboarding
 
+> **Superseded for `/` by v6 on 2026-12-10.** v5 now applies to `/start` only (its pill header, tokens
+> in `v5.css`, `start.css`). The "Home page, top to bottom" list and the floating pill nav below are history.
+
 "The product is the picture." Owner-approved on 2026-12-10. **Scope: the home page (`/`) and setup
 (`/start`) only**, plus the header those two routes draw. Every other page keeps v4. v5 supersedes,
 for these two routes, the v4 rules "no soft blurred shadows", "sheets 2px / no big rounded cards",
@@ -418,3 +426,372 @@ thumb slide, step slide-in, progress fill, red-pen draw-on in feedback. Reduced 
   tabs switch). Illustrative cards are plainly static and hidden from assistive tech.
 - Fonts: everything on the v4 banned list, Bricolage Grotesque included. No new fonts.
 - Hero motion on the h1, opacity-0 at load, scroll-linked effects, parallax, looping animation.
+
+---
+
+# v6: Editorial coursebook
+
+Owner brief of 2026-12-10 ("Redesign Neuronaut's homepage and lesson pages"). **Scope: the home
+page (`/`), the lesson page (`/lesson/[id]`), `/styleguide`, and the site header and footer on
+every page.** The copy is unchanged except for the elements the brief names ("See every lesson →",
+"Build my plan", "Where to next" and its three links, "Check yourself", "Example week").
+
+**Revised the same day (2026-12-10) by two later owner briefs and one owner decision:**
+- **Palette = the live site's palette** (white page, mist, cobalt, Pip-orange button with an ink
+  label, midnight dark variant). **Logo = the Pip sticker + "neuronaut"** in Schibsted Grotesk 800.
+- **Brief A, centred hero**: one centred column, a prompt bar with a deterministic line check, a
+  verdict card, and a hand-rolled canvas globe of the twelve lessons (see "Home page" below).
+- **Brief B, tactile UI**: no pills, 8px radii, 1px borders with a solid bottom lip, keycaps, no
+  tilts, no soft shadows (see "Shape, depth, motion" and "Components" below).
+- **Deliberately not applied, per owner decision (2026-12-10):** the warm-palette parts of those
+  later briefs. Wherever they say cream #FAF9F6, terracotta #E85D2A, warm stone #DCD7CD / #57534E,
+  charcoal #1C1B18 / #18181B, emerald, frosted or dark-glass surfaces, a brain / node icon as the
+  logo, white text on the orange button, or an altered subhead, the live equivalents are used
+  instead: white page, mist for muted surfaces, the line / edge tokens for borders, muted #565C66
+  for secondary text, Pip orange #FF5A1F with an ink label for the primary button and "crosses the
+  line", cobalt for "fine", midnight #121633 for the globe. No glass, no blur, no emoji, no new
+  dependency (the globe is plain canvas, no three.js). The subhead copy is unchanged.
+
+The blend the first brief asks for: Brilliant's interaction and clarity for the lesson UI, MasterClass's
+typography and pacing for the marketing sections. (The first brief's Skillshare-style unit cards were
+replaced on 2026-12-10 by the syllabus explorer, below.) Principles only: nothing of theirs is copied.
+
+## How it is scoped (so v4 and v5 cannot break)
+
+- New tokens only: every v6 token is `--v6-*` in `apps/web/src/app/v6.css`. No v4 or v5 token changed.
+- Every v6 rule sits under `.v6` (page wrapper), `.hd` / `.hd-sheet` (header, menu), `.ft` (footer),
+  `.h6-* .lc-* .sy-* .hc6-* .wk-* .q6-*` (home.css), `lesson.css` (all under `.v6`) or `.sg-*` (styleguide).
+- Inside `.v6` the old token names (`--paper`, `--ink`, `--ballpoint`, `--ok`, `--redpen`,
+  `--font-text` ...) point at the v6 palette and faces, so the shared question runner, options,
+  links and Pip follow v6 in a lesson without their own rules changing.
+- `body:has(.v6-flag)` turns the ruled paper and margin line off. `.v6-flag` is on the header on v6
+  routes (and on a hidden marker a lesson draws in the header's place), so it holds from first paint.
+- The header and footer are v6 on every page. Under a v4 page the header takes that page's paper
+  colour and its 1240px column, so it sits on the notebook without a seam.
+
+## Tokens (contrast computed, text on background)
+
+The live palette. Every ratio below is WCAG contrast, computed.
+
+| Token | Hex | Use and contrast |
+|---|---|---|
+| `--v6-bg`, `--v6-surface` | #FFFFFF | The page and cards |
+| `--v6-sand` (mist) | #EEF1F6 | Muted surfaces: demo stages, keycaps, the card's lesson row, the syllabus's active row and specimen frame |
+| `--v6-tint` | #E9ECFD | The one soft tint: highlighted blocks, selected, correct |
+| `--v6-ink` | #14171C | Text. 17.96 on white, 15.87 on mist, 15.30 on tint |
+| `--v6-muted` | #565C66 | Secondary text. 6.73 on white, 5.95 on mist, 5.73 on tint |
+| `--v6-accent` (cobalt) | #2B3FD6 | Links, selected, correct, "fine", focus. 7.54 on white, 6.66 on mist, 6.42 on tint; white on it 7.54 |
+| `--v6-accent-deep` | #1F2FB0 | Link hover. White on it 10.04 |
+| `--v6-btn` (Pip orange) | #FF5A1F | The filled button. Label is `--v6-on-btn` = ink, 5.76. **Never white text on it (3.12, fails)** |
+| `--v6-btn-hover` | #FF6C36 | Filled button, hover. Ink on it 6.37 |
+| `--v6-btn-lip` | #C2410C | Border and 3px lip of the orange button; the edge of the "crosses" badge and the scale. A border only, never text |
+| `--v6-orange-text` | #B93A0A | Orange as text on white, if ever needed. 5.72 |
+| `--v6-red` | #A33A2C | Wrong answers, "crosses the line". 6.56 on white, 5.64 on red tint; white on it 6.56 |
+| `--v6-red-tint` | #F8EBE7 | Behind a wrong answer. Ink 15.42 |
+| `--v6-edge` | #7C8492 | The outline of a control. 3.77 on white, 3.33 on mist (3:1 needed) |
+| `--v6-edge-deep` | #646B78 | The lip under a white control. 5.36 on white |
+| `--v6-line` / `--v6-line-2` | ink at 10% / 18% | Hairlines and card borders |
+| `--v6-pip` | #FF5A1F | Pip himself |
+| `--v6-gold` | #FFB020 | The globe's unit-opening nodes only. 9.66 on midnight |
+| Dark variant `--v6-dark` | #121633 | Midnight: the globe, the honor section, the footer. Text #F4F6FA 16.33, muted #AEB6CC 8.72, accent #8FA0FF 7.27, red #F0A297 8.68, orange node 5.67, hairline near-white at 16% |
+
+Cobalt and Pip orange are the only two hues with a job; the muted red marks what is wrong. No
+green, no purple, no gradient anywhere except on the globe's canvas (the glow under a node, and the
+fade that blends the horizon photo into the midnight).
+Recompute any new pair.
+
+## Type
+
+- Display: **Source Serif 4** (variable, optical-size axis), weight 500, for h1 and h2, plus the
+  places the brief names: the stats numbers, unit titles, and the lesson title in the syllabus preview.
+- **Logo**: the Pip sticker (rotated -6deg, the one tilt left on a v6 page) + lowercase "neuronaut"
+  in **Schibsted Grotesk 800** (`Wordmark` in `components/brand.tsx`), in the header and the footer.
+  The favicon, `icon.svg` and the Apple icon are Pip. Do not change the logo.
+- Keycaps, the scale's tick labels and the globe's lesson buttons use the system monospace stack
+  (`--v6-mono`): no font is downloaded for them.
+  Always drawn at optical size 60 (`font-variation-settings`, see v6.css) so its width is a fixed
+  ratio of the fallback's.
+- Body/UI: **IBM Plex Sans** (variable), 400 / 500 / 600. h3 and h4 are Plex 600.
+- Both via `next/font/google`, the only two preloaded faces. Fallbacks are metric-matched per weight
+  ("Source Serif Fallback" on Georgia, "Plex Sans Fallback" on Arial; measured to within 0.1%).
+- No Atkinson or Shantell on a v6 page (they still serve v4 pages, not preloaded). Schibsted is the logo only.
+
+| Role | Desktop / phone | Line height |
+|---|---|---|
+| h1 | 64 / 40 (`--v6-h1`) | 1.05 |
+| h2 | 44 / 30 (`--v6-h2`); the honor line runs to 76 | 1.1 |
+| h3 | 24 / 20 (`--v6-h3`) | 1.25 |
+| lead | 20 / 18, muted, max 48ch | 1.5 |
+| body | 18 / 17 (`--v6-body`), max 65ch | 1.6 |
+| small | 14 | 1.5 |
+| meta | 13, caps, +0.08em, Plex 500: "Unit 1 · 4 lessons · 18 min". Caps are for lesson numbers and metadata only (owner, 2026-12-10); labels such as "Example", "Before / After", "Fine / Not fine" and margin notes are sentence case | 1.4 |
+
+Measures are set in em (48ch = 28.8em, 65ch = 39em), not ch, so nothing rewraps when the web font
+replaces the fallback. `text-wrap: balance` on every heading.
+
+## Spacing
+
+8px base and only these steps: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160 (`--v6-s4` ... `--v6-s160`).
+- Section padding (revised 2026-12-10, the page had too much dead space): desktop 64 a side, the
+  syllabus opens at 96, the dark section 96; phone 32 a side (the syllabus 24, the dark section 48).
+  Measured gaps between the last and first visible thing of neighbouring sections: about 110 to 160
+  on a desktop, about 65 to 115 on a phone. The hero is one screen, 19 to 28px under the header.
+  Rhythm varies on purpose: the dark section keeps the most room, FAQ follows Review with a hairline.
+- Heading to subtext 16 (24 under the h1). Subtext to content 48. Card padding 24 to 32. Grid gap 24
+  between cards, 48 between columns.
+- Page width 1200 (`.w6`), gutters 24 phone / 48 from 768px.
+- Alignment alternates: left-aligned editorial sections, the narrower ruled syllabus (1024), a
+  full-bleed dark section (honor code).
+
+## Shape, depth, motion (tactile, Brief B)
+
+- **No pills.** Radius: cards 10, buttons / chips / answer rows / inputs 8, tags / badges / keycaps
+  6. Nothing is pill-shaped, the "+10 xp" badge included.
+- **Borders and lips, not shadows.** Cards: 1px at 18% ink, about 20px of padding. Things you press
+  have a crisp 1px border plus a solid bottom "lip" in a darker shade of themselves: 3px on buttons,
+  the prompt bar and the verdict card, 2px on chips, tags, answer rows, tiles and keycaps. On `:active`
+  the lip collapses to 1px and the control drops by the difference (a matching bottom margin keeps
+  its box the same size, so nothing around it moves). No blurred drop shadow anywhere on v6.
+- **No tilts.** No rotated cards, notes or feedback on a v6 route. The Pip sticker in the logo keeps
+  its slight rotation; nothing else is rotated.
+- Motion: 200ms ease-out (150 to 250). Hover changes a border to ink (and the orange button's fill a
+  step lighter); nothing lifts. Reduced motion: final states at once (global rule in chrome.css),
+  and the globe draws still frames.
+- Focus: 3px cobalt outline, 3px offset (#8FA0FF on the dark variant).
+
+## Components
+
+- **Button** (`.v6 .btn`, `.hd-cta`): padding 10px 16px (large 14px 24px), min-height 44 (large 52),
+  weight 600, radius 8, 1px border + 3px lip. Filled: Pip orange, **ink label**, border and lip
+  `--v6-btn-lip`. Quiet (`.btn-quiet`): white, `--v6-edge` border, `--v6-edge-deep` lip. On dark
+  (`.on-dark`): near-white with a muted lip. Text link: underlined cobalt; `.link-arrow` carries the
+  trailing arrow where the first brief names it.
+- **Chip** (`.chip6`): a rectangle, radius 8, 1px edge, 2px lip; hover and selected take an ink
+  border, selected also the tint and a filled radio dot (never colour alone). Radio semantics stay.
+- **Keycap** (`.key6`, `.q6-key`, `.option-key` in a lesson): 28px square, mist, 1px edge with a 2px
+  bottom, radius 6, 12px mono 600. The A / B / C / D of an answer row, `aria-hidden`, so the
+  accessible name of the option is unchanged.
+- **Tag** (`.tag6`): the hero's goal presets. Compact, no radio circle: mist, radius 6, a 1px solid
+  edge (#C5CAD4) and a 2px lip, 13.5px weight 500, 7px 12px, 36px tall. Hover darkens the edge.
+  Chosen: ink edge, the tint, and a small cobalt tick on the corner (never colour alone). Still a
+  radio group (`role="radio"`, `aria-checked`, arrow keys).
+- **Status badge** (`.xp-tag`; `.q-xp` in a lesson): "+10 xp" as a crisp radius-6 rectangle, orange
+  text #B93A0A on the orange tint #FFF0E8 (5.14) with a #F5C2A8 edge, 12px mono 600. Level (0deg),
+  docked in the card's top row (beside "Check yourself" on a lesson question). Never a floating
+  card. Every badge shares this square geometry.
+- **Verdict badge** (`.lc-badge` under `[data-verdict]`): "Fine: coach mode" (cobalt on tint, a
+  tick), "Depends: ask your teacher" (ink on mist, a question mark), "Crosses the line" (muted red
+  on its tint, an orange bar and edge, a cross). Icon + words, never colour alone.
+- **Card** (`.card6`): white, 1px border, radius 10.
+- **Answer row** (`.q6-opt`, and `.option` in a lesson): correct is cobalt on the tint with a
+  tick; wrong is the muted red on its tint with a cross and the reason in words. Never colour alone.
+- **Header** (`components/header.tsx`): a sticky, full-width 72px bar in the page colour with a
+  hairline under it, always (no floating pill, no transparent state). Left: the logo. Centre: six
+  15px links (underline on hover, cobalt underline when current). Right: a quiet text link "See all
+  12 lessons" (from 1280px, where it fits) and the one filled button, orange with an ink label:
+  "Start lesson 1", or "Continue 2.3" for a returning visitor. "Build my plan" (to `/start`) is a
+  second quiet link beside "See all 12 lessons" from 1280px and a link in the phone menu below that.
+  It is in the header and the menu only (it was removed from the hero's card on 2026-12-10, so the
+  first screen has one orange action besides "Check line"). With both quiet
+  links the nav sits in the space between the logo and the right side. Below 1024px: a full-screen menu
+  with large serif links (a modal dialog; the rest of the page is inert, Tab cycles inside, Esc
+  closes and returns focus).
+- **Footer** (`components/site-footer.tsx`): midnight. The logo large, one line on what Neuronaut
+  is, link columns, "Your progress stays in this browser." in plain words, small print for
+  last-updated and image credits.
+
+## Home page, top to bottom
+
+1. **Centred hero** (`home-v6/hero.tsx`, `hero-console.tsx`, `globe-engine.ts`). One centred
+   column, 768px, everything on one axis, top to bottom. **The whole hero is one screen**: 100svh
+   less the 72px header, with no scroll, at 1280x720, 1366x768, 1440x900, 1536x864, 1870x950 and
+   1920x1080. The headline size, the gaps (`--pad`, `--gap`) and the globe's band are set from the
+   viewport's height in CSS (`svh` inside `clamp()`, plus `max-height` steps); nothing is measured in
+   script, so CLS stays 0. The h1 starts 19 to 28px under the header's hairline (its cap height about
+   8px lower). On a phone the first screen is headline to globe band (about 140px of globe at 390x844,
+   about 57 at 360x740, about 22 at 375x667, where only the band is cropped); the lesson plate is a
+   midnight strip straight under it.
+   - **h1** "How AI works, and how to use it without cheating." with the hand-drawn cobalt
+     underline under "without cheating". Server text, the page's LCP, never animated.
+   - **Subhead**, unchanged: "Twelve lessons, four to six minutes each. Free, no account — your
+     progress stays in this browser." (a returning visitor gets "Welcome back. You're on 2.3 ...").
+     16px on a phone. Its box holds the height of the longer variant.
+   - **Prompt bar** (max 640): white, 1px edge, 3px lip, radius 10. Pip, a text field (hidden label
+     "Test a school prompt", placeholder `Paste a school prompt or try "Write my history thesis"`)
+     and the orange "Check line" button. Enter submits; an empty box checks the example on offer
+     and fills it in (never a dead click).
+     While the box is empty and has never been focused, the example in the placeholder changes
+     every 3 s ("Write my history thesis", "Explain why my Python loop crashes", "Quiz me on
+     cellular respiration"): the attribute is written directly, with no render and no layout
+     change, and never under reduced motion. Placeholder text is the muted colour (6.73).
+   - **Goal presets**: the four goals as tags in a radio group, one row. Below 640px the row
+     scrolls sideways inside the page's gutters (no page overflow; arrow keys still move and bring
+     the chosen tag into view). Choosing one
+     saves the goal (`neuronaut.onboarding.v1`), fills in a request typical of that goal, checks it,
+     and points the card's lesson button at that goal's first open lesson (`onboarding/plan.ts`:
+     1.1, 2.1 or 3.1 for a new visitor).
+   - **Verdict card** (max 620, solid white, 1px edge, 3px lip, no blur), compact: about 200px tall
+     on a desktop. The globe starts 28px above its bottom edge (16 on a phone), so the card sits on
+     the rim. Left: an **"Example" tag** (mist, sentence case) until the visitor checks something of
+     their own, the verdict badge, the request in quotes, one sentence in Pip's voice
+     (`aria-live="polite"`). Right: "Your thinking vs. AI doing the work", a 0 to 100 scale with
+     ticks at 0 / 25 / 50 / 75 / 100 and both ends labelled with their share (cobalt = you, orange =
+     AI), and "A rule of thumb." On a phone the scale is one line: "You
+     5%", the bar, "AI 95%". Lesson row (mist, the card's last row): the lesson that covers it
+     (number, minutes, title), the "+10 xp" badge (from 560px) and one quiet button, "Start lesson
+     3.1" ("Continue" / "Open" for a returning visitor; a locked lesson links to the course
+     instead). Every row holds the height of its longest text, so a different verdict moves
+     nothing. It is never empty: before anything is checked it shows the example the placeholder
+     names, marked as an example.
+   - **The line check** is `checkLine` in `packages/core/src/line-check.ts`: ordered keyword /
+     pattern rules, on the device, no network and no model. Handing over the work or hiding its
+     source crosses the line and wins over everything; "don't write it for me" style phrases are
+     set aside first; explain / quiz me / feedback / check my sources / brainstorm / outline my own
+     ideas / hint are fine; editing, summarising, translating and anything unrecognised "depend: ask
+     your teacher". The percent split is a per-rule rule of thumb. Unit-tested in core.
+   - **The globe**: a midnight dome that takes whatever height is left under the card, cropped by
+     the hero's bottom edge, with a hard horizon: a 1px luminous orange
+     rim (Pip orange at 35%) with a faint 8px glow, nothing larger. The disc is CSS
+     (`.h6-dome::before`, radius max(60% of the width, 520px)). A 2D canvas with a hand-rolled 3D
+     projection draws, first, **the photograph of the Earth's horizon at night** (NASA, from the
+     ISS: `public/hero/earth-limb-960.webp` 6 KB, `-1600.webp` 20 KB, a strip cut from the credited
+     ISS photo with the horizon straightened), bent to the disc's rim in thin slices, darkened with
+     the midnight and faded to solid midnight (the one gradient besides the node glow: it blends
+     the photo's edge); then faint latitude / longitude arcs, dim surface dots, and the twelve
+     lessons as glowing nodes (Pip orange; the first lesson of each unit in gold), joined in lesson
+     order by a thin pathway. The photo is fetched by the globe's code after load and only ever
+     drawn on the canvas, so it cannot be the LCP element and shifts nothing; without it the disc
+     is plain midnight. It turns slowly and drags sideways (pointer events, vertical scroll untouched).
+     One label is always pinned to a node, a solid dark tag (#1D2250, a 1px white-15% edge, white
+     12px, radius 6): "1.1 · What counts as AI?" on the front-most lesson until the visitor does
+     something, then the hovered, focused or chosen lesson. **A label is never under the card or
+     the lesson plate**: both are marked `data-globe-cover`, the engine measures them when the dome
+     is sized, a node under one cannot carry the default label, and a label is placed under its
+     node, else above, else beside, else on the first clear row below the cover. Clicking a node
+     shows that lesson in the verdict card (it does not navigate: the card is the one place that
+     carries detail). Running a check sends an orange pulse along the pathway.
+   - **Keyboard and screen-reader equivalent**: the canvas is `aria-hidden`. On a solid midnight
+     plate on the dome's bottom edge (from 768px; on a phone the midnight strip under the first
+     screen), under the hint "Drag globe to explore all 12 lessons · Click a node to
+     preview" ("Swipe" and "Tap" where there is no mouse; 11.5px mono in #AEB6CC, 8.72; the hint is
+     dropped on desktop screens 800px tall or less), the twelve
+     lessons are real buttons (a toolbar: one tab stop, arrow keys,
+     Home / End; `aria-pressed` on the chosen one; the full title is the accessible name). Focus
+     turns that lesson into view with its tooltip; Enter or Space shows it in the card.
+   - **Performance rules**: nothing of the globe runs at load. Its code is a separate chunk,
+     imported after `load`, when the browser is idle and the dome is in view. The dome's box is set
+     by CSS alone, so CLS is 0. Device pixel ratio is capped at 2. The bent photo is built once per
+     size into an offscreen canvas and copied each frame. The frame loop stops when the
+     dome is off screen or the tab is hidden. Reduced motion, Save-Data or four cores or fewer: one
+     still frame, redrawn only on input (the pulse then lights the whole pathway at once under
+     reduced motion). Text never sits on the moving globe: the card, the tooltip and the lesson
+     plate are solid.
+   - On a screen too short for all of it the hero simply grows and scrolls; the globe never covers text.
+2. (The stats strip was removed on 2026-12-10; the syllabus header carries the counts.)
+3. **Read it, answer it, keep it.**: vertical ARIA tabs on the left (label, title, and the selected
+   tab's description); on the right real UI on a sand stage: a lesson card, a practice question as
+   it looks after a miss, and Pip turning down the essay (the refusal is the one line on the tint).
+4. **Three units, in order.**: the **syllabus explorer** (`home-v6/syllabus.tsx`, server;
+   `syllabus-explorer.tsx`, its one client island; `.sy-*`). One split pane, 1024px wide, white, with
+   a hairline above and below: no outer box, no cards, no big numerals, no arrows, **no decorative
+   blue** (cobalt is only the "See every lesson" link and focus rings here).
+   - **Header**: the h2 on the left with a mono caps line under it, "3 units · 12 lessons · ~55 min
+     total", counted from the course data (the same sum the stats strip shows); "See every lesson →"
+     on the right, to `/learn`.
+   - **Contents** (left, 5 of 12 columns): the whole course as one table of contents. Three units
+     divided by hairlines; each opens with "Unit 01" (mono caps), "4 lessons · 18 min" and the unit
+     title in the serif. Each lesson is one 44px row: number (mono), title (one line), minutes, and
+     its status from the real progress store, by the rule Learn uses (`isLessonUnlocked`): an orange
+     dot = unlocked, a padlock = locked, a tick = done, each with its word as hidden text and a
+     tooltip (never colour alone). The active row is mist with a 2px Pip-orange bar on its left edge
+     and `aria-current`.
+   - **Keyboard**: the contents are a vertical toolbar with one tab stop. Up / Down move through
+     unit headings and lessons (and preview them), Home / End jump, Enter or Space selects. A unit
+     heading is a button too: it shows that unit's first lesson. Resting a mouse on a row for 90ms
+     previews it; the preview stays until another row is chosen, so the pointer can travel to it.
+   - **Preview** (right, 7 of 12 columns, sticky under the header from 1024px, the contents' right
+     hairline between them). Top: "Unit 01 · Lesson 1.1 · 4 min" in mono caps and a status badge
+     (radius 6, mono): "Unlocked" (orange text #B93A0A on the orange tint), "Done" (ink on white),
+     "Locked · finish 1.2 first" (muted on mist). Then the **specimen**, a 16:9 frame (2:1 on
+     desktop screens 800px tall or less), radius 8, 1px border, mist:
+     unit 1 is the Mark I Perceptron photo in plain greyscale, cropped so the letter C is out of
+     frame (`public/images/perceptron-gray-800 / -1200 .avif / .webp`, a lazy `<picture>` with
+     width and height, credited under it); units 2 and 3 are type, set from the lesson's own
+     questions (looked up in `@neuronaut/core` at build, never retyped): a prompt "before" struck
+     through over the better prompt "after" with what it added on the orange tint (2.1, 2.2, 2.4),
+     or a passage in the serif with one phrase underlined in orange and a margin note in orange
+     text (sentence case), e.g. "Verify source" (2.3, 3.1 to 3.4). A caption under each says where the words come
+     from. No illustration, no clip-art. Then the lesson title in the serif (an h3), the lesson's own
+     one-sentence summary from the course, and one button: orange with
+     an ink label, "Start lesson 1.1 · 4 min" ("Open ..." when done); for a locked lesson a quiet
+     "Go to lesson 1.2", the lesson that opens it.
+   - The preview never takes focus. A lesson selected by click or key is announced once through a
+     polite live region; a preview by focus is not announced again (the button already says it).
+   - The first lesson shown is the visitor's next lesson, or 1.1.
+   - **Below 1024px**: one column, the contents first, the preview under them, not sticky.
+     Tapping a lesson scrolls the preview into view (a tap or click only, never hover or focus;
+     no smooth scroll under reduced motion).
+5. **The dark section**: the honor code. A large serif line, then Fine / Not fine as aligned rows
+   with hairlines; a tick in the light accent, "not fine" struck through in the muted red.
+6. **Review week**: seven days, chips per day, today outlined in the accent, the interval ("+3
+   days") on hover / keyboard focus / always on touch, "3-day streak · 140 xp" as a quiet badge,
+   labelled "Example week" until there is real progress. "Open Review" is an outlined button.
+7. **Fair questions.**: heading and a short intro sticky on the left, an accordion on the right
+   (buttons with `aria-expanded`), starting with "Why we made this".
+8. **Where to next**: three chip links, 64px padding. Then the footer.
+
+## Lesson page
+
+A reading view (`components/runner.tsx` in `flow` mode, `app/lesson/lesson.css`): one centred 680px
+column; a progress bar pinned to the top with the way back and the Ask Pip button; "Lesson 1.1 ·
+4 min" and the lesson title as the h1; one idea per card; check-yourself questions between the
+cards (`components/lesson-flow.ts` says which questions follow the first card; this is display
+order only, and the answer checking, XP, retries and review schedule are untouched). Everything
+already done stays on the page above. One big "Continue" / "Check" button is pinned to the bottom.
+Pip is a drawer on the right (a modal `<dialog>`, opened from the top bar), never a floating bubble.
+
+## Owner-approved exceptions to BANNED (2026-12-10, v6 routes only)
+
+The brief requires these, so on v6 routes they are allowed. Everywhere else the list stands.
+
+| BANNED item | What v6 does | Why |
+|---|---|---|
+| Cream backgrounds (#FAF8F5) | Not used: the page is white | Owner decision 2026-12-10: the live palette |
+| 01/02/03 numerals | Only as small mono labels in the syllabus ("Unit 01"). The large numerals are gone | Owner decision 2026-12-10 |
+| Three equal cards in a row | No longer an exception: the unit cards were replaced by the syllabus explorer | Owner brief 2026-12-10 |
+| Round-number stats strips | No longer an exception: the strip was removed on 2026-12-10 | Owner decision |
+| All-caps tracked labels | Caps metadata lines and stat labels | Brief: "small caps metadata" (never a pill or eyebrow above the h1) |
+| Trailing arrows after links | "See every lesson →" and the links the brief names | Brief names them; other links have none |
+| "No soft blurred shadows" / "big soft-shadow rounded cards" | No longer an exception: radius-10 cards, no shadows at all (Brief B) | Tactile brief |
+| "No gradients" | Two, both on the globe's canvas: the soft radial glow under a node, and the fade that blends the horizon photo into the midnight | Brief A: "a subtle radial glow on globe nodes"; owner request 2026-12-10 for a background photo |
+| The ruled-paper page (v4) | Not drawn on v6 routes | Brief: off-white page |
+| Pip-orange primary button (v4) | Kept: the primary is Pip orange with an ink label | Owner decision 2026-12-10: the live palette |
+
+Not used, though the brief offered them: Newsreader, Instrument Serif and Geist (still banned
+fonts), a serif-italic accent word (the underline is used instead), deep green or tomato as the
+accent, and everything listed under "Deliberately not applied" at the top of this section. Still never, on any route: purple / indigo / violet, gradients and gradient text, glass,
+glow blobs, noise, emoji or sparkle icons, Inter, icon-in-tinted-square feature cards, bento grids,
+logo walls, fake testimonials, the banned copy words.
+
+## Quality bar
+
+Lighthouse 100 in all four categories on `/`, `/styleguide`, `/lesson/f1-what-is-ai`, `/start` and
+`/learn`, phone and desktop. On a throttled phone (4x CPU, Slow 4G): LCP under 1.2 s, CLS under
+0.01, TBT under 100 ms, no task over 150 ms; the globe adds no long task at load. No horizontal
+overflow at 375, 390, 768, 1024, 1280, 1440, 1600, 1920. The hero is checked at 1280x720, 1440x900,
+1920x1080 and 390x844.
+
+How it is measured, and what limits it (2026-12-10): use a full Lighthouse build. The copy bundled
+in chrome-devtools-mcp weights only CLS in its Performance score, so its "100" says nothing about
+LCP or TBT. With full Lighthouse 13.6 every route is 100 on desktop and 98 to 100 on a phone from
+run to run; Accessibility, Best Practices and SEO are 100 everywhere. The phone number is set by
+one task every route shares: the framework's own script evaluation, about 125 to 185 ms at 4x CPU.
+Two rules keep our own code out of that task and out of any second one:
+- Browser-only values (progress, the setup answers) are read with `useBrowserValue`
+  (`components/hydration.ts`): the placeholder-to-real switch after hydration is a transition, not
+  the forced synchronous re-render `useSyncExternalStore` does (that was a second long task on the
+  home page, and it pulled every `<Suspense>` section into itself).
+- The home page's sections and the footer sit in `<Suspense>` boundaries that never suspend: they
+  only let React hydrate section by section in time-sliced steps.
+WCAG 2.2 AA: one h1, landmarks, visible focus, tabs / accordion / chips / menu all keyboard-operable,
+44px targets, reduced motion honoured.

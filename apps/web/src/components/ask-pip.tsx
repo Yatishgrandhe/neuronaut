@@ -6,6 +6,7 @@ import { ArrowUp, Square } from "lucide-react";
 import { getLesson } from "@neuronaut/core";
 import { Note, PipSticker } from "./notebook";
 import { PipAnswer } from "./pip-answer";
+import { ConsentList } from "./pip-consent";
 import { PIP_NOTICE, usePipChat, usePipConsent } from "./use-pip-chat";
 
 const SUGGESTIONS = [
@@ -51,16 +52,7 @@ export function AskPip() {
         <p className="lede">
           Pip is an AI tutor that answers questions about the lessons. Before you start, here&rsquo;s how it works:
         </p>
-        <ul className="consent-list">
-          <li>
-            Your question, the earlier messages in the chat, and matching lesson text are sent to <strong>Claude</strong>, an AI
-            model made by Anthropic, to write Pip&rsquo;s answers. Neuronaut doesn&rsquo;t store them.
-          </li>
-          <li>Don&rsquo;t share personal information like your full name, address, school or passwords.</li>
-          <li>Pip can make mistakes. Check important facts, just like the Verification Lab teaches.</li>
-          <li>Pip explains and shows you how, but won&rsquo;t write graded work. Follow your class&rsquo;s AI rules.</li>
-          <li>Ask Pip is for ages 13 and up.</li>
-        </ul>
+        <ConsentList />
         <button
           type="button"
           className="btn btn-primary btn-lg"

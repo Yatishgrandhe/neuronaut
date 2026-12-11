@@ -1,0 +1,323 @@
+/* v6, "Editorial coursebook" (DESIGN.md "v6"). Owner brief of 2026-12-10.
+   Scope: the home page (/), a lesson (/lesson/[id]), /styleguide, and the header and footer that
+   every page draws. Everything here is a NEW token (--v6-*) or a rule under .v6 / .hd / .ft, so the
+   v4 notebook pages and the v5 setup flow keep their own look. */
+
+/* Metric-matched fallbacks: what text is drawn in until the two web fonts arrive. Each is a local
+   system face scaled to the web font's advance width, with its ascent and descent, measured in
+   Chromium against the shipped files (scripts in the work log), so the swap moves nothing. */
+@font-face { font-family: "Source Serif Fallback"; font-weight: 500; src: local("Georgia"); size-adjust: 107.61%; ascent-override: 96.3%; descent-override: 31.1%; line-gap-override: 0%; }
+@font-face { font-family: "Source Serif Fallback"; font-weight: 600; src: local("Georgia"); size-adjust: 108.39%; ascent-override: 95.6%; descent-override: 30.9%; line-gap-override: 0%; }
+@font-face { font-family: "Plex Sans Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"); size-adjust: 100.63%; ascent-override: 101.9%; descent-override: 27.3%; line-gap-override: 0%; }
+@font-face { font-family: "Plex Sans Fallback"; font-weight: 500; src: local("Arial"), local("ArialMT"); size-adjust: 102.82%; ascent-override: 99.7%; descent-override: 26.7%; line-gap-override: 0%; }
+@font-face { font-family: "Plex Sans Fallback"; font-weight: 600; src: local("Arial"), local("ArialMT"); size-adjust: 104.24%; ascent-override: 98.3%; descent-override: 26.4%; line-gap-override: 0%; }
+:root {
+  /* Colour. Contrast is computed (WCAG), text on background; the table is in DESIGN.md. */
+  --v6-bg: #ffffff;             /* the page: white, as on the live v5 site */
+  --v6-surface: #ffffff;        /* cards */
+  --v6-sand: #eef1f6;           /* mist: muted secondary surface (v5) */
+  --v6-tint: #fff0e8;           /* the one soft tint (warm, Pip-orange family): highlights, selected, ::selection */
+  --v6-ink: #14171c;
+  --v6-muted: #565c66;          /* secondary text: 6.73 on white, 5.95 on mist */
+  --v6-accent: #2b3fd6;         /* cobalt: focus rings only (and the correct-answer icon). Never text. White on it 7.54 */
+  --v6-accent-deep: #1f2fb0;    /* hover */
+  --v6-btn: #ff5a1f;            /* the filled button: Pip orange, ink label (5.76), never white */
+  --v6-on-btn: #14171c;
+  --v6-on-accent: #ffffff;
+  --v6-red: #a33a2c;            /* wrong answers, "not fine": a muted red */
+  --v6-red-tint: #f8ebe7;
+  --v6-line: rgb(20 23 28 / 0.1);     /* hairline: does most of the separating */
+  --v6-line-2: rgb(20 23 28 / 0.18);
+  --v6-edge: #7c8492;           /* the outline of a control (3:1 or more on bg and surface) */
+  --v6-pip: #ff5a1f;            /* Pip's own colour */
+  /* Tactile edges: the solid "lip" under a control is a darker shade of the control itself. */
+  --v6-btn-hover: #ff6c36;      /* ink on it 6.3 */
+  --v6-btn-lip: #c2410c;        /* under the orange button. A border only, never text */
+  --v6-edge-deep: #646b78;      /* under white controls: the edge, a step darker */
+  --v6-orange-text: #b93a0a;    /* orange as text: 5.72 on white, 5.14 on the orange tint */
+  --v6-orange-tint: #fff0e8;
+  --v6-orange-line: #f5c2a8;
+  --v6-line-solid: #c5cad4;     /* a tag's edge (a solid twin of the hairline) */
+  --v6-dark-2: #1d2250;         /* midnight, one step up: the globe's label */
+  --v6-gold: #ffb020;           /* the globe's unit-opening nodes only */
+  /* Dark variant (the honor section and the footer) */
+  --v6-dark: #121633;
+  --v6-on-dark: #f4f6fa;
+  --v6-on-dark-muted: #aeb6cc;
+  --v6-accent-on-dark: #8fa0ff;
+  --v6-red-on-dark: #f0a297;
+  --v6-line-dark: rgb(244 246 250 / 0.16);
+
+  /* Type */
+  --v6-serif: var(--font-source-serif), Georgia, serif;
+  --v6-sans: var(--font-plex), Arial, sans-serif;
+  --v6-h1: clamp(2.5rem, 1.635rem + 3.69vw, 4rem);        /* 40 -> 64 */
+  --v6-h2: clamp(1.875rem, 1.37rem + 2.15vw, 2.75rem);    /* 30 -> 44 */
+  --v6-h3: clamp(1.25rem, 1.106rem + 0.62vw, 1.5rem);     /* 20 -> 24 */
+  --v6-body: clamp(1.0625rem, 1.026rem + 0.154vw, 1.125rem); /* 17 -> 18 */
+  --v6-small: 0.875rem;                                    /* 14 */
+
+  /* Spacing: 8px base, only these steps */
+  --v6-s4: 4px; --v6-s8: 8px; --v6-s12: 12px; --v6-s16: 16px; --v6-s24: 24px; --v6-s32: 32px;
+  --v6-s48: 48px; --v6-s64: 64px; --v6-s96: 96px; --v6-s128: 128px; --v6-s160: 160px;
+  --v6-gutter: 24px;
+  --v6-sec: 64px;               /* section padding: 64 phone, 80 tablet, 128 desktop */
+
+  /* Shape, depth, motion */
+  --v6-r-card: 10px;
+  --v6-r-btn: 8px;
+  --v6-r-chip: 8px;             /* chips are rectangles; tags, badges and keycaps use --v6-r-key */
+  --v6-r-key: 6px;
+  --v6-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --v6-dur: 200ms;
+  --v6-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* The header is 72px on every page. */
+  --nav-h: 72px;
+  --page-bg: var(--paper);
+}
+@media (min-width: 768px) { :root { --v6-gutter: 48px; --v6-sec: 80px; } }
+@media (min-width: 1024px) { :root { --v6-sec: 128px; } }
+
+/* v6 pages have no ruled paper and no margin line. .v6-flag is on the header (the first element in
+   the body), or on the hidden marker a lesson draws in its place, so this holds from the first paint. */
+body:has(.v6-flag) { --page-bg: var(--v6-bg); background-color: var(--v6-bg); background-image: none; }
+body:has(.v6-flag)::before { display: none; }
+
+/* ---------- The .v6 scope ----------
+   Old token names point at the v6 palette so shared pieces (question runner, options, links, focus
+   rings, Pip) follow it here without their own rules changing. */
+.v6 {
+  --paper: var(--v6-bg); --sheet: var(--v6-surface); --ink: var(--v6-ink); --graphite: var(--v6-muted);
+  /* Shared pieces read these names as TEXT colour (links, selected labels), so they map to ink or orange-text. */
+  --ballpoint: var(--v6-ink); --ballpoint-deep: var(--v6-ink); --ballpoint-tint: var(--v6-tint);
+  --pip-tint: var(--v6-sand); --pip-deep: var(--v6-orange-text);
+  /* --ok is the correct-answer icon and edge (cobalt, not text); --ok-deep is its text (ink). */
+  --ok: var(--v6-accent); --ok-deep: var(--v6-ink); --ok-tint: var(--v6-tint);
+  --redpen: var(--v6-red); --redpen-deep: var(--v6-red); --redpen-tint: var(--v6-red-tint);
+  --rule: var(--v6-line); --rule-strong: var(--v6-line-2); --edge-ink: var(--v6-line-2); --line-strong: var(--v6-edge);
+  --panel: var(--v6-sand); --panel-warm: var(--v6-tint); --fill: var(--v6-sand); --paper-2: var(--v6-sand);
+  --font-head: var(--v6-serif); --font-text: var(--v6-sans); --font-note: var(--v6-sans); --font-mono: var(--v6-sans);
+  --font-display: var(--v6-sans); --font-ui: var(--v6-sans); --font-body: var(--v6-sans);
+  color: var(--v6-ink);
+  font-family: var(--v6-sans);
+  font-size: var(--v6-body);
+  line-height: 1.6;
+}
+.v6 h1, .v6 h2 { font-family: var(--v6-serif); font-weight: 500; letter-spacing: -0.018em; line-height: 1.1; text-wrap: balance; }
+.v6 h1 { font-size: var(--v6-h1); line-height: 1.05; letter-spacing: -0.022em; }
+.v6 h2 { font-size: var(--v6-h2); }
+.v6 h3, .v6 h4 { font-family: var(--v6-sans); font-weight: 600; letter-spacing: -0.008em; line-height: 1.25; text-wrap: balance; }
+.v6 h3 { font-size: var(--v6-h3); }
+.v6 :focus-visible, .hd :focus-visible { outline: 3px solid var(--v6-accent); outline-offset: 3px; }
+.v6 strong, .v6 b { font-weight: 600; }
+.v6 ::selection { background: var(--v6-tint); color: var(--v6-ink); }
+.v6 a { color: var(--v6-ink); text-decoration-color: var(--v6-edge); text-underline-offset: 4px; }
+.v6 a:hover { text-decoration-color: var(--v6-ink); text-decoration-thickness: 2px; }
+
+/* Container: 1200 wide, 24px gutters on a phone and 48px from a tablet up. */
+.w6 { width: 100%; max-width: calc(1200px + 2 * var(--v6-gutter)); margin-inline: auto; padding-inline: max(var(--v6-gutter), env(safe-area-inset-left)) max(var(--v6-gutter), env(safe-area-inset-right)); }
+
+/* Under the notebook pages the header and footer line up with those pages' own 1240px column. */
+body:not(:has(.v6-flag)) :is(.hd, .hd-sheet, .ft) .w6 { max-width: calc(1240px + 2 * var(--pad)); padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); }
+
+/* Type utilities (the scale, for places that are not an h1-h3 element) */
+.t6-h1 { font: 500 var(--v6-h1)/1.05 var(--v6-serif); letter-spacing: -0.022em; text-wrap: balance; }
+.t6-h2 { font: 500 var(--v6-h2)/1.1 var(--v6-serif); letter-spacing: -0.018em; text-wrap: balance; }
+.t6-h3 { font: 600 var(--v6-h3)/1.25 var(--v6-sans); letter-spacing: -0.008em; }
+.t6-lead { font-size: clamp(1.125rem, 1.05rem + 0.31vw, 1.25rem); line-height: 1.5; color: var(--v6-muted); max-width: 28.8em; }
+.t6-body { font-size: var(--v6-body); line-height: 1.6; max-width: 39em; }
+.t6-small { font-size: var(--v6-small); line-height: 1.5; }
+/* Small-caps metadata: "Unit 1 · 4 lessons · 18 min". Under or beside a title, never above an h1. */
+.t6-meta { font: 500 0.8125rem/1.4 var(--v6-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v6-muted); }
+
+/* ---------- Buttons ----------
+   Tactile, not pill-shaped: radius 8, a crisp 1px border and a solid 3px lip along the bottom in a
+   darker shade of the button. Pressing collapses the lip and drops the button 2px (the margin keeps
+   its box the same size, so nothing around it moves). No blurred shadows.
+   Filled = Pip orange with an ink label (never white on orange). The header's button is outside
+   .v6 on the notebook pages, so it has its own class with the same rules. */
+:is(.v6 .btn, .hd-cta) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 16px;
+  border: 1px solid var(--v6-btn-lip); border-bottom-width: 3px; border-radius: var(--v6-r-btn);
+  background: var(--v6-btn); color: var(--v6-on-btn);
+  font: 600 1rem/1.2 var(--v6-sans); letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer;
+  box-shadow: none;
+  transition: background-color var(--v6-dur) ease-out, border-color var(--v6-dur) ease-out;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.v6 .btn-lg { min-height: 52px; padding: 14px 24px; font-size: 1.0625rem; }
+:is(.v6 .btn-sm, .hd-cta) { font-size: 0.9375rem; }
+:is(.v6 .btn, .hd-cta):not(:disabled, [aria-disabled="true"]):active { border-bottom-width: 1px; margin-bottom: 2px; transform: translateY(2px); box-shadow: none; }
+:is(.v6 .btn, .hd-cta):focus-visible { outline: 3px solid var(--v6-accent); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.v6 .btn, .hd-cta):not(:disabled, [aria-disabled="true"], .btn-quiet, .on-dark):hover { background: var(--v6-btn-hover); text-decoration: none; box-shadow: none; }
+}
+/* Secondary: white, the control edge, and the edge a step darker as its lip. */
+.v6 .btn-quiet { background: var(--v6-surface); color: var(--v6-ink); border-color: var(--v6-edge); border-bottom-color: var(--v6-edge-deep); }
+@media (hover: hover) and (pointer: fine) {
+  .v6 .btn-quiet:not(:disabled, [aria-disabled="true"]):hover { background: var(--v6-surface); border-color: var(--v6-ink); text-decoration: none; box-shadow: none; }
+}
+.v6 .btn:disabled, .v6 .btn[aria-disabled="true"] { background: var(--v6-sand); color: var(--v6-muted); border-color: var(--v6-line-2); box-shadow: none; cursor: not-allowed; transform: none; }
+.v6 .btn.on-dark { background: var(--v6-on-dark); color: var(--v6-ink); border-color: var(--v6-on-dark-muted); }
+/* Text link as an action. .link-arrow carries the trailing arrow the brief names. */
+.v6 .btn-secondary, .v6 .link, .v6 .link-arrow {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0;
+  font: 500 1rem/1.3 var(--v6-sans); color: var(--v6-ink);
+  text-decoration: underline; text-decoration-color: var(--v6-edge); text-decoration-thickness: 1px; text-underline-offset: 4px;
+  background: none; border: 0; cursor: pointer;
+}
+.v6 .btn-secondary:hover, .v6 .link:hover, .v6 .link-arrow:hover { text-decoration-color: var(--v6-ink); text-decoration-thickness: 2px; }
+.v6 .link-arrow > span { transition: transform var(--v6-dur) var(--v6-ease); }
+@media (hover: hover) and (pointer: fine) { .v6 .link-arrow:hover > span { transform: translateX(3px); } }
+
+/* ---------- Chips ----------
+   Rectangles, radius 8: a 1px edge and a 2px lip a step darker. Hover and selected take an ink edge. */
+.chip6 {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px 8px 12px;
+  border: 1px solid var(--v6-edge); border-bottom: 2px solid var(--v6-edge-deep); border-radius: var(--v6-r-chip);
+  background: var(--v6-surface); color: var(--v6-ink);
+  font: 500 0.9375rem/1.25 var(--v6-sans); text-align: left; text-decoration: none; cursor: pointer;
+  transition: background-color var(--v6-dur) ease-out, border-color var(--v6-dur) ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+button.chip6:active { border-bottom-width: 1px; margin-bottom: 1px; transform: translateY(1px); }
+@media (hover: hover) and (pointer: fine) { :is(button, a).chip6:hover { border-color: var(--v6-ink); text-decoration: none; } }
+.chip6[aria-checked="true"], .chip6[data-on] { background: var(--v6-tint); border-color: var(--v6-ink); }
+/* The radio dot: a ring, filled when chosen (so the choice never rests on colour alone). */
+.chip6-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--v6-edge); background: var(--v6-surface); }
+.chip6[aria-checked="true"] .chip6-dot, .chip6[data-on] .chip6-dot { border-color: var(--v6-ink); background: var(--v6-ink); box-shadow: inset 0 0 0 2.5px var(--v6-surface); }
+
+/* ---------- Keycap ----------
+   The A / B / C / D marker in an answer row: a small square key. */
+.key6 { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--v6-edge); border-bottom-width: 2px; border-radius: var(--v6-r-key); background: var(--v6-sand); color: var(--v6-ink); font: 600 0.75rem/1 var(--v6-mono); }
+
+/* ---------- Tag ----------
+   A compact preset (the hero's goals): mist, radius 6, a 1px edge and a 2px lip, no radio circle.
+   Chosen = ink edge, the tint, and a small tick on the corner (so it never rests on colour alone). */
+.tag6 {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 7px 12px;
+  border: 1px solid var(--v6-line-solid); border-bottom: 2px solid var(--v6-edge); border-radius: var(--v6-r-key);
+  background: var(--v6-sand); color: var(--v6-ink);
+  font: 500 0.84375rem/1.25 var(--v6-sans); text-align: center; cursor: pointer;
+  transition: background-color var(--v6-dur) ease-out, border-color var(--v6-dur) ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+button.tag6:active { border-bottom-width: 1px; margin-bottom: 1px; transform: translateY(1px); }
+@media (hover: hover) and (pointer: fine) { .tag6:hover { border-color: var(--v6-edge-deep); } }
+.tag6[aria-checked="true"], .tag6[data-on] { background: var(--v6-tint); border-color: var(--v6-ink); }
+.tag6-on { position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; padding: 2px; border-radius: 4px; background: var(--v6-ink); fill: none; stroke: var(--v6-on-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.tag6[aria-checked="true"] .tag6-on, .tag6[data-on] .tag6-on { visibility: visible; }
+
+/* ---------- Status badge ----------
+   "+10 xp": a crisp square-cornered badge (radius 6, like every badge), orange text on the orange
+   tint, mono. Inline and level, docked in a card's top row. */
+.xp-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border: 1px solid var(--v6-orange-line); border-radius: var(--v6-r-key); background: var(--v6-orange-tint); color: var(--v6-orange-text); font: 600 0.75rem/1.2 var(--v6-mono); white-space: nowrap; transform: none; }
+
+/* ---------- Card ---------- */
+.card6 { background: var(--v6-surface); border: 1px solid var(--v6-line); border-radius: var(--v6-r-card); }
+
+/* ---------- Header (every page) ----------
+   Sticky, 72px: a plain full-width bar in the page colour with a hairline under it, always. */
+.hd {
+  position: sticky; top: 0; z-index: 60; height: 72px;
+  font-family: var(--v6-sans); color: var(--v6-ink);
+  background: var(--page-bg); border-bottom: 1px solid var(--v6-line-2);
+}
+.hd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; height: 100%; }
+.hd-brand {
+  justify-self: start; display: inline-flex; align-items: center; min-height: 44px;
+  font: 600 1.625rem/1 var(--v6-serif); letter-spacing: -0.02em; color: var(--v6-ink); text-decoration: none;
+}
+.hd-brand:hover { text-decoration: none; }
+.hd-brand .wordmark-text { color: var(--v6-ink); }
+.hd-nav { display: flex; gap: 4px; }
+.hd-nav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  font: 400 0.9375rem/1.2 var(--v6-sans); color: var(--v6-ink);
+  text-decoration: underline transparent 1.5px; text-underline-offset: 7px;
+  transition: text-decoration-color var(--v6-dur) ease-out;
+}
+.hd-nav a:hover { text-decoration-color: currentColor; }
+.hd-nav a[aria-current="page"] { text-decoration-color: var(--v6-pip); text-decoration-thickness: 2px; }
+.hd-right { justify-self: end; display: flex; align-items: center; gap: 8px; }
+/* The quiet link beside the button: only where the bar has room for it. */
+.hd-all { display: none; align-items: center; min-height: 44px; padding: 0 8px; font: 400 0.9375rem/1.2 var(--v6-sans); color: var(--v6-muted); white-space: nowrap; text-decoration: underline transparent 1px; text-underline-offset: 5px; transition: text-decoration-color var(--v6-dur) ease-out, color var(--v6-dur) ease-out; }
+.hd-all:hover { color: var(--v6-ink); text-decoration-color: currentColor; }
+/* With the two quiet links the right side is wider than the left, so the nav sits in the space between rather than at the exact centre. */
+@media (min-width: 1280px) { .hd-all { display: inline-flex; } .hd-row { grid-template-columns: auto minmax(0, 1fr) auto; } .hd-nav { justify-self: center; } }
+/* "Start lesson 1" on the server, "Continue 2.3" after load: the same box either way. */
+.hd-cta { min-width: 8.75rem; }
+.hd-cta[data-show="false"] { visibility: hidden; }
+.hd-menu { display: none; position: relative; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: var(--v6-r-btn); background: none; color: inherit; cursor: pointer; }
+.hd-menu span { position: absolute; left: 12px; top: calc(50% - 1px); width: 20px; height: 2px; background: currentColor; border-radius: 1px; transition: transform var(--v6-dur) var(--v6-ease); }
+.hd-menu span:first-child { transform: translateY(-4px); }
+.hd-menu span:last-child { transform: translateY(4px); }
+.hd-menu[aria-expanded="true"] span:first-child { transform: rotate(45deg); }
+.hd-menu[aria-expanded="true"] span:last-child { transform: rotate(-45deg); }
+@media (max-width: 1023px) {
+  .hd-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .hd-nav { display: none; }
+  .hd-menu { display: block; }
+}
+@media (max-width: 479px) { .hd-brand { font-size: 1.5rem; } .hd-cta { min-width: 8rem; padding-inline: 12px; } }
+@media (max-width: 359px) { .hd-brand { font-size: 1.3125rem; } .hd-row { gap: 8px; } }
+
+/* Full-screen menu: the page colour, large serif links, hairlines between them. */
+.hd-sheet {
+  position: fixed; inset: 72px 0 0 0; z-index: 59; overflow-y: auto; display: flex; flex-direction: column;
+  background: var(--page-bg); color: var(--v6-ink); font-family: var(--v6-sans);
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  animation: hd-sheet-in var(--v6-dur) ease-out both;
+}
+@keyframes hd-sheet-in { from { opacity: 0; } }
+.hd-sheet :focus-visible { outline: 3px solid var(--v6-accent); outline-offset: 3px; }
+.hd-sheet-links { list-style: none; margin: 0; padding: 8px 0 32px; }
+.hd-sheet-links li { border-bottom: 1px solid var(--v6-line-2); }
+.hd-sheet-links a {
+  display: flex; align-items: center; min-height: 72px;
+  font: 500 2.25rem/1.1 var(--v6-serif); letter-spacing: -0.02em; color: var(--v6-ink); text-decoration: none;
+}
+.hd-sheet-links a[aria-current="page"] { color: var(--v6-ink); text-decoration: underline; text-decoration-color: var(--v6-pip); text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.hd-sheet-foot { margin-top: auto; display: grid; gap: 8px; }
+.hd-sheet-plan a { display: inline-flex; align-items: center; min-height: 44px; font: 500 1.0625rem/1.3 var(--v6-sans); color: var(--v6-ink); text-decoration: underline; text-decoration-color: var(--v6-edge); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.hd-sheet-plan a:hover { text-decoration-color: var(--v6-ink); text-decoration-thickness: 2px; }
+.menu-stats { color: var(--v6-muted); font-size: 1rem; }
+.menu-stats a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; gap: 0.3em; }
+html.menu-open { overflow: clip; }
+@media (max-height: 560px) { .hd-sheet-links a { min-height: 52px; font-size: 1.625rem; } }
+
+/* ---------- Footer (every page) ----------
+   The dark variant: large serif wordmark, one line on what this is, link columns, the privacy
+   promise in plain words, small print for credits. */
+.ft { background: var(--v6-dark); color: var(--v6-on-dark-muted); padding: var(--v6-s48) 0 var(--v6-s32); font: 400 1rem/1.6 var(--v6-sans); }
+.ft :focus-visible { outline: 3px solid var(--v6-accent-on-dark); outline-offset: 3px; }
+.ft-top { display: grid; gap: var(--v6-s24); padding-bottom: var(--v6-s64); container-type: inline-size; }
+/* Sized to the footer width so the mark and word never run into the line beside them. */
+.ft-top .ft-wordmark { font-size: min(7.5rem, 16cqi); white-space: nowrap; }
+.ft-wordmark { margin: 0; font: 500 clamp(3.5rem, 1.6rem + 8vw, 7.5rem)/0.9 var(--v6-serif); letter-spacing: -0.035em; color: var(--v6-on-dark); }
+/* The same logo as the header: Pip sticker, then "neuronaut" in the heading face. */
+.ft-wordmark { display: flex; align-items: center; gap: 0.22em; font-family: var(--font-schibsted), sans-serif; font-weight: 800; letter-spacing: -0.03em; }
+.ft-mark { flex: none; }
+.ft-what { max-width: 20.4em; font-size: 1.125rem; line-height: 1.5; color: var(--v6-on-dark); }
+.ft-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--v6-s32) var(--v6-s24); padding-block: var(--v6-s48); border-top: 1px solid var(--v6-line-dark); }
+.ft-h { margin: 0 0 var(--v6-s4); font: 500 0.8125rem/1.4 var(--v6-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v6-on-dark-muted); }
+.ft-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.ft-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--v6-on-dark); text-decoration: none; }
+.ft-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ft-promise { padding-block: var(--v6-s32); border-top: 1px solid var(--v6-line-dark); font: 500 clamp(1.25rem, 1.1rem + 0.62vw, 1.5rem)/1.3 var(--v6-sans); color: var(--v6-on-dark); text-wrap: balance; }
+.ft-small { display: grid; gap: var(--v6-s8); padding-top: var(--v6-s24); border-top: 1px solid var(--v6-line-dark); font-size: var(--v6-small); line-height: 1.5; }
+.ft-small p { max-width: 48em; }
+.ft-small a { color: var(--v6-on-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (min-width: 768px) {
+  .ft-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .ft { padding-top: var(--v6-s96); }
+  .ft-top { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: var(--v6-s48); }
+  .ft-top .ft-wordmark { font-size: min(7.5rem, 9.5cqi); }
+  .ft-what { justify-self: end; }
+}
+/* On the notebook pages the ink "what next" band sits straight on the footer. */
+.page-end + .ft { padding-top: var(--v6-s64); }

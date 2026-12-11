@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PipSticker } from "./notebook/pip-sticker";
 import { modules } from "@neuronaut/core";
 import { WORK_LOG } from "@/lib/records";
 
@@ -42,14 +43,22 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const [y, m, d] = lastUpdatedIso.split("-").map(Number);
 const lastUpdated = `${MONTHS[m - 1]} ${d}, ${y}`;
 
-/** Full-bleed ink band: big wordmark, link columns, made-by line, last-updated date, image credit. */
+/**
+ * The site footer (v6, dark variant): the serif wordmark, one line on what Neuronaut is, link
+ * columns, the privacy promise in plain words, then small print (last updated, image credits).
+ */
 export function SiteFooter() {
   return (
     <footer className="ft">
-      <div className="wrap">
-        <p className="ft-wordmark" aria-hidden="true">
-          neuronaut
-        </p>
+      <div className="w6">
+        <div className="ft-top">
+          <p className="ft-wordmark" aria-hidden="true">
+            <PipSticker size={72} rotate={-6} className="ft-mark" />
+            neuronaut
+          </p>
+          {/* TODO(owner): name the people who made Neuronaut here if you want to; /about names nobody yet. */}
+          <p className="ft-what">Made by the Neuronaut team to help students use AI honestly.</p>
+        </div>
         <nav className="ft-cols" aria-label="Footer">
           {COLUMNS.map((col) => (
             <div key={col.title} className="ft-col">
@@ -66,15 +75,16 @@ export function SiteFooter() {
             </div>
           ))}
         </nav>
-        <div className="ft-bottom">
-          {/* TODO(owner): name the people who made Neuronaut here if you want to; /about names nobody yet. */}
-          <p>Neuronaut is free. Made by the Neuronaut team to help students use AI honestly.</p>
+        <p className="ft-promise">No ads, no trackers.</p>
+        <div className="ft-small">
           <p>
             Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>.
           </p>
           <p>
-            Home page photo: Mark I Perceptron, 1960. U.S. Navy / National Museum of the U.S. Navy, public domain. Other
-            photos are credited on <Link href="/about#credits">About</Link>.
+            Home page globe: the Earth&rsquo;s horizon at night, photographed from the International Space Station. NASA.
+            Hero photo: orbital sunrise over the Pacific, photographed from the ISS by NASA astronaut Jessica Meir (iss074e0796544). NASA, public domain.
+            Other photos are credited on{" "}
+            <Link href="/about#credits">About</Link>.
           </p>
         </div>
       </div>

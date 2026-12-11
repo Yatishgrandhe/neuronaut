@@ -22,14 +22,24 @@ export interface Asset {
 
 export const ASSETS: Asset[] = [
   {
-    item: "Milky Way photographed from the International Space Station (design lab only)",
+    item: "Milky Way and the Earth's horizon at night, photographed from the International Space Station",
     kind: "Image",
     creator: "NASA",
     // TODO(team): add the exact NASA image ID / URL for the ISS Milky Way photo.
     source: null,
     license: "NASA media guidelines (generally not copyrighted)",
     licenseUrl: "https://www.nasa.gov/nasa-brand-center/images-and-media/",
-    howUsed: "Former home-page hero background, now replaced. Kept in the repo for the design lab, which compared it with other hero options. Resized to 1024 and 1920 px (webp, avif).",
+    howUsed: "The bottom strip of the photo (the Earth's horizon and city lights) is drawn on the globe in the home-page hero: cropped, the horizon straightened, resized to 960 and 1600 px (WebP), then darkened and bent to the globe's edge in the browser. The whole photo was an earlier hero background and is still in the design lab (1024 and 1920 px, webp and avif). Credited in the footer.",
+    permission: "No permission required; NASA asks for credit and no implied endorsement.",
+  },
+  {
+    item: "An orbital sunrise above the Pacific Ocean illuminates Earth's atmosphere (ISS photo iss074e0796544, taken July 10, 2026)",
+    kind: "Image",
+    creator: "NASA / astronaut Jessica Meir",
+    source: "https://images.nasa.gov/details/iss074e0796544",
+    license: "NASA media guidelines (generally not copyrighted)",
+    licenseUrl: "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    howUsed: "Home page hero background: the photo cropped to 960, 1600 and 2560 px wide (AVIF and WebP), with metadata stripped. Credited in the footer.",
     permission: "No permission required; NASA asks for credit and no implied endorsement.",
   },
   {
@@ -47,7 +57,7 @@ export const ASSETS: Asset[] = [
     creator: "U.S. Navy / National Museum of the U.S. Navy",
     source: "https://commons.wikimedia.org/wiki/File:330-PSA-80-60_(USN_710739)_(20897323365).jpg",
     license: "Public domain (work of the U.S. Navy, released June 24, 1960)",
-    howUsed: "Illustration on the \"How AI Works\" unit card on the home page (900 x 706 px WebP), with its credit on the card. It was the full-screen home hero until December 10, 2026.",
+    howUsed: "The picture in the home page's syllabus preview for the four \"How AI Works\" lessons: a 16:9 greyscale crop (800 and 1200 px wide, AVIF and WebP), with its credit under it. It was the full-screen home hero until December 10, 2026.",
     permission: "No permission required for a public-domain U.S. government work; credited on the home page and in the footer.",
   },
   {
@@ -61,13 +71,33 @@ export const ASSETS: Asset[] = [
     permission: "Free to use without permission; every photographer is credited anyway.",
   },
   {
+    item: "Source Serif 4 typeface",
+    kind: "Font",
+    creator: "Frank Grießhammer, Adobe (Google Fonts)",
+    source: "https://fonts.google.com/specimen/Source+Serif+4",
+    license: "SIL Open Font License 1.1",
+    licenseUrl: "https://openfontlicense.org",
+    howUsed: "The wordmark and the large headings on the home page, lessons and the style guide (weights 500 and 600), self-hosted through next/font.",
+    permission: "Licence allows free use, embedding and self-hosting.",
+  },
+  {
+    item: "IBM Plex Sans typeface",
+    kind: "Font",
+    creator: "Mike Abbink and Bold Monday, IBM (Google Fonts)",
+    source: "https://fonts.google.com/specimen/IBM+Plex+Sans",
+    license: "SIL Open Font License 1.1",
+    licenseUrl: "https://openfontlicense.org",
+    howUsed: "Reading text, buttons and labels on the home page, lessons, the style guide, and the header and footer of every page (weights 400, 500 and 600), self-hosted through next/font.",
+    permission: "Licence allows free use, embedding and self-hosting.",
+  },
+  {
     item: "Schibsted Grotesk typeface",
     kind: "Font",
     creator: "Bakken & Bæck and Henrik Kongsvoll (Google Fonts)",
     source: "https://fonts.google.com/specimen/Schibsted+Grotesk",
     license: "SIL Open Font License 1.1",
     licenseUrl: "https://openfontlicense.org",
-    howUsed: "Headings only (weights 700 and 800), self-hosted through next/font.",
+    howUsed: "Headings on the notebook pages (weights 700 and 800), self-hosted through next/font.",
     permission: "Licence allows free use, embedding and self-hosting.",
   },
   {
@@ -309,5 +339,13 @@ export const WORK_LOG: LogEntry[] = [
     who: null,
     minutes: null,
     ai: "AI-assisted (Claude Code): design rules written from the owner's brief; built, screenshot-checked and contrast-checked by a Claude Fable agent.",
+  },
+  {
+    date: "2026-12-10",
+    task: "Redesign v6, \"Editorial coursebook\" (home page, lesson page, header, footer, style guide)",
+    detail: "Rebuilt the home page, the lesson page and the site header and footer from the owner's brief (rules in DESIGN.md, \"v6\"), keeping the copy. New tokens and a style guide at /styleguide first: a warm off-white page, near-black ink, one ink-blue accent, hairlines instead of shadows, an 8px spacing scale, Source Serif 4 for the wordmark and large headings and IBM Plex Sans for everything else. Home: a split hero with a playable mini lesson 1.1 and \"What brings you here?\" chips that point the start button at the right first lesson; a ruled stats strip; Learn / Practice / Ask Pip as keyboard-operable tabs over real UI; three numbered unit cards with open, done and locked lessons from saved progress; the honor code on a dark section; an example review week; an FAQ accordion; \"Where to next\". Lesson: a 680px reading view where idea cards and check-yourself questions stack down the page, a progress bar on top, one button pinned to the bottom and Pip in a side drawer; quiz logic, XP and the review schedule are unchanged. The other pages keep the notebook look under the new header and footer. Checked at 375, 390, 768, 1280, 1440 and 1600px with no horizontal overflow. Production build, phone profile (4x CPU, Slow 4G): LCP 0.9 s, CLS 0.00, longest task about 120 ms; Lighthouse accessibility, best practices and SEO 100 on phone and desktop for /, /styleguide, a lesson, /start and /learn.",
+    who: null,
+    minutes: null,
+    ai: "AI-assisted (Claude Code): built, screenshot-checked, contrast-checked and measured by a Claude Fable agent from the owner's written brief.",
   },
 ];

@@ -7,3 +7,4 @@ export * from "./mastery.ts";
 export * from "./sample.ts";
 export * from "./search.ts";
 export * from "./study.ts";
+export * from "./line-check.ts";
