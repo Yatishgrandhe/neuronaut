@@ -51,40 +51,63 @@ export function Header() {
   const sheetRef = useRef<HTMLDivElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
 
-  // Scroll reactions, written straight to the header's attributes and one CSS variable (no React
-  // re-render, one read per animation frame):
-  //  - data-scrolled: past the first 8px the bar settles (crisp shadow, tighter tray);
-  //  - data-hidden: scrolling down past the hero hides the bar, any scroll up brings it back;
-  //  - --hd-read: 0..1 page progress, drawn as the orange rail on the bar's bottom edge.
-  // The bar never hides while its menu is open, while something in it has focus, or with reduced motion.
+  // Scroll-linked bar. Every animation frame with a scroll, three CSS variables are written straight
+  // to the header (no React re-render, one layout read per frame); CSS turns them into transform
+  // and opacity only, so the page never reflows:
+  //  --hd-p:    0..1, how far the bar has "settled" over the first 96px (shadow, rail, tray, logo).
+  //  --hd-y:    0..-H px, the bar's slide. It moves by exactly the distance scrolled (down hides,
+  //             up reveals) and is capped by the scroll position, so at the top it is always shown.
+  //  --hd-read: 0..1 page progress, the orange rail along the bottom edge.
+  // When scrolling stops with the bar half out, it snaps to fully in or fully out.
+  // The bar never slides while its menu is open, while something in it has focus, or with reduced motion.
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const SETTLE = 96;
     let lastY = window.scrollY;
+    let offset = 0; // px the bar is slid up
     let frame = 0;
+    let idle = 0;
+    const pinned = () => still.matches || header.contains(document.activeElement) || document.documentElement.classList.contains("menu-open");
+    const write = () => {
+      header.style.setProperty("--hd-y", `${-offset}px`);
+    };
     const update = () => {
       frame = 0;
-      const y = window.scrollY;
+      const y = Math.max(0, window.scrollY);
+      const h = header.offsetHeight + 2; // +2: the rail and shadow go too
       const max = document.documentElement.scrollHeight - window.innerHeight;
       header.style.setProperty("--hd-read", max > 0 ? Math.min(1, y / max).toFixed(4) : "0");
-      header.dataset.scrolled = String(y > 8);
-      const dy = y - lastY;
-      if (Math.abs(dy) > 6) {
-        const hide = dy > 0 && y > 320 && !still.matches && !header.contains(document.activeElement) && !document.documentElement.classList.contains("menu-open");
-        header.dataset.hidden = String(hide);
-        lastY = y;
-      }
+      header.style.setProperty("--hd-p", Math.min(1, y / SETTLE).toFixed(3));
+      delete header.dataset.snap; // scrolling again: follow the finger, no easing
+      offset = pinned() ? 0 : Math.min(Math.max(offset + (y - lastY), 0), h, y);
+      lastY = y;
+      write();
+      clearTimeout(idle);
+      idle = window.setTimeout(() => {
+        // Settle a half-hidden bar: past halfway and away from the top, finish hiding; otherwise show.
+        if (offset > 0 && offset < h) {
+          header.dataset.snap = "true";
+          offset = offset > h / 2 && y > h ? h : 0;
+          write();
+        }
+      }, 140);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    const reveal = () => (header.dataset.hidden = "false");
+    const reveal = () => {
+      header.dataset.snap = "true";
+      offset = 0;
+      write();
+    };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     header.addEventListener("focusin", reveal);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(idle);
       window.removeEventListener("scroll", onScroll);
       header.removeEventListener("focusin", reveal);
     };
@@ -153,7 +176,7 @@ export function Header() {
 
   return (
     <>
-      <header ref={headerRef} className={isV6(path) ? "hd v6-flag" : "hd"} data-scrolled="false" data-hidden="false">
+      <header ref={headerRef} className={isV6(path) ? "hd v6-flag" : "hd"}>
         <span className="hd-rail" aria-hidden="true" />
         <div className="w6 hd-row">
           <Link href="/" className="hd-brand" id="nav-logo" aria-label="Neuronaut home" onClick={() => setOpen(false)}>

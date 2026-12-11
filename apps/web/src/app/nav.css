@@ -186,34 +186,41 @@
   }
 }
 
-/* ---------- Scroll reactions (set by header.tsx) ----------
-   All of it is transform, opacity and box-shadow on the bar itself, so the page never reflows.
-   1. Settle: past 8px the hairline becomes a crisp two-step shadow and the tray tightens.
-   2. Get out of the way: scrolling down past the hero slides the bar up; any scroll up brings it back.
-   3. Reading rail: a 2px Pip-orange line on the bottom edge, scaled to how far down the page you are. */
+/* ---------- Scroll-linked bar (variables written by header.tsx every scrolled frame) ----------
+   --hd-y (px) slides the bar with the scroll; --hd-p (0..1) settles it over the first 96px.
+   Only transform and opacity change, so nothing reflows. No transition while scrolling (it tracks
+   the scroll exactly); data-snap adds a short ease only when it settles a half-hidden bar. */
 .hd {
-  --hd-read: 0;
-  transition: transform 260ms var(--v6-ease), box-shadow 200ms ease-out, border-color 200ms ease-out;
+  --hd-read: 0; --hd-p: 0; --hd-y: 0px;
+  transform: translate3d(0, var(--hd-y), 0);
+  transition: none;
   will-change: transform;
 }
-.hd[data-scrolled="true"] {
-  border-bottom-color: transparent;
-  box-shadow: 0 1px 0 var(--v6-line-2), 0 6px 16px -10px rgb(18 22 51 / 0.22);
+.hd[data-snap="true"] { transition: transform 220ms var(--v6-ease); }
+/* The settled shadow: a layer whose opacity follows --hd-p (opacity is composited, box-shadow isn't). */
+.hd::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: 0 6px 16px -10px rgb(18 22 51 / 0.28);
+  opacity: var(--hd-p);
 }
-.hd[data-hidden="true"] { transform: translateY(calc(-100% - 2px)); }
 .hd .hd-rail {
   position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
   background: var(--v6-pip);
   transform: scaleX(var(--hd-read)); transform-origin: 0 50%;
-  opacity: 0; transition: opacity 200ms ease-out;
+  opacity: var(--hd-p);
   pointer-events: none;
 }
-.hd[data-scrolled="true"] .hd-rail { opacity: 1; }
-.hd .hd-nav { transition: padding 200ms ease-out, background-color 200ms ease-out; }
-.hd[data-scrolled="true"] .hd-nav { background: #fff; }
+/* The tray brightens from mist to white as the bar settles: a white layer under the links. */
+.hd .hd-nav { position: relative; isolation: isolate; }
+.hd .hd-nav::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit;
+  background: #fff; opacity: var(--hd-p); pointer-events: none;
+}
+/* The logo eases down a touch (6%) as the bar settles. */
+.hd .hd-brand { transform: scale(calc(1 - 0.06 * var(--hd-p))); transform-origin: 0 50%; }
 @media (prefers-reduced-motion: reduce) {
-  .hd { transition: none; }
-  .hd[data-hidden="true"] { transform: none; }
+  .hd, .hd[data-snap="true"] { transition: none; transform: none; }
+  .hd .hd-brand { transform: none; }
 }
 
 /* ---------- Mobile sheet ---------- */
