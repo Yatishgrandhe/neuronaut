@@ -820,3 +820,29 @@ The palette and the type are unchanged (the live palette). What changes on v6 ro
   button keeps its ink label (#14171C, 5.76). Never white text on orange.
 - **Reduced motion.** Presses still scale, but transitions are switched off in the lesson's
   reduced-motion block.
+
+## v6.2 neural-field hero (owner-approved 2026-12-11, home page only)
+
+The owner's brief replaced the white hero with the cropped globe by one dark, full-bleed scene. Its
+cream, terracotta, warm-stone, charcoal and emerald colours were mapped to the live palette: midnight
+`--v6-dark` for obsidian, Pip orange for terracotta, white for cream, `--v6-on-dark-muted` for stone,
+amber and periwinkle (`--v6-accent-on-dark`) for gold and emerald.
+
+- **Hero.** Midnight from under the navbar to the dock, with one soft Pip-orange radial light low
+  behind the card and a 2% SVG grain. White headline (orange hand-drawn underline kept), muted subline.
+- **Neural field** (`globe-engine.ts`). A canvas filling the whole hero behind the text: faint linked
+  neurons in a turning volume, a contoured floor, and the twelve lessons on a spiral pathway. The
+  canvas fades towards the top (CSS mask), and neurons up there are drawn out of focus. "Crosses the
+  line" pulls everything into an agitated orange core with the outer neurons dimmed; "fine" opens it
+  into an amber and periwinkle constellation. The example shown on first load keeps the field open
+  (neutral) until the visitor checks something. Drag turns it; hovering a dock number turns that
+  lesson to the front. Same still mode and reduced-motion rules as before.
+- **Glass on dark.** The prompt bar, verdict card, lesson dock, tooltips and (on the home page) the
+  scrolled navbar capsule are dark frosted glass with white hairlines; each has a solid midnight
+  fallback. Preset chips are translucent dark pills (the chosen one white with ink text). "Check line"
+  stays orange with an ink label; "Start lesson" is a white pill with an ink label.
+- **Navbar on the home page.** Midnight at the top (fading out as it becomes a capsule), light links,
+  white wordmark, focus rings in `--v6-accent-on-dark`. Every other page is unchanged.
+
+Exceptions to BANNED, home hero only: a radial background glow, a 2% grain overlay, and dark glass on
+the five surfaces listed above.

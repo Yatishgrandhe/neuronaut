@@ -1,46 +1,103 @@
-// The hero's neural globe: a hand-rolled 3D projection on a 2D canvas (no library). Loaded lazily
-// by globe.tsx after first paint; nothing here runs during load.
+// The hero's neural field: a hand-rolled 3D projection on a 2D canvas (no library) that fills the
+// whole hero behind its text. Loaded lazily by hero-console.tsx after first paint; nothing here runs
+// during load.
 //
-// What is drawn: the top cap of a sphere whose midnight disc is plain CSS (.h6-dome::before). The
-// canvas adds the photograph of the Earth's limb at night (NASA, from the ISS), bent to the disc's
-// rim and faded into the midnight, then the wireframe arcs, the dim surface dots, the lesson
-// pathway and its twelve nodes. The photo is fetched here, after first paint, and only ever drawn
-// on the canvas, so it is never the page's largest paint and moves nothing. The sphere's pole leans towards the viewer and the whole thing turns about that pole.
+// What is drawn: a slowly turning volume of faint neurons and their links, a contoured "topography"
+// floor under them, and the twelve lessons on a spiral pathway through the middle. The volume turns
+// about a vertical axis through its core, which sits in the open band between the verdict card and
+// the lesson dock. Neurons high up the screen are drawn larger and fainter (out of focus), and the CSS
+// fades the canvas towards the top, so the headline always sits on calm midnight.
 //
-// Cost: one frame is about 1,100 line segments, 300 small rects and 12 sprites. The loop stops when
-// the dome is off screen or the tab is hidden, and in "still" mode (reduced motion, Save-Data, four
+// Feedback: setMood() re-shapes the field for the prompt checker's verdict. "crosses" pulls every
+// neuron in towards an orange core, agitated, with the outer ones gone dim (the AI doing the
+// synthesis); "fine" opens the field out into an even amber and periwinkle constellation (the student
+// doing the thinking). setDone() marks finished lessons, and pulse() sends a ring out from the core.
+//
+// Cost: one frame is about 1,000 line segments, 170 small dots and 12 sprites. The loop stops when
+// the hero is off screen or the tab is hidden, and in "still" mode (reduced motion, Save-Data, four
 // cores or fewer) a frame is drawn only when something changes.
 
-export type GlobeNode = { n: string; title: string };
+export type GlobeNode = { n: string; title: string; concept?: string };
+export type GlobeMood = "neutral" | "fine" | "depends" | "crosses";
 export type GlobeEvents = { hover: (i: number | null) => void; select: (i: number) => void };
 export type GlobeHandle = {
-  /** Mark a lesson as selected; `bring` turns the globe so it is in view. */
+  /** Mark a lesson as selected; `bring` turns the field so it sits at the front centre. */
   select: (i: number | null, bring?: boolean) => void;
-  /** Show the tooltip for a lesson (keyboard focus on its button), or clear it. */
+  /** Show the tooltip for a lesson and turn it to the front (keyboard focus or a hover on its dock button), or clear it. */
   focus: (i: number | null) => void;
-  /** Send the orange pulse along the pathway. */
+  /** Send the pulse: the lesson pathway travels, and a ring spreads out from the core, tinted by mood. */
   pulse: () => void;
+  /** Shape the field for a verdict. aiPercent is the share of the work done by the AI (0..100). */
+  setMood: (mood: GlobeMood, aiPercent: number) => void;
+  /** Mark finished lessons (index-aligned with the nodes). */
+  setDone: (done: boolean[]) => void;
   destroy: () => void;
 };
 
-const TILT = (18 * Math.PI) / 180; // how far the pole leans towards the viewer
+type RGB = [number, number, number];
+const rad = (d: number) => (d * Math.PI) / 180;
+const TILT = rad(19); // the field is seen from a little above
 const SIN_T = Math.sin(TILT);
 const COS_T = Math.cos(TILT);
-const SPIN = (Math.PI * 2) / 150000; // one turn in 150 s
+const SPIN = (Math.PI * 2) / 200000; // one turn in 200 s
 const PATH_STEPS = 10;
 const PULSE_MS = 1900;
+const WAVE_MS = 1600; // the ring out from the core
+const MOOD_MS = 750; // how long a change of shape takes
+const STATIC_WAVE_MS = 600; // the single highlighted frame under reduced motion
+const AMBIENT = 160;
+const AMBIENT_SMALL = 90; // phones draw fewer
+const RINGS = 8;
+const RING_PTS = 72;
+const FLOOR_Y = 0.5;
 const ORANGE = "#ff5a1f";
 const GOLD = "#ffb020";
-const RIM = 8; // the disc sits this far below the top of its box (room for the rim glow); see .h6-dome::before
-// The limb photo: a strip cut from the ISS photograph with the horizon straightened (the airglow's
-// outer edge is LIMB_ROW of the way down it). Two widths; the small one is 11 KB.
-const LIMB = { small: "/hero/earth-limb-960.webp", large: "/hero/earth-limb-1600.webp" };
-const LIMB_ROW = 0.05;
-const MIDNIGHT = "18,22,51";
+const DONE = "#ffd27a";
+const MIST: RGB = [174, 182, 204];
+const OR: RGB = [255, 90, 31];
+const AM: RGB = [255, 176, 32];
+const PERI: RGB = [143, 160, 255];
+const WAVE_RGB: Record<GlobeMood, RGB> = { neutral: OR, fine: [255, 200, 120], depends: AM, crosses: OR };
 
-const rad = (d: number) => (d * Math.PI) / 180;
-/** Unit vector in the pole frame (y is the pole) for a colatitude and longitude. */
-const vec = (c: number, l: number): [number, number, number] => [Math.sin(c) * Math.sin(l), Math.cos(c), Math.sin(c) * Math.cos(l)];
+// The numbers a mood looks like. Blended per frame between the old and new mood.
+type Look = {
+  spread: number; // radius scale of the whole field: <1 pulls in to the core, >1 opens it out
+  agit: number; // 0..1: jitter of the neurons (agitation)
+  hot: number; // 0..1: strength of the orange core
+  dim: number; // 0..1: how far the outer neurons go quiet
+  glow: number; // 0..1: an even amber light over everything
+  amber: number; // 0..1: amber over the neurons and links
+  cob: number; // 0..1: periwinkle pathways and a share of periwinkle neurons
+};
+const LOOK_KEYS = ["spread", "agit", "hot", "dim", "glow", "amber", "cob"] as const;
+
+function aimLook(m: GlobeMood, ai: number, o: Look) {
+  const a = ai / 100;
+  const s = 1 - a; // how much the student is steering
+  o.spread = m === "crosses" ? 1 - 0.58 * a : m === "fine" ? 1.1 + 0.08 * s : m === "depends" ? 0.9 : 1;
+  o.agit = m === "crosses" ? a : m === "depends" ? 0.2 : 0;
+  o.hot = m === "crosses" ? a : m === "neutral" ? 0.2 : 0;
+  o.dim = m === "crosses" ? 1 : 0;
+  o.glow = m === "fine" ? 0.8 * s + 0.2 : m === "depends" ? 0.3 : 0;
+  o.amber = m === "fine" ? 1 : m === "depends" ? 0.55 : 0;
+  o.cob = m === "fine" ? 1 : 0;
+}
+const copyLook = (from: Look, to: Look) => {
+  for (const k of LOOK_KEYS) to[k] = from[k];
+};
+const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const rgba = (c: RGB, a: number) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+
+/** A small seeded generator, so the field is the same on every visit (and on the server's idea of it). */
+function rng(seed: number) {
+  let t = seed >>> 0;
+  return () => {
+    t = (t + 0x6d2b79f5) >>> 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 function glowSprite(color: string, size: number) {
   const c = document.createElement("canvas");
@@ -60,172 +117,327 @@ function glowSprite(color: string, size: number) {
 
 export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HTMLElement, nodes: GlobeNode[], on: GlobeEvents, still: boolean): GlobeHandle {
   const maybe = canvas.getContext("2d");
-  if (!maybe) return { select() {}, focus() {}, pulse() {}, destroy() {} };
+  if (!maybe) return { select() {}, focus() {}, pulse() {}, setMood() {}, setDone() {}, destroy() {} };
   const ctx: CanvasRenderingContext2D = maybe;
   const N = nodes.length;
+  const hero = host.closest<HTMLElement>(".h6-hero") ?? host.parentElement ?? host;
 
-  /* ---------- Static geometry, in the pole frame ---------- */
-  // Lesson nodes: a spiral out from the pole, in lesson order.
-  const nodeV = nodes.map((_, i) => vec(rad(9 + (15 * i) / Math.max(1, N - 1)), rad(i * 49)));
-  // The pathway: great-circle arcs between consecutive lessons.
-  const pathV: [number, number, number][] = [];
-  for (let i = 0; i < N - 1; i++) {
-    const a = nodeV[i];
-    const b = nodeV[i + 1];
-    const om = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
-    const so = Math.sin(om) || 1;
-    for (let s = i === 0 ? 0 : 1; s <= PATH_STEPS; s++) {
-      const t = s / PATH_STEPS;
-      const ka = Math.sin((1 - t) * om) / so;
-      const kb = Math.sin(t * om) / so;
-      pathV.push([a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb]);
+  /* ---------- Static geometry, in cylindrical coordinates about the core (r, angle, y; y is down) ---------- */
+  const rand = rng(20261211);
+  const aR = new Float32Array(AMBIENT);
+  const aT = new Float32Array(AMBIENT);
+  const aY = new Float32Array(AMBIENT);
+  const aInner = new Uint8Array(AMBIENT); // near the core: these go orange in "crosses"
+  const aPeri = new Uint8Array(AMBIENT); // a share that goes periwinkle in "fine"
+  for (let i = 0; i < AMBIENT; i++) {
+    aR[i] = 0.12 + Math.sqrt(rand()) * 1.55;
+    aT[i] = rand() * Math.PI * 2;
+    // Most neurons float above the core (up the screen, behind the text); the rest lie near its plane.
+    aY[i] = rand() < 0.55 ? -0.25 - Math.pow(rand(), 0.85) * 2.0 : (rand() - 0.5) * 0.7;
+    aInner[i] = aR[i] < 0.62 && Math.abs(aY[i]) < 0.6 ? 1 : 0;
+    aPeri[i] = i % 3 === 0 ? 1 : 0;
+  }
+  // Links: each neuron to its two nearest (in the rest positions), without repeats.
+  const edges: number[] = [];
+  {
+    const seen = new Set<number>();
+    const pos = (i: number): [number, number, number] => [aR[i] * Math.sin(aT[i]), aY[i] * 0.7, aR[i] * Math.cos(aT[i])];
+    for (let i = 0; i < AMBIENT; i++) {
+      const p = pos(i);
+      let b1 = -1;
+      let b2 = -1;
+      let d1 = Infinity;
+      let d2 = Infinity;
+      for (let j = 0; j < AMBIENT; j++) {
+        if (j === i) continue;
+        const q = pos(j);
+        const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
+        if (d < d1) {
+          d2 = d1;
+          b2 = b1;
+          d1 = d;
+          b1 = j;
+        } else if (d < d2) {
+          d2 = d;
+          b2 = j;
+        }
+      }
+      for (const j of [b1, b2]) {
+        if (j < 0) continue;
+        const key = Math.min(i, j) * AMBIENT + Math.max(i, j);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        edges.push(i, j);
+      }
     }
   }
-  // Wireframe: latitude rings and meridians over the cap that can come into view.
-  const rings: [number, number, number][][] = [];
-  for (let c = 7; c <= 63; c += 7) {
-    const ring: [number, number, number][] = [];
-    for (let l = 0; l <= 360; l += 5) ring.push(vec(rad(c), rad(l)));
-    rings.push(ring);
+  // Lessons: a spiral out from the core, in lesson order, close to the core's plane.
+  const lR = Float32Array.from(nodes, (_, i) => 0.3 + (0.52 * i) / Math.max(1, N - 1));
+  const lT = Float32Array.from(nodes, (_, i) => rad(i * 49));
+  const lY = Float32Array.from(nodes, (_, i) => 0.07 * Math.sin(i * 1.3));
+  // The pathway between consecutive lessons, interpolated round the spiral. Lesson k is vertex k * PATH_STEPS.
+  const pR: number[] = [];
+  const pT: number[] = [];
+  const pY: number[] = [];
+  for (let i = 0; i < N - 1; i++) {
+    for (let s = i === 0 ? 0 : 1; s <= PATH_STEPS; s++) {
+      const t = s / PATH_STEPS;
+      pR.push(lR[i] + (lR[i + 1] - lR[i]) * t);
+      pT.push(lT[i] + (lT[i + 1] - lT[i]) * t);
+      pY.push(lY[i] + (lY[i + 1] - lY[i]) * t);
+    }
   }
-  for (let l = 0; l < 360; l += 20) {
-    const mer: [number, number, number][] = [];
-    for (let c = 7; c <= 63; c += 4) mer.push(vec(rad(c), rad(l)));
-    rings.push(mer);
-  }
-  // Surface dots: a Fibonacci lattice, kept where it can be seen.
-  const dots: [number, number, number][] = [];
-  const TOTAL = 1500;
-  const GA = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < TOTAL; i++) {
-    const y = 1 - (i + 0.5) * (2 / TOTAL);
-    if (y < 0.48) break;
-    const r = Math.sqrt(1 - y * y);
-    dots.push([Math.cos(GA * i) * r, y, Math.sin(GA * i) * r]);
-  }
+  const P = pR.length;
 
   const glowO = glowSprite(ORANGE, 64);
   const glowG = glowSprite(GOLD, 64);
+  const glowHot = glowSprite(ORANGE, 128);
 
   /* ---------- State ---------- */
   let W = 0;
   let H = 0;
-  let R = 1;
+  let SX = 1; // screen scale across
+  let SY = 1; // screen scale down
+  let cx = 0; // the core on screen (host px)
+  let cy = 0;
   let dpr = 1;
-  let phi = rad(20); // lesson 1.1 starts at the front, a little right of centre
+  let count = AMBIENT; // neurons drawn at this size
+  let phi = rad(25) - lT[0]; // lesson 1.1 starts at the front, a little right of centre
   let touched = false; // until the visitor does something, the label stays on the front-most lesson
   let selected: number | null = null;
   let hovered: number | null = null;
   let focused: number | null = null;
   let pulseAt = 0; // start time, 0 = none
+  let waveAt = 0; // start time of the ring, 0 = none
+  let staticWave = false; // reduced motion: one highlighted frame, then off
+  let staticTimer = 0;
   let bring: { from: number; to: number; at: number } | null = null;
   let dragging: { x: number; phi: number; moved: boolean; id: number } | null = null;
   let idleUntil = 0; // auto-rotation waits until this time after a drag
   let raf = 0;
   let last = 0;
+  let clock = 0; // time for the jitter and the floor's wave (frozen in "still" mode)
   let onScreen = false;
   let dead = false;
-  // The limb photo, tinted once (strip), then bent to the rim at the canvas's size (backdrop).
-  let strip: HTMLCanvasElement | null = null;
-  let backdrop: HTMLCanvasElement | null = null;
-  // What lies over the dome (the verdict card, the lesson plate), in the host's coordinates: a label is never put under them.
+  let mood: GlobeMood = "neutral";
+  const cur: Look = { spread: 1, agit: 0, hot: 0.2, dim: 0, glow: 0, amber: 0, cob: 0 };
+  const from: Look = { ...cur };
+  const to: Look = { ...cur };
+  let moodAt = 0;
+  let doneArr: boolean[] | null = null; // null until setDone is called
+  // What lies over the field (the headline, the prompt bar, the card, the dock), in the host's coordinates.
   let covers: { l: number; t: number; r: number; b: number }[] = [];
-  // Projected node positions from the last frame (CSS px in the host), for hit-testing and the tooltip.
-  const P = pathV.length;
+  // Projected positions from this frame (CSS px in the host).
+  const ax = new Float32Array(AMBIENT);
+  const ay = new Float32Array(AMBIENT);
+  const az = new Float32Array(AMBIENT);
+  const aCurR = new Float32Array(AMBIENT);
   const sx = new Float32Array(P);
   const sy = new Float32Array(P);
-  const sz = new Float32Array(P);
   const px = new Float32Array(N);
   const py = new Float32Array(N);
   const pz = new Float32Array(N);
 
-  // Rotate about the pole by phi, lean by TILT, project straight on. out = [x, y, depth].
-  let sinP = 0;
-  let cosP = 1;
+  // Turn by phi about the vertical axis, lean by TILT, perspective. out = [x, y, depth (-1.6 far .. 1.6 near)].
   const out = [0, 0, 0];
-  const project = (v: [number, number, number]) => {
-    const x = v[0] * cosP + v[2] * sinP;
-    const z = -v[0] * sinP + v[2] * cosP;
-    const y = v[1] * COS_T - z * SIN_T;
-    out[0] = W / 2 + R * x;
-    out[1] = RIM + R * (1 - y);
-    out[2] = v[1] * SIN_T + z * COS_T;
+  const project = (r: number, a: number, y: number) => {
+    const t = a + phi;
+    const x = r * Math.sin(t);
+    const z = r * Math.cos(t);
+    const yy = y * COS_T + z * SIN_T;
+    const d = z * COS_T - y * SIN_T;
+    const f = 1 / (1 - Math.max(-2, Math.min(2.2, d)) * 0.16);
+    out[0] = cx + x * SX * f;
+    out[1] = cy + yy * SY * f;
+    out[2] = d;
+  };
+  // Where a radius and a height go for the current shape: pulled in (or opened out) about the core.
+  const spreadR = (r: number) => r * cur.spread;
+  const spreadY = (y: number) => y * (0.35 + 0.65 * cur.spread);
+
+  // The floor: rings in the plane under the core, each with a slow wave along it.
+  function traceRings(fromK: number, toK: number) {
+    ctx.beginPath();
+    for (let k = fromK; k < toK; k++) {
+      const r0 = spreadR(0.3 + k * 0.2);
+      for (let s = 0; s <= RING_PTS; s++) {
+        const a = (s / RING_PTS) * Math.PI * 2;
+        const y = FLOOR_Y + 0.05 * Math.sin(3 * a + k * 0.9 + clock * 0.0005) + 0.02 * cur.agit * Math.sin(a * 9 + clock * 0.01);
+        project(r0, a, y);
+        if (s === 0) ctx.moveTo(out[0], out[1]);
+        else ctx.lineTo(out[0], out[1]);
+      }
+    }
+  }
+  // Stroke the pathway between two vertices.
+  const stroke = (a: number, b: number) => {
+    ctx.beginPath();
+    let pen = false;
+    for (let i = Math.max(0, a); i <= Math.min(P - 1, b); i++) {
+      if (pen) ctx.lineTo(sx[i], sy[i]);
+      else ctx.moveTo(sx[i], sy[i]);
+      pen = true;
+    }
+    ctx.stroke();
   };
 
   function draw(now: number) {
-    sinP = Math.sin(phi);
-    cosP = Math.cos(phi);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (backdrop) ctx.drawImage(backdrop, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const maxY = H + 8;
+    const blurTop = H * 0.42; // above this line neurons are drawn out of focus
 
-    // Wireframe arcs
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(143,160,255,0.2)";
-    ctx.beginPath();
-    for (const ring of rings) {
-      let pen = false;
-      for (const v of ring) {
-        project(v);
-        if (out[2] <= 0.02 || out[1] > maxY) {
-          pen = false;
-          continue;
-        }
-        if (pen) ctx.lineTo(out[0], out[1]);
-        else ctx.moveTo(out[0], out[1]);
-        pen = true;
-      }
+    // Broad amber light (fine) and the orange core (crosses; a faint one at rest), under everything
+    if (cur.glow > 0.01) {
+      const D = Math.max(W, H) * 1.1;
+      ctx.globalAlpha = Math.min(1, 0.35 * cur.glow);
+      ctx.drawImage(glowG, cx - D / 2, cy - D / 2.6, D, D / 1.3);
+      ctx.globalAlpha = 1;
     }
+    if (cur.hot > 0.01) {
+      const D = 160 + 460 * cur.hot;
+      ctx.globalAlpha = Math.min(1, cur.hot * 1.1);
+      ctx.drawImage(glowHot, cx - D / 2, cy - D / 2, D, D);
+      ctx.globalAlpha = 1;
+    }
+
+    // The floor: the inner rings take the mood's warmth, the outer ones stay faint
+    const inner = mix(mix(MIST, OR, cur.hot), AM, cur.amber * 0.8);
+    const outer = mix(MIST, AM, cur.amber * 0.7);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = rgba(inner, 0.14 + 0.12 * cur.hot + 0.06 * cur.glow);
+    traceRings(0, 3);
+    ctx.stroke();
+    ctx.strokeStyle = rgba(outer, (0.11 + 0.05 * cur.glow) * (1 - 0.5 * cur.dim));
+    traceRings(3, RINGS);
     ctx.stroke();
 
-    // Surface dots, dimmer towards the limb
-    ctx.fillStyle = "rgba(190,198,222,0.62)";
-    ctx.beginPath();
-    for (const v of dots) {
-      project(v);
-      if (out[2] <= 0.12 || out[1] > maxY) continue;
-      const s = out[2] > 0.4 ? 2.2 : 1.6;
-      ctx.rect(out[0] - s / 2, out[1] - s / 2, s, s);
+    // Neurons: where they are this frame
+    const jt = clock;
+    for (let i = 0; i < count; i++) {
+      let r = spreadR(aR[i]);
+      let a = aT[i];
+      if (cur.agit > 0.005) {
+        r += cur.agit * 0.035 * Math.sin(jt * 0.011 + i * 2.3);
+        a += (cur.agit * 0.05 * Math.sin(jt * 0.008 + i * 1.1)) / Math.max(0.3, r);
+      }
+      aCurR[i] = r;
+      project(r, a, spreadY(aY[i]));
+      ax[i] = out[0];
+      ay[i] = out[1];
+      az[i] = out[2];
     }
-    ctx.fill();
 
-    // The pathway, then the pulse travelling along it
-    for (let i = 0; i < P; i++) {
-      project(pathV[i]);
-      sx[i] = out[0];
-      sy[i] = out[1];
-      sz[i] = out[2];
-    }
-    const stroke = (from: number, to: number) => {
+    // Links, in two strokes: near the core (warm in "crosses") and the rest (quiet in "crosses")
+    ctx.lineWidth = 0.8;
+    for (const pass of [1, 0]) {
       ctx.beginPath();
-      let pen = false;
-      for (let i = Math.max(0, from); i <= Math.min(P - 1, to); i++) {
-        if (sz[i] <= 0.02) {
-          pen = false;
-          continue;
-        }
-        if (pen) ctx.lineTo(sx[i], sy[i]);
-        else ctx.moveTo(sx[i], sy[i]);
-        pen = true;
+      for (let e = 0; e < edges.length; e += 2) {
+        const i = edges[e];
+        const j = edges[e + 1];
+        if (i >= count || j >= count) continue;
+        if ((aInner[i] & aInner[j]) !== pass) continue;
+        ctx.moveTo(ax[i], ay[i]);
+        ctx.lineTo(ax[j], ay[j]);
+      }
+      ctx.strokeStyle = pass
+        ? rgba(inner, 0.26 + 0.3 * cur.hot + 0.1 * cur.glow)
+        : rgba(mix(outer, PERI, cur.cob * 0.35), (0.2 + 0.1 * cur.glow) * (1 - 0.65 * cur.dim));
+      ctx.stroke();
+    }
+
+    // The ring out from the core, and the radius it has reached (neurons near it light up)
+    let wave = -1;
+    if (waveAt) {
+      const t = (now - waveAt) / WAVE_MS;
+      if (t >= 1) waveAt = 0;
+      else wave = Math.max(0, t);
+    }
+    let ringR = -1;
+    let ringEnv = 0;
+    if (wave >= 0) {
+      ringR = 0.08 + 1.8 * (1 - Math.pow(1 - wave, 3));
+      ringEnv = wave < 0.12 ? wave / 0.12 : Math.max(0, (1 - wave) / 0.88);
+    } else if (still && staticWave) {
+      ringR = 0.9;
+      ringEnv = 1;
+    }
+    const wrgb = WAVE_RGB[mood];
+
+    // Neuron dots: smaller and fainter at the back, larger and softer up the screen (out of focus)
+    for (let i = 0; i < count; i++) {
+      const depth = Math.max(0, Math.min(1, (az[i] + 1.6) / 3.2));
+      let rr = 1.1 + 1.5 * depth;
+      let al = 0.45 + 0.5 * depth;
+      const b = ay[i] < blurTop ? 1 - Math.max(0, ay[i]) / blurTop : 0;
+      if (b > 0) {
+        rr *= 1 + 2.2 * b;
+        al *= 1 - 0.7 * b;
+      }
+      let c = MIST;
+      if (aInner[i]) {
+        c = mix(c, OR, cur.hot);
+        al *= 1 + 0.5 * cur.hot;
+      } else al *= 1 - 0.65 * cur.dim;
+      if (cur.amber > 0.005) c = mix(c, aPeri[i] ? PERI : AM, cur.amber * (aPeri[i] ? cur.cob * 0.75 : 0.85));
+      if (ringR > 0 && Math.abs(aCurR[i] - ringR) < 0.14) {
+        const k = ringEnv * (1 - Math.abs(aCurR[i] - ringR) / 0.14);
+        c = mix(c, wrgb, k);
+        rr *= 1 + 0.9 * k;
+        al = Math.min(1, al + 0.5 * k);
+      }
+      ctx.fillStyle = rgba(c, al);
+      ctx.beginPath();
+      ctx.arc(ax[i], ay[i], rr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (ringR > 0 && ringEnv > 0.01) {
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = rgba(wrgb, 0.55 * ringEnv);
+      ctx.beginPath();
+      for (let s = 0; s <= RING_PTS; s++) {
+        project(ringR, (s / RING_PTS) * Math.PI * 2, 0);
+        if (s === 0) ctx.moveTo(out[0], out[1]);
+        else ctx.lineTo(out[0], out[1]);
       }
       ctx.stroke();
-    };
+    }
+
+    // Project the pathway and the lessons
+    for (let i = 0; i < P; i++) {
+      project(spreadR(pR[i]), pT[i], spreadY(pY[i]));
+      sx[i] = out[0];
+      sy[i] = out[1];
+    }
+    for (let i = 0; i < N; i++) {
+      project(spreadR(lR[i]), lT[i], spreadY(lY[i]));
+      px[i] = out[0];
+      py[i] = out[1];
+      pz[i] = out[2];
+    }
+
+    // The pathway: orange at rest, periwinkle in "fine"
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.lineWidth = 1.25;
-    ctx.strokeStyle = "rgba(255,138,76,0.5)";
+    const cob = cur.cob;
+    ctx.strokeStyle = rgba(mix([255, 138, 76], PERI, cob), 0.5 + 0.1 * cob);
     stroke(0, P - 1);
+    if (selected !== null) {
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = "rgba(255,217,160,0.95)";
+      stroke((selected - 1) * PATH_STEPS, selected * PATH_STEPS);
+      stroke(selected * PATH_STEPS, (selected + 1) * PATH_STEPS);
+    }
 
+    // The pulse travelling along the pathway
     let pulse = -1; // 0..1 along the path
     if (pulseAt) {
       const t = (now - pulseAt) / PULSE_MS;
       if (t >= 1) pulseAt = 0;
-      else pulse = still && matchMedia("(prefers-reduced-motion: reduce)").matches ? 2 : t;
+      else pulse = still ? 2 : t;
     }
     if (pulse === 2) {
-      // Reduced motion: the whole pathway lights at once, no travel.
       ctx.lineWidth = 3;
       ctx.strokeStyle = ORANGE;
       stroke(0, P - 1);
@@ -239,30 +451,66 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       stroke(Math.floor(head - P * 0.04), Math.floor(head));
     }
 
-    // Lesson nodes
+    // Lessons: finished ones bright and solid, unfinished ones hollow, the mood's glow on top
     for (let i = 0; i < N; i++) {
-      project(nodeV[i]);
-      px[i] = out[0];
-      py[i] = out[1];
-      pz[i] = out[2];
-      if (out[2] <= 0.03 || out[1] > maxY) continue;
       const gold = i % 4 === 0; // the first lesson of each unit
       const hit = pulse === 2 || (pulse >= 0 && Math.abs(pulse * 1.15 - i / (N - 1)) < 0.07);
       const big = i === selected || i === hovered || i === focused;
-      const r = (gold ? 6 : 4.5) + (big ? 1.5 : 0) + (hit ? 2.5 : 0);
-      const fade = Math.min(1, out[2] * 5);
+      const depth = Math.max(0, Math.min(1, (pz[i] + 1) / 2));
+      const r = ((gold ? 6 : 4.5) + (big ? 1.5 : 0) + (hit ? 2.5 : 0)) * (0.8 + 0.3 * depth);
+      const done = doneArr ? doneArr[i] : null;
+      let fade = 0.55 + 0.45 * depth;
+      if (cur.dim > 0.005 && done !== true) fade *= 1 - 0.25 * cur.dim;
+      const x = px[i];
+      const y = py[i];
+      const gs = r * (hit ? 7 : 5);
       ctx.globalAlpha = fade;
-      const g = r * (hit ? 7 : 5);
-      ctx.drawImage(gold ? glowG : glowO, out[0] - g, out[1] - g, g * 2, g * 2);
-      ctx.fillStyle = gold ? GOLD : ORANGE;
-      ctx.beginPath();
-      ctx.arc(out[0], out[1], r, 0, Math.PI * 2);
-      ctx.fill();
+      if (done !== false) ctx.drawImage(gold ? glowG : glowO, x - gs, y - gs, gs * 2, gs * 2);
+      if (cur.glow > 0.005) {
+        const gg = gs * 1.5;
+        ctx.globalAlpha = fade * cur.glow;
+        ctx.drawImage(glowG, x - gg, y - gg, gg * 2, gg * 2);
+        ctx.globalAlpha = fade;
+      }
+      if (done === true) {
+        ctx.fillStyle = DONE;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(255,255,255,0.4)";
+        ctx.beginPath();
+        ctx.arc(x, y, r + 2.5, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (done === false) {
+        ctx.fillStyle = "rgba(18,22,51,0.85)";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = cur.amber > 0.5 ? "rgba(255,210,122,0.8)" : "rgba(244,246,250,0.6)";
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = gold ? GOLD : ORANGE;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        if (cur.amber > 0.005) {
+          ctx.globalAlpha = fade * cur.amber;
+          ctx.fillStyle = GOLD;
+          ctx.fill();
+          ctx.globalAlpha = fade;
+        }
+      }
       if (i === selected) {
         ctx.lineWidth = 2;
         ctx.strokeStyle = "#f4f6fa";
         ctx.beginPath();
-        ctx.arc(out[0], out[1], r + 4, 0, Math.PI * 2);
+        ctx.arc(x, y, r + 4, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -273,16 +521,29 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
   /* ---------- Tooltip (a DOM element, moved with transform only) ---------- */
   let tipFor: number | null = null;
   const under = (l: number, t: number, r: number, b: number) => covers.some((c) => l < c.r && r > c.l && t < c.b && b > c.t);
+  function setTipText(i: number) {
+    const nd = nodes[i];
+    const head = `${nd.n} · ${nd.concept ?? nd.title}`;
+    if (nd.concept && W >= 360) {
+      const main = document.createElement("span");
+      main.textContent = head;
+      const sub = document.createElement("span");
+      sub.textContent = nd.title;
+      sub.className = "h6-tip-sub";
+      tip.replaceChildren(main, sub);
+    } else {
+      tip.textContent = head;
+    }
+  }
   function placeTip() {
-    // A lesson can carry the label when its node is on the front, on screen and not under the card or the plate.
-    const seen = (k: number) => pz[k] > 0.05 && py[k] < H - 8 && py[k] > 0 && px[k] > 24 && px[k] < W - 24 && !under(px[k] - 6, py[k] - 6, px[k] + 6, py[k] + 6);
+    const seen = (k: number) => py[k] < H - 8 && py[k] > 0 && px[k] > 24 && px[k] < W - 24 && !under(px[k] - 6, py[k] - 6, px[k] + 6, py[k] + 6);
     const asked = hovered ?? focused ?? (touched ? selected : null);
     let i = asked;
     if (i === null && !touched) {
       // The default label: lesson 1.1 while it is in view, otherwise whichever lesson is nearest the front.
       if (seen(0)) i = 0;
       else {
-        let best = 0;
+        let best = -Infinity;
         for (let k = 0; k < N; k++) {
           if (seen(k) && pz[k] > best) {
             best = pz[k];
@@ -291,8 +552,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
         }
       }
     }
-    // A lesson the visitor asked for keeps its label while it is on the front at all (it is then put clear of the card).
-    const ok = i !== null && (seen(i) || (i === asked && pz[i] > 0.05 && py[i] < H && px[i] > 0 && px[i] < W));
+    const ok = i !== null && (seen(i) || (i === asked && py[i] < H && py[i] > 0 && px[i] > 0 && px[i] < W));
     if (!ok || i === null) {
       if (tipFor !== null) {
         tip.dataset.show = "false";
@@ -301,14 +561,13 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       return;
     }
     if (tipFor !== i) {
-      tip.textContent = `${nodes[i].n} \u00b7 ${nodes[i].title}`;
+      setTipText(i);
       tip.dataset.show = "true";
       tipFor = i;
     }
     const tw = tip.offsetWidth;
     const th = tip.offsetHeight;
     const x = Math.max(8, Math.min(W - tw - 8, px[i] - tw / 2));
-    // Under the node if that is clear, else above it, else beside it; never under the card or the plate.
     const fits = (tx: number, ty: number) => tx >= 8 && tx + tw <= W - 8 && ty >= 2 && ty + th <= H - 2 && !under(tx, ty, tx + tw, ty + th);
     const spots: [number, number][] = [
       [x, py[i] + 18],
@@ -316,35 +575,36 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       [px[i] + 16, py[i] - th / 2],
       [px[i] - 16 - tw, py[i] - th / 2],
     ];
-    let spot = spots.find(([tx, ty]) => fits(tx, ty));
+    const spot = spots.find(([tx, ty]) => fits(tx, ty));
     if (!spot) {
-      // No clear spot by the node: the first clear row below whatever covers it.
-      let ty = Math.max(2, py[i] + 18);
-      for (const c of covers) if (x < c.r && x + tw > c.l && ty < c.b && ty + th > c.t) ty = c.b + 6;
-      spot = [x, Math.min(H - th - 2, ty)];
-      if (under(spot[0], spot[1], spot[0] + tw, spot[1] + th)) {
-        tip.dataset.show = "false";
-        tipFor = null;
-        return;
-      }
+      tip.dataset.show = "false";
+      tipFor = null;
+      return;
     }
     tip.style.transform = `translate(${Math.round(spot[0])}px, ${Math.round(spot[1])}px)`;
   }
 
   /* ---------- Loop ---------- */
-  const animating = () => !still || pulseAt !== 0 || bring !== null;
+  const animating = () => !still || pulseAt !== 0 || bring !== null || waveAt !== 0 || moodAt !== 0;
   function frame(now: number) {
     raf = 0;
     if (dead) return;
     const dt = last ? Math.min(64, now - last) : 16;
     last = now;
+    if (!still) clock += dt;
     if (bring) {
       const t = Math.min(1, (now - bring.at) / 700);
-      const e = 1 - Math.pow(1 - t, 3);
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // ease-in-out
       phi = bring.from + (bring.to - bring.from) * e;
       if (t >= 1) bring = null;
     } else if (!still && !dragging && now > idleUntil && hovered === null && focused === null) {
       phi += SPIN * dt;
+    }
+    if (moodAt) {
+      const t = Math.min(1, Math.max(0, (now - moodAt) / MOOD_MS));
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      for (const k of LOOK_KEYS) cur[k] = from[k] + (to[k] - from[k]) * e;
+      if (t >= 1) moodAt = 0;
     }
     draw(now);
     if (animating() && onScreen && !document.hidden) raf = requestAnimationFrame(frame);
@@ -361,78 +621,34 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     if (!w || !h) return;
     W = w;
     H = h;
-    R = Math.max(0.6 * w, 520); // the same circle as .h6-dome::before
     dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    measureCovers();
-    bend();
+    count = w < 560 ? AMBIENT_SMALL : AMBIENT;
+    measure();
     kick();
   }
-  function measureCovers() {
+  // The covers (a label is never put under them) and the core: centred in the open band between the
+  // verdict card and the dock, so the field's heart is never hidden behind the card.
+  function measure() {
     const b = host.getBoundingClientRect();
     covers = [];
-    for (const el of host.parentElement?.querySelectorAll<HTMLElement>("[data-globe-cover]") ?? []) {
+    for (const el of hero.querySelectorAll<HTMLElement>("[data-globe-cover]")) {
       const r = el.getBoundingClientRect();
       if (r.width && r.bottom > b.top && r.top < b.bottom) covers.push({ l: r.left - b.left - 4, t: r.top - b.top - 4, r: r.right - b.left + 4, b: r.bottom - b.top + 4 });
     }
+    const card = hero.querySelector(".lc-card")?.getBoundingClientRect();
+    const dock = hero.querySelector(".h6-strip-in")?.getBoundingClientRect();
+    const top = card ? card.bottom - b.top : H * 0.6;
+    const bottom = dock && dock.top - b.top > top ? dock.top - b.top : H;
+    cx = W / 2;
+    cy = Math.min(H - 40, Math.max(H * 0.45, (top + bottom) / 2));
+    SX = Math.max(W * 0.6, 330);
+    SY = Math.max(H * 0.3, 200);
   }
-  // Bend the photo strip to the disc: thin vertical slices, each hung from the rim at its x. Done
-  // once per size, into a canvas the frame loop only copies.
-  function bend() {
-    if (!strip || !W) return;
-    const c = backdrop ?? document.createElement("canvas");
-    c.width = canvas.width;
-    c.height = canvas.height;
-    const g = c.getContext("2d");
-    if (!g) return;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cy = RIM + R;
-    g.beginPath();
-    g.arc(W / 2, cy, R - 0.5, 0, Math.PI * 2);
-    g.clip();
-    const iw = strip.width;
-    const ih = strip.height;
-    // Wide: the strip spans the width. Narrow: it is as deep as the band of globe in view, so it has faded out by the bottom edge.
-    const drop = R - Math.sqrt(Math.max(0, R * R - (W / 2) * (W / 2)));
-    const depth = W >= 700 ? Math.max(200, (W / iw) * ih) : Math.max(60, H - drop - 4);
-    const k = Math.max(W / iw, depth / ih);
-    const STEP = 3;
-    for (let x = 0; x < W; x += STEP) {
-      const dx = x + STEP / 2 - W / 2;
-      if (Math.abs(dx) >= R) continue;
-      const edge = cy - Math.sqrt(R * R - dx * dx);
-      if (edge > H) continue;
-      const from = Math.max(0, Math.min(iw - STEP / k, (x - W / 2) / k + iw / 2));
-      g.drawImage(strip, from, 0, STEP / k, ih, x, edge - LIMB_ROW * ih * k, STEP + 0.6, ih * k);
-    }
-    backdrop = c;
-  }
-  const photo = new Image();
-  photo.decoding = "async";
-  photo.onload = () => {
-    if (dead) return;
-    // Tint once: the midnight over the photo, light at the rim and solid by the strip's bottom edge, so
-    // the nodes and their labels keep their contrast and the photo ends in the disc's own colour.
-    const c = document.createElement("canvas");
-    c.width = photo.naturalWidth;
-    c.height = photo.naturalHeight;
-    const g = c.getContext("2d");
-    if (!g) return;
-    g.drawImage(photo, 0, 0);
-    const fade = g.createLinearGradient(0, 0, 0, c.height);
-    fade.addColorStop(0, `rgba(${MIDNIGHT},0.12)`);
-    fade.addColorStop(0.3, `rgba(${MIDNIGHT},0.5)`);
-    fade.addColorStop(0.7, `rgba(${MIDNIGHT},0.82)`);
-    fade.addColorStop(1, `rgba(${MIDNIGHT},1)`);
-    g.fillStyle = fade;
-    g.fillRect(0, 0, c.width, c.height);
-    strip = c;
-    bend();
-    kick();
-  };
   const ro = new ResizeObserver(resize);
   ro.observe(host);
+  for (const el of hero.querySelectorAll<HTMLElement>("[data-globe-cover]")) ro.observe(el);
   const io = new IntersectionObserver(([e]) => {
     onScreen = e.isIntersecting;
     if (onScreen) kick();
@@ -447,10 +663,9 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     const x = e.clientX - b.left;
     const y = e.clientY - b.top;
     let best = -1;
-    let bd = 24 * 24;
+    let bd = 22 * 22;
     for (let i = 0; i < N; i++) {
-      if (pz[i] <= 0.03) continue;
-      const d = (px[i] - x) ** 2 + (py[i] - y) ** 2;
+      const d = (px[i] - x) ** 2 + (py[i] - y) ** 2 - pz[i] * 30; // nearer lessons win a tie
       if (d < bd) {
         bd = d;
         best = i;
@@ -482,7 +697,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
         setHover(null);
       }
       if (dragging.moved) {
-        phi = dragging.phi + dx / (R * 0.42);
+        phi = dragging.phi + dx / (SX * 0.55);
         kick();
       }
       return;
@@ -519,22 +734,19 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
   host.addEventListener("pointercancel", onCancel);
 
   resize();
-  photo.src = W * dpr > 1000 ? LIMB.large : LIMB.small;
 
-  // Turn the shortest way so the node sits at the front right: well round to the side on a wide
-  // screen (higher up, so it is in the first screen), nearer the middle on a phone (so it is on it).
+  // Turn the shortest way until the lesson is at the front centre (angle + phi = 0).
   function turnTo(i: number) {
-    const lon = Math.atan2(nodeV[i][0], nodeV[i][2]);
-    const want = rad(W < 700 ? 30 : 68) - lon;
-    const to = phi + Math.atan2(Math.sin(want - phi), Math.cos(want - phi));
-    if (still) phi = to;
-    else bring = { from: phi, to, at: performance.now() };
+    const want = -lT[i];
+    const target = phi + Math.atan2(Math.sin(want - phi), Math.cos(want - phi));
+    if (still) phi = target;
+    else bring = { from: phi, to: target, at: performance.now() };
   }
 
   return {
-    select(i, toView) {
+    select(i, bringIn) {
       selected = i;
-      if (i !== null && toView) {
+      if (i !== null && bringIn) {
         touched = true;
         turnTo(i);
       }
@@ -542,7 +754,6 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     },
     focus(i) {
       focused = i;
-      // Keyboard focus turns the lesson into view, so its label can always be shown.
       if (i !== null) {
         touched = true;
         turnTo(i);
@@ -551,12 +762,39 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     },
     pulse() {
       pulseAt = performance.now();
+      if (still) {
+        staticWave = true;
+        clearTimeout(staticTimer);
+        staticTimer = window.setTimeout(() => {
+          staticWave = false;
+          kick();
+        }, STATIC_WAVE_MS);
+      } else {
+        waveAt = performance.now();
+      }
+      kick();
+    },
+    setMood(m, aiPercent) {
+      const ai = Number.isFinite(aiPercent) ? Math.max(0, Math.min(100, aiPercent)) : 0;
+      mood = m;
+      aimLook(m, ai, to);
+      if (still) {
+        copyLook(to, cur);
+        moodAt = 0;
+      } else {
+        copyLook(cur, from); // blend from wherever the last blend has got to
+        moodAt = performance.now();
+      }
+      kick();
+    },
+    setDone(done) {
+      doneArr = Array.from({ length: N }, (_, i) => done[i] === true);
       kick();
     },
     destroy() {
       dead = true;
-      photo.onload = null;
       cancelAnimationFrame(raf);
+      clearTimeout(staticTimer);
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);

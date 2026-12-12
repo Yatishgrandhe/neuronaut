@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { allLessons, checkLine, isLessonUnlocked, LINE_LABEL, nextLesson, XP, type LineCheck, type ProgressState } from "@neuronaut/core";
 import { countWord, courseStats, lessonIndex, lessonMinutesPhrase } from "../home-sky/content";
 import { buildPlan, GOAL_OPTIONS } from "../onboarding/plan";
 import { useOnboarding, type GoalId } from "../onboarding/store";
 import { Pip } from "../Pip";
 import { useProgress } from "../progress";
-import type { GlobeHandle } from "./globe-engine";
+import { GLOBE_CONCEPTS } from "./globe-concepts";
+import type { GlobeHandle, GlobeMood } from "./globe-engine";
 
 const Count = countWord(courseStats.lessons).replace(/^./, (c) => c.toUpperCase());
 
@@ -24,8 +25,15 @@ const GOAL_PROMPT: Record<GoalId, string> = {
   curious: "What is a neural network?",
 };
 const FALLBACK = checkLine(EXAMPLE) as LineCheck;
-const NODES = allLessons.map((l) => ({ id: l.id, n: lessonIndex[l.id].n, title: l.title }));
+const NODES = allLessons.map((l) => ({ id: l.id, n: lessonIndex[l.id].n, title: l.title, concept: GLOBE_CONCEPTS[l.id]?.concept }));
 const TICKS = [0, 25, 50, 75, 100];
+/** The legend under the dock: what the globe is showing for the card's verdict. */
+const LEGEND: Record<GlobeMood, string> = {
+  fine: "Coach mode: your thinking lights the whole network",
+  depends: "Gray area: check with your teacher",
+  crosses: "Ghostwriter: the AI does the synthesis, your nodes go dark",
+  neutral: "Check a prompt to see where the thinking happens",
+};
 
 /**
  * The best first lesson for a goal: the first lesson of the unit that goal leans on (plan.ts) that
@@ -70,10 +78,16 @@ export function HeroConsole() {
   const input = useRef<HTMLInputElement>(null);
   const exampleAt = useRef(0);
   const cycling = useRef(true);
+  // The globe is lazy, so the latest mood and progress live in refs: the mount callback reads them.
+  const [live, setLive] = useState(false);
+  const cardMood = useRef<{ verdict: GlobeMood; ai: number }>({ verdict: "neutral", ai: 0 });
+  const doneRef = useRef<boolean[]>([]);
 
   const goal = ob.ready ? ob.state.goal : null;
   const started = ready && Object.keys(state.lessons).length > 0;
   const next = started ? nextLesson(state) : undefined;
+  // Completed lessons, in dock order. Empty until progress is ready, so the server render matches.
+  const doneFlags = useMemo(() => NODES.map((n) => ready && !!state.lessons[n.id]), [ready, state.lessons]);
 
   /* ----- What the card shows ----- */
   // Nothing checked yet: the example, or for someone who chose a goal on an earlier visit, that goal's.
@@ -88,23 +102,56 @@ export function HeroConsole() {
   const open = !ready || isLessonUnlocked(state, node.id);
   const verb = next?.id === node.id ? "Continue" : ready && state.lessons[node.id] ? "Open" : "Start";
   const ai = 100 - result.you;
+  // The legend describes what the globe shows: neutral until the globe has mounted, then the card's verdict.
+  // The field stays open (neutral) while the card shows only the built-in example; it takes the
+  // verdict's shape once the visitor checks something of their own (a prompt, a goal or a lesson).
+  const fieldMood: GlobeMood = picked?.text ? result.verdict : "neutral";
+  const legendMood: GlobeMood = live ? fieldMood : "neutral";
 
   /* ----- The subline: unchanged copy, with the returning-visitor variant ----- */
   let lead = (
     <>
-      {Count} lessons, {lessonMinutesPhrase} each. Free, no account — your progress stays in this browser.
+      {Count} lessons, {lessonMinutesPhrase} each. Free, no account. Your progress stays in this browser.
     </>
   );
   if (started && next) {
     const n = lessonIndex[next.id];
     lead = (
       <>
-        Welcome back. You&rsquo;re on {n.n} {n.title} — {n.minutes} minutes.
+        Welcome back. You&rsquo;re on {n.n}, {n.title} ({n.minutes} minutes).
       </>
     );
   } else if (started) {
     lead = <>Welcome back. You&rsquo;ve finished all {countWord(allLessons.length)} lessons. Review keeps them fresh.</>;
   }
+
+  /* ----- Actions shared with the globe (stable: they only touch setters and refs) ----- */
+  // Checks a request and shows it in the card, with the mood and a pulse. Mood goes first, so the
+  // pulse that follows already takes the new colour.
+  const run = useCallback((value: string, by: "check" | "goal" | "globe", lesson?: string) => {
+    const r = checkLine(value);
+    if (!r) return;
+    setPicked({ text: value.trim(), lesson: lesson ?? r.lesson, by });
+    engine.current?.setMood(r.verdict, 100 - r.you);
+    engine.current?.pulse();
+  }, []);
+  // Shows a lesson in the card. A lesson with a concept prompt also loads that prompt and checks it,
+  // so the card, the legend and the globe all move to it. Focus is never moved here.
+  const pick = useCallback(
+    (i: number, bring: boolean) => {
+      selRef.current = i;
+      const id = NODES[i].id;
+      const prompt = GLOBE_CONCEPTS[id]?.prompt;
+      if (prompt && checkLine(prompt)) {
+        setText(prompt);
+        run(prompt, "globe", id);
+      } else {
+        setPicked((p) => ({ text: p?.text ?? null, lesson: id, by: "globe" }));
+      }
+      engine.current?.select(i, bring);
+    },
+    [run],
+  );
 
   /* ----- The globe: loaded after first paint, when the browser is idle and the dome is in view ----- */
   useEffect(() => {
@@ -122,8 +169,11 @@ export function HeroConsole() {
         if (off) return;
         const h = m.mountGlobe(host, cv, tipEl, NODES, { hover: setPreview, select: (i) => pick(i, false) }, still);
         engine.current = h;
+        h.setMood(cardMood.current.verdict, cardMood.current.ai);
+        h.setDone(doneRef.current);
         h.select(selRef.current, false);
         host.dataset.ready = "true";
+        setLive(true);
       });
     };
     const whenIdle = () => {
@@ -147,8 +197,8 @@ export function HeroConsole() {
       engine.current?.destroy();
       engine.current = null;
     };
-    // `pick` only calls state setters and refs: mounting once is right.
-  }, []);
+    // `pick` is stable (useCallback over setters and refs), so mounting once is right.
+  }, [pick]);
 
   // The placeholder offers a different example every 3 s while the box is empty and has never been
   // focused. It writes the attribute directly (no render), and never runs under reduced motion.
@@ -171,18 +221,19 @@ export function HeroConsole() {
     engine.current?.select(selected, true);
   }, [selected]);
 
+  // Whenever the card's verdict or AI share changes, the globe takes the new mood. Runs after mount too.
+  useEffect(() => {
+    cardMood.current = { verdict: fieldMood, ai };
+    engine.current?.setMood(fieldMood, ai);
+  }, [fieldMood, ai]);
+
+  // Completed lessons go to the globe whenever progress changes.
+  useEffect(() => {
+    doneRef.current = doneFlags;
+    engine.current?.setDone(doneFlags);
+  }, [doneFlags]);
+
   /* ----- Actions ----- */
-  function pick(i: number, bring: boolean) {
-    selRef.current = i;
-    setPicked((p) => ({ text: p?.text ?? null, lesson: NODES[i].id, by: "globe" }));
-    engine.current?.select(i, bring);
-  }
-  const run = (value: string, by: "check" | "goal", lesson?: string) => {
-    const r = checkLine(value);
-    if (!r) return;
-    setPicked({ text: value.trim(), lesson: lesson ?? r.lesson, by });
-    engine.current?.pulse();
-  };
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     // An empty box checks the example the placeholder is offering.
@@ -222,7 +273,7 @@ export function HeroConsole() {
       <div className="w6 h6-col">
         <p className="t6-lead h6-lead">{lead}</p>
 
-        <form className="lc-bar" onSubmit={onSubmit} aria-label="Line check">
+        <form className="lc-bar" onSubmit={onSubmit} aria-label="Line check" data-globe-cover="">
           <span className="lc-pip" aria-hidden="true">
             <Pip size={32} />
           </span>
@@ -251,7 +302,7 @@ export function HeroConsole() {
           </button>
         </form>
 
-        <div className="h6-chips" role="radiogroup" aria-label="What brings you here?">
+        <div className="h6-chips" role="radiogroup" aria-label="What brings you here?" data-globe-cover="">
           {GOAL_OPTIONS.map((o, i) => (
             <button
               key={o.id}
@@ -325,7 +376,7 @@ export function HeroConsole() {
             <div className="lc-lesson">
               <p className="lc-lesson-t">
                 <span className="t6-meta">
-                  <span className="lc-from">{preview !== null || picked?.by === "globe" ? "On the globe" : "Covered in"} · </span>Lesson <span className="num">{info.n}</span> · <span className="num">{info.minutes}</span> min
+                  <span className="lc-from">{preview !== null || picked?.by === "globe" ? "In the field" : "Covered in"} · </span>Lesson <span className="num">{info.n}</span> · <span className="num">{info.minutes}</span> min
                 </span>
                 <strong>{info.title}</strong>
               </p>
@@ -352,10 +403,14 @@ export function HeroConsole() {
           <div className="h6-strip-in" data-globe-cover="">
             <p className="h6-hint">
               <span className="h6-hint-mouse">Drag</span>
-              <span className="h6-hint-touch">Swipe</span> globe to explore all {NODES.length} lessons · <span className="h6-hint-mouse">Click</span>
+              <span className="h6-hint-touch">Swipe</span> the field to explore all {NODES.length} lessons · <span className="h6-hint-mouse">Click</span>
               <span className="h6-hint-touch">Tap</span> a node to preview
             </p>
-            <div className="h6-nodes" role="toolbar" aria-label="Lessons on the globe" aria-describedby="h6-strip-d">
+            <p className="h6-legend" data-mood={legendMood}>
+              <span className="h6-legend-dot" aria-hidden="true" />
+              {LEGEND[legendMood]}
+            </p>
+            <div className="h6-nodes" role="toolbar" aria-label="Lessons in the field" aria-describedby="h6-strip-d">
               {NODES.map((n, i) => (
                 <button
                   key={n.id}
@@ -365,7 +420,8 @@ export function HeroConsole() {
                   type="button"
                   className="h6-node num"
                   data-gold={i % 4 === 0 || undefined}
-                  aria-label={`${n.n} ${n.title}`}
+                  data-done={doneFlags[i] ? "true" : undefined}
+                  aria-label={n.concept ? `${n.n}, ${n.concept}: ${n.title}` : `${n.n}: ${n.title}`}
                   aria-pressed={i === selected}
                   tabIndex={i === nodeStop ? 0 : -1}
                   onClick={() => pick(i, true)}
@@ -379,15 +435,24 @@ export function HeroConsole() {
                     setPreview(null);
                     engine.current?.focus(null);
                   }}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && setPreview(i)}
-                  onPointerLeave={(e) => e.pointerType === "mouse" && document.activeElement !== e.currentTarget && setPreview(null)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== "mouse") return;
+                    setPreview(i);
+                    engine.current?.focus(i); // the field turns that lesson to the front
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType !== "mouse" || document.activeElement === e.currentTarget) return;
+                    setPreview(null);
+                    engine.current?.focus(null);
+                  }}
                 >
                   {n.n}
+                  {n.concept && <span className="h6-node-c">{n.concept}</span>}
                 </button>
               ))}
             </div>
             <span id="h6-strip-d" className="visually-hidden">
-              The twelve lessons on the globe. Arrow keys move between them; choosing one shows it in the result card.
+              The twelve lessons in the field. Arrow keys move between them; choosing one shows it in the result card.
             </span>
           </div>
         </div>
