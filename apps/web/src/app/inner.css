@@ -1,0 +1,143 @@
+/* Every route in the homepage's look (DESIGN.md v6.3). Loaded last, so it re-themes the older
+   notebook primitives (globals.css, site.css, study.css...) without touching each screen:
+   - the tokens those screens read are pointed at the v6 palette, type and radii;
+   - buttons become the homepage's pills (Pip orange with an ink label, no lip);
+   - sheets and panels become 16px hairline cards and mist blocks (no quad rule, no hard shadow);
+   - each page's own header becomes a full-bleed midnight band, the hero's scene in small: grain, a
+     soft Pip-orange light and a faint constellation, white serif headline, muted lede. The navbar
+     goes dark over it (nav.css). The homepage and lesson pages keep their own .v6 rules, which are
+     more specific than anything here. */
+
+:root {
+  /* Surfaces */
+  --paper: #ffffff;
+  --sheet: #ffffff;
+  --grid: transparent;
+  --ruled: transparent;
+  --margin: transparent;
+  --panel: var(--v6-sand);
+  --panel-warm: var(--v6-tint);
+  --paper-2: var(--v6-sand);
+  --fill: var(--v6-sand);
+  --pip-tint: var(--v6-tint);
+  /* Text and edges */
+  --graphite: var(--v6-muted);
+  --edge-ink: var(--v6-line-2);
+  --rule: var(--v6-line);
+  --rule-strong: var(--v6-line-2);
+  --line: var(--v6-line);
+  --edge: var(--v6-line-2);
+  /* Blue is for focus and "selected" only; links are ink */
+  --ballpoint: #2b3fd6;
+  --ballpoint-deep: #1f2fb0;
+  --ballpoint-tint: #eef1fd;
+  --link: var(--v6-ink);
+  /* Dark bands are midnight */
+  --m1: var(--v6-dark);
+  --night: var(--v6-dark);
+  --night-2: var(--v6-dark-2);
+  /* Type: the homepage's serif for headings, Plex for everything else */
+  --font-head: var(--v6-serif);
+  --font-text: var(--v6-sans);
+  --font-display: var(--v6-sans);
+  --font-ui: var(--v6-sans);
+  --font-body: var(--v6-sans);
+  /* Shape: 16px cards, 12px controls, no hard drop edges */
+  --r-sheet: 16px;
+  --r-card: 16px;
+  --r-xl: 16px;
+  --r-btn: 12px;
+  --r-sm: 10px;
+  --r-inner: 10px;
+  --sh-sheet: none;
+  --sh-1: none;
+  --sh-2: none;
+  --sh-3: none;
+  --shadow-float: 0 12px 32px rgb(18 22 51 / 0.1);
+}
+
+body { font-family: var(--v6-sans); color: var(--v6-ink); }
+::selection { background: var(--v6-tint); color: var(--v6-ink); }
+a, .link { color: var(--v6-ink); }
+.link, .btn-secondary, .chev-link { text-decoration-color: rgb(20 23 28 / 0.35); }
+.link:hover, .btn-secondary:hover, .chev-link:hover { text-decoration-color: #ff5a1f; }
+.btn-secondary, .chev-link { color: var(--v6-ink); font: 500 1rem var(--v6-sans); }
+
+/* Headings: serif h1/h2 like the homepage, sans h3/h4 */
+h1, h2, .t-display, .t-h2, .section-h { font-family: var(--v6-serif); font-weight: 500; letter-spacing: -0.02em; }
+h3, h4, .t-h3 { font-family: var(--v6-sans); font-weight: 600; letter-spacing: -0.01em; }
+.lede, .t-lead, .section-sub { color: var(--v6-muted); }
+
+/* ----- Buttons: the homepage's pills ----- */
+.btn {
+  --lip: 0px;
+  border: 0; border-radius: 999px; min-height: 44px; padding: 11px 22px;
+  font: 600 1rem/1.2 var(--v6-sans);
+  box-shadow: 0 1px 2px rgb(18 22 51 / 0.14);
+  transition: transform 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.btn:active { transform: scale(0.98); box-shadow: 0 1px 2px rgb(18 22 51 / 0.14); }
+.btn-primary, .btn-spark, .btn-blue { --b: #ff5a1f; --f: var(--v6-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover, .btn-spark:hover, .btn-blue:hover { background: #ff6d36; }
+  .btn-ghost:hover, .btn-inverse:hover, .btn-white:hover { background: var(--v6-sand); }
+  .btn-dark:hover { background: #2a2f38; }
+}
+.btn-ghost, .btn-inverse, .btn-white { --b: #fff; --f: var(--v6-ink); box-shadow: inset 0 0 0 1px var(--v6-line-2), 0 1px 2px rgb(18 22 51 / 0.06); }
+.btn-dark { --b: var(--v6-ink); --f: #fff; }
+.btn.on-dark { border: 0; }
+.btn:disabled, .btn[aria-disabled="true"] { --b: var(--v6-sand); --f: var(--v6-muted); box-shadow: none; transform: none; }
+.btn-sm { min-height: 40px; padding: 8px 16px; font-size: 0.9375rem; }
+.btn-lg { min-height: 52px; padding: 14px 26px; font-size: 1.0625rem; }
+
+/* ----- Cards and blocks ----- */
+.sheet { background-image: none; border: 1px solid var(--v6-line); box-shadow: none; }
+.panel { border: 0; background: var(--v6-sand); border-radius: 16px; }
+.band { background: var(--v6-dark); }
+
+/* ----- Page header bands ----- */
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) {
+  position: relative; isolation: isolate; color: #fff;
+  padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(36px, 5vw, 56px); margin-bottom: clamp(32px, 4vw, 48px);
+}
+/* The scene: a box 100vw wider than the header on each side (the page clips sideways), so the band is
+   full bleed whatever the header's own width or alignment. */
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero)::before {
+  content: ""; position: absolute; z-index: -1; inset: -1px -100vw 0; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 40% 90% at 62% 100%, rgb(255 90 31 / 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 120% at 50% 0%, rgb(29 34 80 / 0.7), transparent),
+    var(--v6-dark);
+}
+/* A faint constellation, the homepage's field at rest. */
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero)::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 -100vw; pointer-events: none; opacity: 0.55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260'%3E%3Cg stroke='%23aeb6cc' stroke-opacity='.22' stroke-width='.8' fill='none'%3E%3Cpath d='M18 40L96 78L170 32L252 96L330 54L404 110M96 78L120 168L210 150L252 96M210 150L300 214L384 186L404 110M120 168L40 222M300 214L330 54'/%3E%3C/g%3E%3Cg fill='%23aeb6cc'%3E%3Ccircle cx='18' cy='40' r='1.6'/%3E%3Ccircle cx='96' cy='78' r='2'/%3E%3Ccircle cx='170' cy='32' r='1.4'/%3E%3Ccircle cx='252' cy='96' r='2.2'/%3E%3Ccircle cx='330' cy='54' r='1.6'/%3E%3Ccircle cx='404' cy='110' r='1.8'/%3E%3Ccircle cx='120' cy='168' r='1.6'/%3E%3Ccircle cx='210' cy='150' r='2'/%3E%3Ccircle cx='300' cy='214' r='1.6'/%3E%3Ccircle cx='384' cy='186' r='1.4'/%3E%3Ccircle cx='40' cy='222' r='1.4'/%3E%3C/g%3E%3Ccircle cx='252' cy='96' r='3' fill='%23ff5a1f' fill-opacity='.85'/%3E%3C/svg%3E") 0 0 / 420px 260px repeat;
+  -webkit-mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.25)); mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.25));
+}
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) :is(h1, h2) {
+  color: #fff; font-family: var(--v6-serif); font-weight: 500; letter-spacing: -0.022em; line-height: 1.05;
+}
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) h1 { font-size: clamp(2.5rem, 1.7rem + 3.2vw, 4rem); }
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) :is(p, li, dd, dt, .lede, .t-lead, .t-caption, .today-sub) { color: var(--v6-on-dark-muted); }
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) :is(strong, b) { color: #fff; }
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) a:not(.btn) { color: #fff; text-decoration-color: rgb(255 255 255 / 0.4); }
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) .back-link { color: var(--v6-on-dark-muted); }
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) .back-link:hover { color: #fff; }
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) :focus-visible { outline-color: var(--v6-accent-on-dark); }
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) .btn-secondary,
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) .chev-link { color: #fff; text-decoration-color: rgb(255 255 255 / 0.4); }
+
+/* Ask Pip: the consent and the empty chat open with a band too; the band takes the place of the top padding. */
+.tutor-consent, .tutor-log:has(> .tutor-empty) { padding-top: 0; }
+.tutor-head { justify-items: start; width: 100%; margin-bottom: 8px; }
+.tutor-empty .suggestions button { border-radius: 999px; }
+
+/* The not-found page */
+.not-found { padding-bottom: 96px; }
+.not-found-links { display: flex; flex-wrap: wrap; gap: 12px; }
+/* A page wrapper with its own top padding starts straight at its band instead. */
+:is(.prose, .doc, .study, .review-page, .dash, .learn-page):has(> :is(.page-head, .doc-head, .study-head):first-child) { padding-top: 0; }
+/* Captions inside a band keep AA contrast on midnight */
+:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) :is(figcaption, .taped-cap, .taped-credit) { color: var(--v6-on-dark-muted); opacity: 1; }

@@ -11,7 +11,7 @@
 .pl-day:first-child { border-left: 0; }
 .pl-name { font: 700 1rem/1.5 var(--font-text); }
 .pl-slips { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; justify-items: start; }
-.pl-slip { display: inline-block; width: fit-content; padding: 2px 6px; border: 1.5px solid var(--ink); background: var(--sheet); font: 700 0.9375rem/1.3 var(--font-text); font-variant-numeric: tabular-nums; transform: rotate(-3deg); }
+.pl-slip { display: inline-block; width: fit-content; padding: 2px 6px; border: 1px solid var(--v6-line-2); background: var(--sheet); font: 700 0.9375rem/1.3 var(--font-text); font-variant-numeric: tabular-nums; transform: rotate(-3deg); }
 .pl-slips li:nth-child(even), .pl-day:nth-child(even) .pl-slip:first-child { transform: rotate(2deg); }
 @media (min-width: 768px) {
   .pl-sheet { --sheet-margin: 56px; padding: 24px 24px 24px calc(var(--sheet-margin) + 12px); }

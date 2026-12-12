@@ -331,28 +331,28 @@ body .hd .hd-row.w6 {
   }
 }
 
-/* ---------- Over the dark hero (home page only, v6.2) ----------
+/* ---------- Over a dark band: the home hero and every page's header band (v6.2, v6.3) ----------
    The home hero is a midnight scene that runs up under the bar, so on that page the bar is midnight at
    the top (fading out as it becomes a capsule), its text is light, and the capsule is dark frosted glass.
    The mobile sheet is unchanged (solid white, ink text). */
-body:has(.h6-hero) .hd {
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd {
   background: rgb(18 22 51 / calc(1 - var(--hd-p)));
   color: var(--v6-on-dark);
 }
-body:has(.h6-hero) .hd .hd-shell {
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-shell {
   background: rgb(29 34 80 / calc(0.8 * var(--hd-p)));
   border-color: rgb(255 255 255 / calc(0.12 * var(--hd-p)));
   box-shadow: 0 8px 32px rgb(0 0 0 / calc(0.35 * var(--hd-p)));
 }
-body:has(.h6-hero) .hd .hd-brand .wordmark-text { color: #fff; }
-body:has(.h6-hero) .hd .hd-nav .hd-link,
-body:has(.h6-hero) .hd .hd-plan { color: rgb(244 246 250 / 0.74); }
-body:has(.h6-hero) .hd .hd-nav .hd-link[aria-current="page"] { color: #fff; }
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-brand .wordmark-text { color: #fff; }
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link,
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-plan { color: rgb(244 246 250 / 0.74); }
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link[aria-current="page"] { color: #fff; }
 @media (hover: hover) {
-  body:has(.h6-hero) .hd .hd-nav .hd-link:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
-  body:has(.h6-hero) .hd .hd-plan:hover { color: #fff; }
+  body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
+  body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-plan:hover { color: #fff; }
 }
-body:has(.h6-hero) .hd .hd-menu { color: #fff; }
-body:has(.h6-hero) .hd :focus-visible,
-body:has(.h6-hero) .hd .hd-nav .hd-link:focus-visible,
-body:has(.h6-hero) .hd .hd-plan:focus-visible { outline-color: var(--v6-accent-on-dark); }
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-menu { color: #fff; }
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd :focus-visible,
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link:focus-visible,
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-plan:focus-visible { outline-color: var(--v6-accent-on-dark); }

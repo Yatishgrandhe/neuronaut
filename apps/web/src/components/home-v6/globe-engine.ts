@@ -171,10 +171,10 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       }
     }
   }
-  // Lessons: a spiral out from the core, in lesson order, close to the core's plane.
-  const lR = Float32Array.from(nodes, (_, i) => 0.3 + (0.52 * i) / Math.max(1, N - 1));
-  const lT = Float32Array.from(nodes, (_, i) => rad(i * 49));
-  const lY = Float32Array.from(nodes, (_, i) => 0.07 * Math.sin(i * 1.3));
+  // Lessons: evenly round one orbit about the core (radius 1 in orbit units), in lesson order.
+  const lR = Float32Array.from(nodes, () => 1);
+  const lT = Float32Array.from(nodes, (_, i) => (i * Math.PI * 2) / Math.max(1, N));
+  const lY = Float32Array.from(nodes, () => 0);
   // The pathway between consecutive lessons, interpolated round the spiral. Lesson k is vertex k * PATH_STEPS.
   const pR: number[] = [];
   const pT: number[] = [];
@@ -198,6 +198,10 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
   let H = 0;
   let SX = 1; // screen scale across
   let SY = 1; // screen scale down
+  // The orbit: an ellipse centred under the card. OX is its half-width, OH its half-height (px).
+  let OX = 1;
+  let OH = 1;
+  let oy = 0; // its centre (host px); the core sits here too
   let cx = 0; // the core on screen (host px)
   let cy = 0;
   let dpr = 1;
@@ -253,6 +257,17 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     out[1] = cy + yy * SY * f;
     out[2] = d;
   };
+  // The orbit's own projection: a tilted ellipse with a little perspective. `lift` moves a point down (px).
+  const projectOrbit = (r: number, a: number, lift = 0) => {
+    const t = a + phi;
+    const d = r * Math.cos(t); // 1 = front
+    const f = 1 / (1 - Math.max(-2.5, Math.min(2.5, d)) * 0.12);
+    out[0] = cx + r * Math.sin(t) * OX * f;
+    out[1] = oy + (d * OH + lift) * f;
+    out[2] = d;
+  };
+  // The orbit only opens out a little in "fine" (so it stays clear of the dock), and pulls in fully in "crosses".
+  const orbitR = (r: number) => r * (cur.spread > 1 ? 1 + (cur.spread - 1) * 0.35 : cur.spread);
   // Where a radius and a height go for the current shape: pulled in (or opened out) about the core.
   const spreadR = (r: number) => r * cur.spread;
   const spreadY = (y: number) => y * (0.35 + 0.65 * cur.spread);
@@ -261,11 +276,11 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
   function traceRings(fromK: number, toK: number) {
     ctx.beginPath();
     for (let k = fromK; k < toK; k++) {
-      const r0 = spreadR(0.3 + k * 0.2);
+      const r0 = orbitR(0.5 + k * 0.3);
       for (let s = 0; s <= RING_PTS; s++) {
         const a = (s / RING_PTS) * Math.PI * 2;
-        const y = FLOOR_Y + 0.05 * Math.sin(3 * a + k * 0.9 + clock * 0.0005) + 0.02 * cur.agit * Math.sin(a * 9 + clock * 0.01);
-        project(r0, a, y);
+        const lift = OH * (FLOOR_Y * 0.5 + 0.08 * Math.sin(3 * a + k * 0.9 + clock * 0.0005) + 0.04 * cur.agit * Math.sin(a * 9 + clock * 0.01));
+        projectOrbit(r0, a, lift);
         if (s === 0) ctx.moveTo(out[0], out[1]);
         else ctx.lineTo(out[0], out[1]);
       }
@@ -398,7 +413,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       ctx.strokeStyle = rgba(wrgb, 0.55 * ringEnv);
       ctx.beginPath();
       for (let s = 0; s <= RING_PTS; s++) {
-        project(ringR, (s / RING_PTS) * Math.PI * 2, 0);
+        projectOrbit(ringR, (s / RING_PTS) * Math.PI * 2);
         if (s === 0) ctx.moveTo(out[0], out[1]);
         else ctx.lineTo(out[0], out[1]);
       }
@@ -407,21 +422,32 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
 
     // Project the pathway and the lessons
     for (let i = 0; i < P; i++) {
-      project(spreadR(pR[i]), pT[i], spreadY(pY[i]));
+      projectOrbit(orbitR(pR[i]), pT[i], pY[i]);
       sx[i] = out[0];
       sy[i] = out[1];
     }
     for (let i = 0; i < N; i++) {
-      project(spreadR(lR[i]), lT[i], spreadY(lY[i]));
+      projectOrbit(orbitR(lR[i]), lT[i], lY[i]);
       px[i] = out[0];
       py[i] = out[1];
       pz[i] = out[2];
     }
 
+    // The orbit's track: one faint full ellipse, so the twelve read as a single ring
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = rgba(mix(MIST, AM, cur.amber * 0.6), 0.22);
+    ctx.beginPath();
+    for (let s = 0; s <= RING_PTS; s++) {
+      projectOrbit(orbitR(1), (s / RING_PTS) * Math.PI * 2);
+      if (s === 0) ctx.moveTo(out[0], out[1]);
+      else ctx.lineTo(out[0], out[1]);
+    }
+    ctx.stroke();
+
     // The pathway: orange at rest, periwinkle in "fine"
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 1.5;
     const cob = cur.cob;
     ctx.strokeStyle = rgba(mix([255, 138, 76], PERI, cob), 0.5 + 0.1 * cob);
     stroke(0, P - 1);
@@ -492,7 +518,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       const hit = pulse === 2 || (pulse >= 0 && Math.abs(pulse * 1.15 - i / (N - 1)) < 0.07);
       const big = i === selected || i === hovered || i === focused;
       const depth = Math.max(0, Math.min(1, (pz[i] + 1) / 2));
-      const r = ((gold ? 6 : 4.5) + (big ? 1.5 : 0) + (hit ? 2.5 : 0)) * (0.8 + 0.3 * depth);
+      const r = ((gold ? 6.5 : 5) + (big ? 1.5 : 0) + (hit ? 2.5 : 0)) * (0.7 + 0.5 * depth);
       const done = doneArr ? doneArr[i] : null;
       let fade = 0.35 + 0.65 * depth;
       if (cur.dim > 0.005 && done !== true) fade *= 1 - 0.25 * cur.dim;
@@ -606,8 +632,9 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     const fits = (tx: number, ty: number) => tx >= 8 && tx + tw <= W - 8 && ty >= 2 && ty + th <= H - 2 && !under(tx, ty, tx + tw, ty + th);
     const below: [number, number] = [x, py[i] + 18];
     const above: [number, number] = [x, py[i] - 18 - th];
-    const right: [number, number] = [px[i] + 18, py[i] - th / 2];
-    const left: [number, number] = [px[i] - 18 - tw, py[i] - th / 2];
+    // Beside the node and a little below it, clear of the orbit's line (which rises away from the front).
+    const right: [number, number] = [px[i] + 16, py[i] + 4];
+    const left: [number, number] = [px[i] - 16 - tw, py[i] + 4];
     // The beam comes down onto the card's lesson from above, so its label goes beside it.
     const spots = i === selected && beamFrom ? [right, left, below, above] : [below, above, right, left];
     const spot = spots.find(([tx, ty]) => fits(tx, ty));
@@ -678,9 +705,17 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     beamFrom = card ? { x: card.left + card.width / 2 - b.left, y: card.bottom - b.top } : null;
     const bottom = dock && dock.top - b.top > top ? dock.top - b.top : H;
     cx = W / 2;
-    cy = Math.min(H - 40, Math.max(H * 0.45, (top + bottom) / 2));
     SX = Math.max(W * 0.6, 330);
     SY = Math.max(H * 0.3, 200);
+    // The orbit fills the open band between the card and the dock: its front rides just above the
+    // dock, its back tucks up behind the card's lower edge, and it is never wider than ~960px.
+    OX = Math.min(W < 700 ? W * 0.42 : W * 0.33, 480);
+    const band = Math.max(40, bottom - top);
+    OH = Math.max(36, Math.min(OX * 0.24, band * 0.5 + 56));
+    // (the front is drawn OH * 1.14 below the centre, after perspective; 44px leaves room for its label beside it)
+    const gap = band < 120 ? 28 : 44; // short screens: the front rides a little nearer the dock, so it clears the card
+    oy = Math.min(H - 36 - OH * 1.14, bottom - gap - OH * 1.14);
+    cy = oy;
   }
   const ro = new ResizeObserver(resize);
   ro.observe(host);
@@ -733,7 +768,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
         setHover(null);
       }
       if (dragging.moved) {
-        phi = dragging.phi + dx / (SX * 0.55);
+        phi = dragging.phi + dx / (OX * 0.9);
         kick();
       }
       return;

@@ -8,11 +8,13 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <article className="wrap prose">
-      <h1>Privacy</h1>
-      <p className="lede">
-        Short version: lessons and progress stay on your device. The one thing that leaves it is what you type into Ask Pip,
-        which is sent to Anthropic&rsquo;s Claude to write the answer. Neuronaut is for students aged 13 and up.
-      </p>
+      <header className="doc-head">
+        <h1>Privacy</h1>
+        <p className="lede">
+          Short version: lessons and progress stay on your device. The one thing that leaves it is what you type into Ask Pip,
+          which is sent to Anthropic&rsquo;s Claude to write the answer. Neuronaut is for students aged 13 and up.
+        </p>
+      </header>
       <h2>What we store</h2>
       <p>
         Your lesson progress (XP, streak, completed lessons, badges and review schedule) is saved in your own browser&rsquo;s

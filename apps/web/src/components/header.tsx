@@ -33,7 +33,8 @@ function MenuStats() {
 }
 
 /** Routes drawn in v6 from top to bottom (DESIGN.md "v6"). Every other page keeps its v4 body under the v6 header. */
-const isV6 = (path: string) => path === "/" || path === "/styleguide" || path.startsWith("/lesson/");
+// Every route now wears the v6 system (DESIGN.md v6.3): no ruled paper, the v6 header row.
+const isV6 = (path: string) => path.length > 0;
 
 /**
  * The site header (v6): a sticky, full-width 68px bar. As the page scrolls it morphs into a floating

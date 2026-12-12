@@ -14,6 +14,7 @@ import "./chrome.css";
 import "./v5.css";
 import "./v6.css";
 import "./nav.css";
+import "./inner.css";
 
 // v6 (home, lessons, /styleguide, and the header and footer on every page): Source Serif 4 for the
 // wordmark and h1/h2, IBM Plex Sans for everything else. Both are variable in weight only (one small

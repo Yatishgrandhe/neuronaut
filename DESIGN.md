@@ -855,3 +855,18 @@ of the field are smaller and dimmer. An 80px band under the hero fades midnight 
 Navbar capsule settles at 920px, links 14px, a little denser once scrolled; the CTA pill keeps a faint
 inner highlight. The brief's obsidian, warm-charcoal, terracotta, cream, stone, emerald and indigo were
 mapped to midnight, Pip orange, white, mist, gold and periwinkle.
+
+## v6.3 every route in the homepage's look (owner request 2026-12-11)
+
+- **All routes are v6** (`header.tsx`): no ruled paper or margin line anywhere; the v6 header row.
+- **`app/inner.css`** (loaded last) re-themes the older notebook primitives rather than rewriting each
+  screen: the legacy tokens point at the v6 palette, fonts (Source Serif headings, Plex text) and radii
+  (16px cards, 12px controls, no hard drop edges); `.btn` is the homepage pill (Pip orange with an ink
+  label, no lip; white pill with a hairline for ghost buttons); `.sheet` loses its quad rule and margin
+  line; `.panel` is a mist block; 2px ink rules became hairlines; quote bars are Pip orange.
+- **Header bands.** Each page's own header (`.page-head`, `.doc-head`, `.about-hero`, `.study-head`,
+  `.module-hero`, and the Ask Pip screens) is a full-bleed midnight band: the hero's grain and soft
+  orange light, a faint constellation, white serif headline, muted lede, light links and captions. The
+  navbar is dark over it (nav.css), exactly as over the home hero. The homepage and lesson pages keep
+  their own `.v6` rules.
+- **Not found.** A real 404 page (`app/not-found.tsx`) with the band and two ways back.

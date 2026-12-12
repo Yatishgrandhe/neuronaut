@@ -1,7 +1,7 @@
 /* The syllabus (DESIGN.md "SyllabusRow"): a textbook table of contents. Per unit, a label column
    (sticky on desktop) and rows of [lesson no. | title + outcome | minutes | status]. Thin ink
    rules, no cards. Shared by the home page (components/home-v4/syllabus.tsx) and /learn. */
-.sy-unit { padding: 20px 0 40px; border-top: 2px solid var(--ink); }
+.sy-unit { padding: 20px 0 40px; border-top: 1px solid var(--v6-line-2); }
 .sy-unit-n { display: block; font: 800 clamp(2.5rem, 2rem + 2vw, 3.5rem)/1 var(--font-head); letter-spacing: -0.02em; }
 .sy-unit-t { display: block; margin-top: 8px; font: 700 1.5rem/1.2 var(--font-head); letter-spacing: -0.01em; }
 .sy-unit-d { margin-top: 10px; max-width: 28.5em; color: var(--graphite); }

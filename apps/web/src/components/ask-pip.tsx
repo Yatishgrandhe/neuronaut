@@ -47,11 +47,13 @@ export function AskPip() {
   if (!consented) {
     return (
       <div className="wrap-narrow tutor-consent">
-        <PipSticker pose="happy" size={96} />
-        <h1>Ask Pip</h1>
-        <p className="lede">
-          Pip is an AI tutor that answers questions about the lessons. Before you start, here&rsquo;s how it works:
-        </p>
+        <header className="page-head tutor-head">
+          <PipSticker pose="happy" size={96} />
+          <h1>Ask Pip</h1>
+          <p className="lede">
+            Pip is an AI tutor that answers questions about the lessons. Before you start, here&rsquo;s how it works:
+          </p>
+        </header>
         <ConsentList />
         <button
           type="button"
@@ -76,9 +78,11 @@ export function AskPip() {
       <div className="wrap-narrow tutor-log" aria-live="polite" aria-busy={busy}>
         {turns.length === 0 ? (
           <div className="tutor-empty">
-            <PipSticker pose="idle" size={88} />
-            <h1>What do you want to know?</h1>
-            {lesson && <p className="tutor-context">Asking about: {lesson.title}</p>}
+            <header className="page-head tutor-head">
+              <PipSticker pose="idle" size={88} />
+              <h1>What do you want to know?</h1>
+              {lesson && <p className="tutor-context">Asking about: {lesson.title}</p>}
+            </header>
             <ul className="suggestions">
               {SUGGESTIONS.map((s) => (
                 <li key={s}>
