@@ -227,6 +227,8 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
   let doneArr: boolean[] | null = null; // null until setDone is called
   // What lies over the field (the headline, the prompt bar, the card, the dock), in the host's coordinates.
   let covers: { l: number; t: number; r: number; b: number }[] = [];
+  // Where the verdict card's bottom edge is (host px), for the beam down to the card's lesson.
+  let beamFrom: { x: number; y: number } | null = null;
   // Projected positions from this frame (CSS px in the host).
   const ax = new Float32Array(AMBIENT);
   const ay = new Float32Array(AMBIENT);
@@ -451,7 +453,40 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       stroke(Math.floor(head - P * 0.04), Math.floor(head));
     }
 
+    // The lesson beam: a warm arc from the bottom of the verdict card down to the card's lesson, with
+    // dashes running down it and a soft halo breathing on the node. Still (no running) in "still" mode.
+    if (selected !== null && beamFrom && py[selected] > beamFrom.y + 12) {
+      const x0 = beamFrom.x;
+      const y0 = beamFrom.y + 2;
+      const x1 = px[selected];
+      const y1 = py[selected];
+      const qx = x0 + (x1 - x0) * 0.15;
+      const qy = y0 + (y1 - y0) * 0.75;
+      const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+      grad.addColorStop(0, "rgba(255,90,31,0)");
+      grad.addColorStop(0.3, "rgba(255,138,76,0.55)");
+      grad.addColorStop(1, "rgba(255,190,140,1)");
+      ctx.lineCap = "round";
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(qx, qy, x1, y1);
+      ctx.stroke();
+      ctx.setLineDash([3, 9]);
+      ctx.lineDashOffset = -clock * 0.03;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const breathe = still ? 1 : 0.75 + 0.25 * Math.sin(clock * 0.004);
+      const D = 64 * breathe;
+      ctx.globalAlpha = 0.9 * breathe;
+      ctx.drawImage(glowO, x1 - D / 2, y1 - D / 2, D, D);
+      ctx.globalAlpha = 1;
+    }
+
     // Lessons: finished ones bright and solid, unfinished ones hollow, the mood's glow on top
+    // (front lessons sharp and bright; back ones smaller, dimmer and softer)
     for (let i = 0; i < N; i++) {
       const gold = i % 4 === 0; // the first lesson of each unit
       const hit = pulse === 2 || (pulse >= 0 && Math.abs(pulse * 1.15 - i / (N - 1)) < 0.07);
@@ -459,7 +494,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       const depth = Math.max(0, Math.min(1, (pz[i] + 1) / 2));
       const r = ((gold ? 6 : 4.5) + (big ? 1.5 : 0) + (hit ? 2.5 : 0)) * (0.8 + 0.3 * depth);
       const done = doneArr ? doneArr[i] : null;
-      let fade = 0.55 + 0.45 * depth;
+      let fade = 0.35 + 0.65 * depth;
       if (cur.dim > 0.005 && done !== true) fade *= 1 - 0.25 * cur.dim;
       const x = px[i];
       const y = py[i];
@@ -569,12 +604,12 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     const th = tip.offsetHeight;
     const x = Math.max(8, Math.min(W - tw - 8, px[i] - tw / 2));
     const fits = (tx: number, ty: number) => tx >= 8 && tx + tw <= W - 8 && ty >= 2 && ty + th <= H - 2 && !under(tx, ty, tx + tw, ty + th);
-    const spots: [number, number][] = [
-      [x, py[i] + 18],
-      [x, py[i] - 18 - th],
-      [px[i] + 16, py[i] - th / 2],
-      [px[i] - 16 - tw, py[i] - th / 2],
-    ];
+    const below: [number, number] = [x, py[i] + 18];
+    const above: [number, number] = [x, py[i] - 18 - th];
+    const right: [number, number] = [px[i] + 18, py[i] - th / 2];
+    const left: [number, number] = [px[i] - 18 - tw, py[i] - th / 2];
+    // The beam comes down onto the card's lesson from above, so its label goes beside it.
+    const spots = i === selected && beamFrom ? [right, left, below, above] : [below, above, right, left];
     const spot = spots.find(([tx, ty]) => fits(tx, ty));
     if (!spot) {
       tip.dataset.show = "false";
@@ -640,6 +675,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     const card = hero.querySelector(".lc-card")?.getBoundingClientRect();
     const dock = hero.querySelector(".h6-strip-in")?.getBoundingClientRect();
     const top = card ? card.bottom - b.top : H * 0.6;
+    beamFrom = card ? { x: card.left + card.width / 2 - b.left, y: card.bottom - b.top } : null;
     const bottom = dock && dock.top - b.top > top ? dock.top - b.top : H;
     cx = W / 2;
     cy = Math.min(H - 40, Math.max(H * 0.45, (top + bottom) / 2));

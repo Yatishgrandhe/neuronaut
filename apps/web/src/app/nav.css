@@ -14,14 +14,14 @@
   box-shadow: none;
   isolation: isolate; /* the capsule (z-index -1) paints above the bar's own background and below its content */
 }
-/* The row. Its box is the capsule's width once the bar has settled (980px, so the row never reaches past
+/* The row. Its box is the capsule's width once the bar has settled (920px, so the row never reaches past
    the capsule), and its content stays 24 to 32px inside it. v6.css gives .w6 a max-width and padding
    through a :not(:has(.v6-flag)) selector (specificity 0,3,1) on the notebook pages; the body prefix
    matches that, and this file loads later, so it wins. All row properties are set here, in one rule. */
 body .hd .hd-row.w6 {
   grid-template-columns: auto 1fr auto;
   gap: 16px;
-  max-width: calc(1240px - var(--hd-p) * 260px);
+  max-width: calc(1240px - var(--hd-p) * 320px);
   margin-inline: auto;
   padding-inline: max(calc(24px + var(--hd-p) * 8px), env(safe-area-inset-left)) max(calc(24px + var(--hd-p) * 8px), env(safe-area-inset-right));
 }
@@ -34,8 +34,8 @@ body .hd .hd-row.w6 {
   z-index: -1;
   top: calc(var(--hd-p) * 8px);
   bottom: calc(var(--hd-p) * 8px);
-  left: calc(var(--hd-p) * max(12px, (100% - 980px) / 2));
-  right: calc(var(--hd-p) * max(12px, (100% - 980px) / 2));
+  left: calc(var(--hd-p) * max(12px, (100% - 920px) / 2));
+  right: calc(var(--hd-p) * max(12px, (100% - 920px) / 2));
   border-radius: calc(var(--hd-p) * 999px);
   background: rgb(255 255 255 / calc(0.78 * var(--hd-p)));
   -webkit-backdrop-filter: saturate(180%) blur(calc(var(--hd-p) * 18px));
@@ -55,7 +55,7 @@ body .hd .hd-row.w6 {
 .hd .hd-nav {
   display: inline-flex;
   justify-self: center;
-  gap: 4px;
+  gap: calc(4px - var(--hd-p) * 2px);
   padding: 0;
   background: none;
   border: 0;
@@ -70,11 +70,11 @@ body .hd .hd-row.w6 {
   box-sizing: border-box;
   height: 36px;
   min-height: 36px;
-  padding: 0 12px;
+  padding: 0 calc(12px - var(--hd-p) * 2px);
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
-  font: 500 0.9375rem/1 var(--v6-sans);
+  font: 500 0.875rem/1 var(--v6-sans);
   color: var(--v6-muted);
   text-decoration: none;
   transition: color var(--v6-dur) ease-out, background-color var(--v6-dur) ease-out;
@@ -140,7 +140,7 @@ body .hd .hd-row.w6 {
   border: 0;
   background: none;
   color: var(--v6-muted);
-  font: 500 0.9375rem/1 var(--v6-sans);
+  font: 500 0.875rem/1 var(--v6-sans);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -177,7 +177,7 @@ body .hd .hd-row.w6 {
   font: 600 0.875rem/1 var(--v6-sans);
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 1px 2px rgb(18 22 51 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(18 22 51 / 0.12);
   transition: background 150ms, transform 150ms;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
@@ -190,7 +190,13 @@ body .hd .hd-row.w6 {
 .hd-sheet .hd-cta:not([aria-disabled="true"]):active {
   background: #ff5a1f;
   transform: scale(0.97);
-  box-shadow: 0 1px 2px rgb(18 22 51 / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(18 22 51 / 0.12);
+}
+
+/* In the capsule the CTA tightens a step (its pill stays concentric with the capsule's). */
+.hd .hd-cta {
+  padding-inline: calc(16px - var(--hd-p) * 2px);
+  font-size: calc(0.875rem - var(--hd-p) * 0.0625rem);
 }
 
 /* Menu button: only shown below 1200px. */
@@ -200,7 +206,7 @@ body .hd .hd-row.w6 {
 
 /* ---------- Breakpoint: below 1200px ---------- */
 @media (max-width: 1199px) {
-  /* Below the desktop bar the row fills the capsule instead of sitting in a 980px box. */
+  /* Below the desktop bar the row fills the capsule instead of sitting in a 920px box. */
   body .hd .hd-row.w6 {
     grid-template-columns: auto 1fr auto;
     max-width: none;

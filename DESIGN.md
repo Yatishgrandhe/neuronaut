@@ -846,3 +846,12 @@ amber and periwinkle (`--v6-accent-on-dark`) for gold and emerald.
 
 Exceptions to BANNED, home hero only: a radial background glow, a 2% grain overlay, and dark glass on
 the five surfaces listed above.
+
+**v6.2 additions (2026-12-11).** Two slow-breathing light pools behind the hero (Pip orange behind the
+prompt bar and card, a faint periwinkle bloom along the bottom; opacity only, still under reduced
+motion). The lesson beam: a warm dashed arc from the verdict card's bottom edge down to the card's
+lesson, which turns to the front with a breathing halo (its label goes beside it). Lessons at the back
+of the field are smaller and dimmer. An 80px band under the hero fades midnight into the white page.
+Navbar capsule settles at 920px, links 14px, a little denser once scrolled; the CTA pill keeps a faint
+inner highlight. The brief's obsidian, warm-charcoal, terracotta, cream, stone, emerald and indigo were
+mapped to midnight, Pip orange, white, mist, gold and periwinkle.

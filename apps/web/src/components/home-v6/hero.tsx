@@ -11,16 +11,21 @@ import { HeroConsole } from "./hero-console";
  */
 export function Hero() {
   return (
-    <section className="h6-hero" aria-labelledby="hero-h">
-      <div className="w6 h6-col">
-        <h1 id="hero-h" className="h6-h1" data-globe-cover="">
-          How AI works, and how to use it <span className="h6-under">without cheating</span>.
-        </h1>
-      </div>
-      {/* Its own hydration boundary: hydrated apart from the rest of the page, in time-sliced steps. */}
-      <Suspense>
-        <HeroConsole />
-      </Suspense>
-    </section>
+    <>
+      <section className="h6-hero" aria-labelledby="hero-h">
+        <div className="w6 h6-col">
+          <h1 id="hero-h" className="h6-h1" data-globe-cover="">
+            How AI works, and how to use it{" "}
+            <span className="h6-under">without cheating</span>.
+          </h1>
+        </div>
+        {/* Its own hydration boundary: hydrated apart from the rest of the page, in time-sliced steps. */}
+        <Suspense>
+          <HeroConsole />
+        </Suspense>
+      </section>
+      {/* The scene's soft bottom edge: midnight into the white page. */}
+      <div className="h6-fade" aria-hidden="true" />
+    </>
   );
 }

@@ -26,9 +26,26 @@
   position: relative; isolation: isolate; color: var(--v6-on-dark);
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse 80% 55% at 50% 68%, rgb(255 90 31 / 0.15), rgb(29 34 80 / 0.45) 55%, var(--v6-dark) 100%),
+    radial-gradient(ellipse 90% 60% at 50% 70%, rgb(29 34 80 / 0.5), var(--v6-dark) 100%),
     var(--v6-dark);
 }
+/* Two slow-breathing light pools (opacity only): Pip orange behind the prompt bar and the card, and a
+   faint periwinkle bloom along the bottom, where the lessons sit. Still under reduced motion. */
+.h6-hero::before, .h6-hero::after { content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; }
+.h6-hero::before {
+  left: 50%; top: 22%; width: min(1100px, 130vw); height: 62%; translate: -50% 0;
+  background: radial-gradient(closest-side, rgb(255 90 31 / 0.16), rgb(255 90 31 / 0.05) 55%, transparent);
+  animation: h6-breathe 9s ease-in-out infinite alternate;
+}
+.h6-hero::after {
+  left: 50%; bottom: -18%; width: 140%; height: 46%; translate: -50% 0;
+  background: radial-gradient(closest-side, rgb(143 160 255 / 0.1), transparent);
+  animation: h6-breathe 12s ease-in-out -4s infinite alternate;
+}
+@keyframes h6-breathe { from { opacity: 0.65; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .h6-hero::before, .h6-hero::after { animation: none; } }
+/* Under the hero: an 80px band from midnight into the white page, so the scene has no hard bottom edge. */
+.h6-fade { height: 80px; background: linear-gradient(to bottom, var(--v6-dark), var(--v6-bg)); }
 /* Text columns pass the pointer through to the field, except on their own content. */
 .h6-hero > .h6-col, .h6-hero .h6-col { position: relative; z-index: 1; pointer-events: none; }
 .h6-col > * { pointer-events: auto; }
@@ -97,7 +114,7 @@
 .h6-dome[data-drag] { cursor: grabbing; }
 .h6-dome-cv {
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 800ms ease-out;
-  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), #000 46%); mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), #000 46%);
+  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), #000 46%, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), #000 46%, #000 calc(100% - 48px), transparent);
 }
 .h6-dome[data-ready] .h6-dome-cv { opacity: 1; }
 /* The lesson label: crisp floating glass, moved with transform only. */

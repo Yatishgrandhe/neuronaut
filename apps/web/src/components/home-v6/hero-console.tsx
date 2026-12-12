@@ -171,7 +171,7 @@ export function HeroConsole() {
         engine.current = h;
         h.setMood(cardMood.current.verdict, cardMood.current.ai);
         h.setDone(doneRef.current);
-        h.select(selRef.current, false);
+        h.select(selRef.current, true); // the card's lesson turns to the front, under its beam
         host.dataset.ready = "true";
         setLive(true);
       });
