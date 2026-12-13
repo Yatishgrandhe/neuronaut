@@ -870,3 +870,30 @@ mapped to midnight, Pip orange, white, mist, gold and periwinkle.
   navbar is dark over it (nav.css), exactly as over the home hero. The homepage and lesson pages keep
   their own `.v6` rules.
 - **Not found.** A real 404 page (`app/not-found.tsx`) with the band and two ways back.
+
+## v6.4 course page and game loops (owner brief 2026-12-12)
+
+Palette mapped as before: midnight bands stay, terracotta is Pip orange (always with an ink label),
+the brief's royal-blue "selected" is now Pip orange on the warm tint.
+
+- **Course card** (`PathRail`): white card, hairline, 20px radius. Streak with a flame that lights
+  (orange, soft glow) once today's goal is met; a Level bar and a daily-goal bar that ease to new
+  widths; goal buttons with an orange selected state and a line saying what the goal means; Review,
+  Flashcards and Match as tiles with live counts (due now, cards ready, best time); a row of every
+  seal, earned ones in colour.
+- **Lesson rows.** The current lesson is a warm tinted row with an orange edge and an orange
+  "Start"/"Continue" pill (the yellow highlighter mark is gone from this page).
+- **Test out** (`/test-out/[unit]`, engine `completeTestOut`). On a unit that still has locked
+  lessons: "Jump here? Test out". Three questions from the unit's later lessons in the normal runner;
+  2 right on the first try opens every lesson in the unit (they are not marked done), pays 30 XP once,
+  counts as learning today, and earns the Jump Ahead seal. Saved, parsed and merged like the rest of
+  progress; covered by core tests.
+- **Combo toast.** In every run (lessons, practice, review, test out), 3, 5 and 10 first-try answers
+  in a row pop a midnight toast above the bottom bar. Still under reduced motion.
+- **Match.** Terms in the left column, meanings in the right; a green flash on a pair, a shake on a
+  miss, the personal best saved in this browser.
+- **Seals.** Four new: Token Explorer (Inside a chatbot), Coach Mode (Prompts that work), Citation
+  Auditor (Citing AI), Jump Ahead (any test out).
+- **Demo switch.** "Preview an active student" in the footer (and the Progress page's sample link)
+  swaps in sample progress run through the real engine, and restores the visitor's own progress
+  exactly when turned off.

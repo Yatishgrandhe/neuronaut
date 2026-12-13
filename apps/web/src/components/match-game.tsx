@@ -34,19 +34,23 @@ export function MatchGame() {
 
   const tiles = useMemo<Tile[]>(() => {
     if (!seed) return [];
+    // Two columns, each shuffled on its own: terms on the left, meanings on the right.
     const pairs = matchRound(seed);
-    return seededShuffle(
-      pairs.flatMap((p) => [
-        { key: `${p.id}:t`, pair: p.id, text: p.left, side: "term" as const },
-        { key: `${p.id}:m`, pair: p.id, text: p.right, side: "meaning" as const },
-      ]),
-      seed,
+    const terms = seededShuffle(
+      pairs.map((p) => ({ key: `${p.id}:t`, pair: p.id, text: p.left, side: "term" as const })),
+      `${seed}:t`,
     );
+    const meanings = seededShuffle(
+      pairs.map((p) => ({ key: `${p.id}:m`, pair: p.id, text: p.right, side: "meaning" as const })),
+      `${seed}:m`,
+    );
+    return [...terms, ...meanings];
   }, [seed]);
 
   const [picked, setPicked] = useState<string | null>(null);
   const [cleared, setCleared] = useState<Set<string>>(new Set());
   const [miss, setMiss] = useState<string[]>([]);
+  const [hit, setHit] = useState<string[]>([]);
   const [showClock, setShowClock] = useState(true);
   const [now, setNow] = useState(0);
   const [best, setBest] = useState<number | null>(null);
@@ -80,6 +84,9 @@ export function MatchGame() {
       const next = new Set(cleared).add(t.pair);
       setCleared(next);
       setPicked(null);
+      // A green flash on the pair as it settles.
+      setHit([a.key, t.key]);
+      setTimeout(() => setHit((h) => (h.includes(t.key) ? [] : h)), 500);
       if (next.size === pairs) {
         const ms = clock() - (start.current ?? 0);
         setFinalMs(ms);
@@ -100,6 +107,7 @@ export function MatchGame() {
     setPicked(null);
     setCleared(new Set());
     setMiss([]);
+    setHit([]);
     setNow(0);
     setFinalMs(null);
     start.current = null;
@@ -112,7 +120,7 @@ export function MatchGame() {
           Back to the course
         </Link>
         <h1>Match</h1>
-        <p className="lede">Tap a term, then the meaning that goes with it. Matched pairs disappear.</p>
+        <p className="lede">Tap a term on the left, then its meaning on the right. Beat your best time.</p>
         <div className="match-bar">
           <label className="check-row">
             <input type="checkbox" checked={showClock} onChange={(e) => setShowClock(e.target.checked)} /> Show the clock
@@ -148,28 +156,36 @@ export function MatchGame() {
         </section>
       ) : (
         <>
-          <ul className="match-grid" aria-label="Tiles">
-            {tiles.map((t) => {
-              const gone = cleared.has(t.pair);
-              return (
-                <li key={t.key}>
-                  <button
-                    type="button"
-                    className="match-card"
-                    data-side={t.side}
-                    data-gone={gone || undefined}
-                    data-miss={miss.includes(t.key) || undefined}
-                    aria-pressed={picked === t.key}
-                    disabled={gone}
-                    onClick={() => tap(t)}
-                  >
-                    <span className="visually-hidden">{t.side === "term" ? "Term: " : "Meaning: "}</span>
-                    {t.text}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="match-cols">
+            {(["term", "meaning"] as const).map((side) => (
+              <ul key={side} className="match-col" aria-label={side === "term" ? "Terms" : "Meanings"} data-side={side}>
+                {tiles
+                  .filter((t) => t.side === side)
+                  .map((t) => {
+                    const gone = cleared.has(t.pair);
+                    return (
+                      <li key={t.key}>
+                        <button
+                          type="button"
+                          className="match-card"
+                          data-side={t.side}
+                          data-gone={(gone && !hit.includes(t.key)) || undefined}
+                          data-hit={hit.includes(t.key) || undefined}
+                          data-miss={miss.includes(t.key) || undefined}
+                          aria-pressed={picked === t.key}
+                          disabled={gone}
+                          onClick={() => tap(t)}
+                        >
+                          <span className="visually-hidden">{t.side === "term" ? "Term: " : "Meaning: "}</span>
+                          {t.text}
+                          {gone ? <span className="visually-hidden"> (matched)</span> : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+              </ul>
+            ))}
+          </div>
           <p className="study-keys" aria-live="polite">
             {cleared.size} of {pairs} matched
           </p>

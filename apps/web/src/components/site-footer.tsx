@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "./brand";
 import { modules } from "@neuronaut/core";
 import { WORK_LOG } from "@/lib/records";
+import { DemoToggle } from "./demo-mode";
 
 type Col = { title: string; links: { href: string; label: string }[] };
 
@@ -76,6 +77,7 @@ export function SiteFooter() {
       </div>
       <div className="w6 ft-bar">
         <p className="ft-promise">No ads, no trackers. Your progress stays in this browser.</p>
+        <DemoToggle />
         <span className="ft-tag">Free for students and classrooms</span>
       </div>
       <div className="w6 ft-small">
@@ -83,9 +85,7 @@ export function SiteFooter() {
           Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>.
         </p>
         <p>
-          Home page globe: the Earth&rsquo;s horizon at night, photographed from the International Space Station. NASA.
-          Hero photo: orbital sunrise over the Pacific, photographed from the ISS by NASA astronaut Jessica Meir (iss074e0796544). NASA, public domain.
-          Other photos are credited on{" "}
+          Photos are credited on{" "}
           <Link href="/about#credits">About</Link>.
         </p>
       </div>

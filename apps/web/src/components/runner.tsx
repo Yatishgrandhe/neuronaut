@@ -52,6 +52,8 @@ const PRAISE = ["Nice work!", "Exactly right.", "You've got it.", "Sharp thinkin
 const MAX_REQUEUE = 2;
 
 function buzz(pattern: number | number[]) {
+  // Browsers block (and log) vibration before the visitor has tapped the page.
+  if (typeof navigator !== "undefined" && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try {
     navigator.vibrate?.(pattern);
   } catch {
@@ -94,6 +96,13 @@ export function Runner({
   const [done, setDone] = useState<Record<string, RunResult>>({});
   const [combo, setCombo] = useState(0);
   const [best, setBest] = useState(0);
+  // The combo toast: shown when a run of first-try answers reaches 3, 5 or 10.
+  const [toast, setToast] = useState<{ n: number; id: number } | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 1800);
+    return () => clearTimeout(t);
+  }, [toast]);
   const started = useRef(0);
   const feedback = useRef<HTMLDivElement>(null);
   const current = useRef<HTMLDivElement>(null);
@@ -130,6 +139,10 @@ export function Runner({
       const c = firstTry ? combo + 1 : 0;
       setCombo(c);
       setBest((b) => Math.max(b, c));
+      if (c === 3 || c === 5 || c === 10) {
+        setToast({ n: c, id: Date.now() });
+        buzz([15, 40, 15]);
+      }
       setDone((d) => ({ ...d, [item.key]: { key: item.key, correct: true, retried: !firstTry } }));
     } else {
       setCombo(0);
@@ -349,6 +362,15 @@ export function Runner({
           )}
         </div>
       </div>
+      {toast ? (
+        <div key={toast.id} className="combo-toast" role="status">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 2.5c.6 3.2-1.8 4.9-3.2 6.8C7.4 11.2 6.5 13 6.5 15a5.5 5.5 0 0 0 11 0c0-2.6-1.3-4.3-2.6-5.6-.2 1.4-.9 2.4-1.9 2.9.4-3.6-.6-7.4-1-9.8z" />
+          </svg>
+          <span className="num">{toast.n}×</span> combo
+          <span className="combo-sub">{toast.n} right in a row</span>
+        </div>
+      ) : null}
     </div>
   );
 }

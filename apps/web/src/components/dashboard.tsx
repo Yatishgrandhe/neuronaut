@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   BADGES,
   MAX_FREEZES,
@@ -15,7 +15,6 @@ import {
   nextLesson,
   recentDays,
   recommendNext,
-  sampleProgress,
   visibleStreak,
   weekXp,
   type ProgressState,
@@ -26,30 +25,25 @@ import { Mark, Note, RedPen } from "./notebook";
 import { goalLabel } from "./onboarding/plan";
 import { useOnboarding } from "./onboarding/store";
 import { useProgress } from "./progress";
+import { useDemoMode } from "./demo-mode";
 
 const EPOCH = new Date(0);
-const SAMPLE_FLAG = "neuronaut.sample";
 
 export function Dashboard() {
-  const { state, ready, exportJson, importJson, reset, setState } = useProgress();
+  const { state, ready, exportJson, importJson, reset } = useProgress();
   // Time-dependent values are computed only on the client (never during prerender).
   const now = ready ? new Date() : EPOCH;
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const [isSample, setIsSample] = useState(false);
+  const demo = useDemoMode();
+  const isSample = demo.on;
   const ob = useOnboarding();
   const goal = ob.ready ? goalLabel(ob.state.goal) : null;
   // A first visit goes through setup; once that's done (or skipped) the button is the lesson itself.
   const needsSetup = !(ob.ready && ob.state.done);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setIsSample(localStorage.getItem(SAMPLE_FLAG) === "1"));
-    return () => cancelAnimationFrame(id);
-  }, []);
   const clearSample = () => {
-    localStorage.removeItem(SAMPLE_FLAG);
-    setIsSample(false);
-    reset();
-    setMsg("Sample progress cleared.");
+    demo.disable();
+    setMsg("Sample progress cleared. Your own progress is back.");
   };
 
   const lp = levelProgress(state.xp);
@@ -90,7 +84,7 @@ export function Dashboard() {
             <strong>This is sample progress</strong>, not yours: six days of lessons run through the real engine.
           </span>
           <button type="button" className="btn btn-ghost btn-sm" onClick={clearSample}>
-            Clear sample
+            Restore my progress
           </button>
         </p>
       ) : null}
@@ -103,11 +97,7 @@ export function Dashboard() {
             <button
               type="button"
               className="link-btn"
-              onClick={() => {
-                setState(sampleProgress());
-                localStorage.setItem(SAMPLE_FLAG, "1");
-                setIsSample(true);
-              }}
+              onClick={demo.enable}
             >
               See this page with sample progress
             </button>
@@ -337,8 +327,7 @@ export function Dashboard() {
             className="btn btn-ghost danger"
             onClick={() => {
               if (confirm("Erase all progress on this device? This can't be undone unless you have a backup.")) {
-                localStorage.removeItem(SAMPLE_FLAG);
-                setIsSample(false);
+                if (demo.on) demo.disable();
                 reset();
                 setMsg("Progress erased.");
               }

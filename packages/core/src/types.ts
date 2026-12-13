@@ -101,6 +101,8 @@ export interface ProgressState {
    *  "mastered and removed" apart from "never missed on this device". */
   reviewDone: Record<string, string>;
   badges: Record<string, string>;
+  /** Units the learner tested out of: module id → ISO time. Every lesson in such a unit is open. */
+  testedOut: Record<string, string>;
   /** XP earned per local day, `YYYY-MM-DD` → xp. Trimmed to the last 60 days. */
   history: Record<string, number>;
   weeklyGoal: number;

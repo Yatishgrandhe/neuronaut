@@ -5,6 +5,12 @@ import { checkAnswer } from "./check.ts";
 import {
   completeLesson,
   completeReview,
+  completeTestOut,
+  mergeProgress,
+  parseProgress,
+  TEST_OUT_SIZE,
+  TEST_OUT_XP,
+  testOutQuestions,
   createProgress,
   dueReviewKeys,
   isLessonUnlocked,
@@ -148,4 +154,57 @@ test("the week chart and the week total always agree", () => {
     assert.equal(days.reduce((n, x) => n + x.xp, 0), weekXp(s, d(now)), now);
     assert.ok(days.every((x) => !x.future || x.xp === 0));
   }
+});
+
+test("test-out: three questions from a unit's later lessons, each with one answer", () => {
+  for (const m of modules) {
+    const qs = testOutQuestions(m.id);
+    assert.equal(qs.length, TEST_OUT_SIZE);
+    for (const q of qs) {
+      assert.ok(q.exercise.kind === "choice" || q.exercise.kind === "truefalse");
+      assert.notEqual(q.lessonId, m.lessons[0].id);
+    }
+  }
+  assert.deepEqual(testOutQuestions("nope"), []);
+});
+
+test("test-out: passing opens every lesson in the unit, pays XP once, earns Jump Ahead", () => {
+  const m = modules[1];
+  const s0 = createProgress(d("2026-03-02"));
+  assert.equal(isLessonUnlocked(s0, m.lessons[2].id), false);
+  const fail = completeTestOut(s0, m.id, 1, d("2026-03-02"));
+  assert.equal(fail.passed, false);
+  assert.equal(fail.state, s0);
+  const pass = completeTestOut(s0, m.id, 2, d("2026-03-02"));
+  assert.equal(pass.passed, true);
+  for (const l of m.lessons) assert.equal(isLessonUnlocked(pass.state, l.id), true);
+  assert.equal(pass.state.xp, TEST_OUT_XP);
+  assert.equal(Object.keys(pass.state.lessons).length, 0, "lessons are opened, not marked done");
+  assert.ok(pass.state.badges["jump-ahead"]);
+  assert.equal(pass.state.streak.current, 1, "a test-out counts as learning today");
+  const again = completeTestOut(pass.state, m.id, 3, d("2026-03-03"));
+  assert.equal(again.state.xp, TEST_OUT_XP, "no second payout");
+  // Other units stay in order.
+  assert.equal(isLessonUnlocked(pass.state, modules[2].lessons[2].id), false);
+});
+
+test("test-out survives save, load and merge", () => {
+  const m = modules[2];
+  const passed = completeTestOut(createProgress(d("2026-03-02")), m.id, 3, d("2026-03-02")).state;
+  const loaded = parseProgress(JSON.parse(JSON.stringify(passed)));
+  assert.ok(loaded.testedOut[m.id]);
+  assert.deepEqual(parseProgress({ ...passed, testedOut: { bogus: "x", [m.id]: 5 } }).testedOut, {});
+  const merged = mergeProgress(createProgress(d("2026-03-01")), loaded);
+  assert.ok(merged.testedOut[m.id]);
+  // An old save without the field loads with none.
+  const { testedOut: _drop, ...old } = passed;
+  assert.deepEqual(parseProgress(old).testedOut, {});
+});
+
+test("mastery seals: finishing their lesson earns them", () => {
+  const lesson = allLessons.find((l) => l.id === "t1-prompt-basics")!;
+  const results = lesson.exercises.map((e) => ({ exerciseId: e.id, correct: true, retried: false }));
+  const r = completeLesson(createProgress(d("2026-03-02")), lesson, results, d("2026-03-02"));
+  assert.ok(r.state.badges["coach-mode"]);
+  assert.equal(r.state.badges["token-explorer"], undefined);
 });

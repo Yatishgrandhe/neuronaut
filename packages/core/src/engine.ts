@@ -3,6 +3,7 @@ import { BKT, MASTERED, bktUpdate, decayed, guessRate } from "./mastery.ts";
 import { seededShuffle } from "./check.ts";
 import type {
   BadgeDef,
+  Exercise,
   ExerciseResult,
   Lesson,
   ProgressEvent,
@@ -69,6 +70,7 @@ export function createProgress(now: Date = new Date()): ProgressState {
     review: {},
     reviewDone: {},
     badges: {},
+    testedOut: {},
     history: {},
     weeklyGoal: 100,
     mastery: {},
@@ -107,6 +109,8 @@ export function parseProgress(raw: unknown): ProgressState {
   for (const [k, v] of Object.entries(obj(r.reviewDone))) if (typeof v === "string" && isDay(v) && !(k in review)) reviewDone[k] = v;
   const history: ProgressState["history"] = {};
   for (const [k, v] of Object.entries(obj(r.history))) if (isDay(k)) history[k] = num(v);
+  const testedOut: ProgressState["testedOut"] = {};
+  for (const [k, v] of Object.entries(obj(r.testedOut))) if (modules.some((m) => m.id === k) && typeof v === "string") testedOut[k] = v;
   const mastery: ProgressState["mastery"] = {};
   for (const [k, v] of Object.entries(obj(r.mastery))) if (typeof v === "number" && v >= 0 && v <= 1) mastery[k] = v;
   const masterySeen: ProgressState["masterySeen"] = {};
@@ -127,6 +131,7 @@ export function parseProgress(raw: unknown): ProgressState {
     review,
     reviewDone,
     badges,
+    testedOut,
     history,
     weeklyGoal: num(r.weeklyGoal, base.weeklyGoal) || base.weeklyGoal,
     mastery,
@@ -225,7 +230,19 @@ export const BADGES: BadgeDef[] = [
   { id: "streak-3", name: "Warming Up", description: "Learn three days in a row.", glyph: "flame" },
   { id: "streak-7", name: "On a Roll", description: "Learn seven days in a row.", glyph: "flame" },
   { id: "reviewer", name: "Second Look", description: "Correct 10 review questions.", glyph: "loop" },
+  // Mastery seals: one concept each, so a short session can earn one.
+  { id: "token-explorer", name: "Token Explorer", description: "Finish Inside a chatbot (next-word prediction).", glyph: "spark" },
+  { id: "coach-mode", name: "Coach Mode", description: "Finish Prompts that work.", glyph: "lens" },
+  { id: "citation-auditor", name: "Citation Auditor", description: "Finish Citing AI.", glyph: "shield" },
+  { id: "jump-ahead", name: "Jump Ahead", description: "Test out of a unit.", glyph: "path" },
 ];
+
+/** Lessons that earn a mastery seal when finished. */
+const SEAL_LESSONS: Record<string, string> = {
+  "f3-how-llms-work": "token-explorer",
+  "t1-prompt-basics": "coach-mode",
+  "e2-citing-ai": "citation-auditor",
+};
 
 function award(s: ProgressState, id: string, now: string, events: ProgressEvent[]): void {
   if (s.badges[id]) return;
@@ -247,6 +264,8 @@ function checkBadges(s: ProgressState, now: string, events: ProgressEvent[], rev
   if (s.streak.current >= 3) award(s, "streak-3", now, events);
   if (s.streak.current >= 7) award(s, "streak-7", now, events);
   if (reviewCorrectTotal >= 10) award(s, "reviewer", now, events);
+  for (const [lessonId, badge] of Object.entries(SEAL_LESSONS)) if (s.lessons[lessonId]) award(s, badge, now, events);
+  if (Object.keys(s.testedOut).length > 0) award(s, "jump-ahead", now, events);
 }
 
 /* ------------------------------ actions ------------------------------ */
@@ -466,7 +485,7 @@ export function isLessonUnlocked(s: ProgressState, lessonId: string): boolean {
   for (const m of modules) {
     const i = m.lessons.findIndex((l) => l.id === lessonId);
     if (i === -1) continue;
-    return i === 0 || Boolean(s.lessons[m.lessons[i - 1].id]);
+    return i === 0 || Boolean(s.testedOut?.[m.id]) || Boolean(s.lessons[m.lessons[i - 1].id]);
   }
   return false;
 }
@@ -528,6 +547,7 @@ export function mergeProgress(a: ProgressState, b: ProgressState): ProgressState
       : rec;
   }
   for (const [id, at] of Object.entries(other.badges)) if (!out.badges[id]) out.badges[id] = at;
+  for (const [id, at] of Object.entries(other.testedOut ?? {})) if (!out.testedOut[id]) out.testedOut[id] = at;
   for (const [d, xp] of Object.entries(other.history)) out.history[d] = Math.max(out.history[d] ?? 0, xp);
   // Review: keep every item from both sides. If both have it, keep the more cautious copy
   // (lower box, then earlier due date), so a sync can never skip a question the learner missed.
@@ -554,4 +574,51 @@ export function mergeProgress(a: ProgressState, b: ProgressState): ProgressState
   };
   out.streak.longest = Math.max(a.streak.longest, b.streak.longest);
   return out;
+}
+
+/* ------------------------------ test out ------------------------------ */
+
+export const TEST_OUT_SIZE = 3;
+export const TEST_OUT_PASS = 2;
+export const TEST_OUT_XP = 30;
+
+/**
+ * Three quick questions on a unit: one from each of its later lessons (the ones a test-out would
+ * open), the first choice or true/false question in each, so every question has one clear answer.
+ */
+export function testOutQuestions(moduleId: string): { key: string; lessonId: string; exercise: Exercise }[] {
+  const m = modules.find((x) => x.id === moduleId);
+  if (!m) return [];
+  const out: { key: string; lessonId: string; exercise: Exercise }[] = [];
+  for (const l of m.lessons.slice(1)) {
+    const ex = l.exercises.find((e) => e.kind === "choice" || e.kind === "truefalse");
+    if (ex) out.push({ key: `${l.id}:${ex.id}`, lessonId: l.id, exercise: ex });
+    if (out.length === TEST_OUT_SIZE) break;
+  }
+  return out;
+}
+
+/**
+ * Scores a test-out. Passing (TEST_OUT_PASS or more right on the first try) opens every lesson in
+ * the unit and pays TEST_OUT_XP once; lessons are not marked done, so they still count when taken.
+ */
+export function completeTestOut(
+  prev: ProgressState,
+  moduleId: string,
+  firstTryRight: number,
+  now: Date = new Date(),
+): { state: ProgressState; events: ProgressEvent[]; passed: boolean } {
+  const passed = firstTryRight >= TEST_OUT_PASS && modules.some((m) => m.id === moduleId);
+  if (!passed || prev.testedOut?.[moduleId]) return { state: prev, events: [], passed };
+  const s: ProgressState = structuredClone(prev);
+  const today = dayKey(now);
+  const iso = now.toISOString();
+  const events: ProgressEvent[] = [];
+  s.testedOut = { ...(s.testedOut ?? {}), [moduleId]: iso };
+  touchStreak(s, today, events); // learning today, like a lesson or a review
+  addXp(s, TEST_OUT_XP, "test-out", today, events);
+  checkBadges(s, iso, events, s.stats.reviewCorrect);
+  trimHistory(s, today);
+  s.updatedAt = iso;
+  return { state: s, events, passed };
 }

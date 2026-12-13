@@ -141,3 +141,67 @@ h3, h4, .t-h3 { font-family: var(--v6-sans); font-weight: 600; letter-spacing: -
 :is(.prose, .doc, .study, .review-page, .dash, .learn-page):has(> :is(.page-head, .doc-head, .study-head):first-child) { padding-top: 0; }
 /* Captions inside a band keep AA contrast on midnight */
 :is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) :is(figcaption, .taped-cap, .taped-credit) { color: var(--v6-on-dark-muted); opacity: 1; }
+
+/* ----- Test out (v6.4) ----- */
+.testout { padding-bottom: 96px; }
+.testout-kicker { font: 600 0.875rem/1.3 var(--v6-sans); letter-spacing: 0.02em; color: #ffb38a !important; }
+.testout-score { font: 500 3rem/1 var(--v6-serif); color: var(--v6-on-dark-muted) !important; }
+.testout-score[data-pass] { color: #ff8a5c !important; }
+.testout-rules { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 8px; }
+.testout-rules li { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; border-radius: 14px; background: var(--v6-sand); }
+.testout-rules strong { min-width: 2.5em; font: 500 1.25rem/1 var(--v6-serif); color: var(--v6-orange-text); }
+.testout .study-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ----- Combo toast (v6.4): pops up over the run when first-try answers chain to 3, 5 or 10 ----- */
+.combo-toast {
+  position: fixed; left: 50%; bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 80; translate: -50% 0;
+  display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 10px; padding: 10px 20px 10px 14px;
+  border-radius: 999px; background: var(--v6-dark); color: #fff; font: 600 1.0625rem/1.2 var(--v6-sans);
+  box-shadow: 0 12px 32px rgb(18 22 51 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  animation: combo-pop 1800ms var(--ease) both; pointer-events: none;
+}
+.combo-toast svg { grid-row: span 2; width: 28px; height: 28px; fill: #ff5a1f; filter: drop-shadow(0 0 8px rgb(255 90 31 / 0.6)); }
+.combo-toast .num { color: #ffb38a; }
+.combo-sub { grid-column: 2; font-size: 0.8125rem; font-weight: 500; color: var(--v6-on-dark-muted); }
+@keyframes combo-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.9); }
+  12% { opacity: 1; transform: translateY(0) scale(1.04); }
+  20% { transform: scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) { .combo-toast { animation: none; } }
+
+/* ----- Match (v6.4): terms left, meanings right; green flash on a pair, a shake on a miss ----- */
+.match-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px 20px; }
+.match-col { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-content: start; }
+.match-cols .match-card {
+  width: 100%; min-height: 64px; padding: 12px 16px; text-align: left; border-radius: 14px;
+  border: 1px solid var(--v6-line-2); background: #fff; color: var(--v6-ink); font: 500 0.9375rem/1.35 var(--v6-sans); cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, opacity 300ms ease-out, transform 150ms ease-out;
+}
+.match-cols .match-card[data-side="term"] { font: 600 1rem/1.3 var(--v6-sans); }
+.match-cols .match-card:active { transform: scale(0.98); }
+.match-cols .match-card[aria-pressed="true"] { border-color: #ff5a1f; background: var(--v6-tint); box-shadow: inset 0 0 0 1px #ff5a1f; }
+.match-cols .match-card[data-hit] { border-color: #1f7a3a; background: #e6f4ea; box-shadow: inset 0 0 0 1px #1f7a3a; animation: match-hit 500ms var(--ease); }
+.match-cols .match-card[data-miss] { border-color: #d62839; background: #fce9eb; animation: shake 300ms ease-out; }
+.match-cols .match-card[data-gone] { opacity: 0.32; background: var(--v6-sand); border-color: transparent; cursor: default; }
+@keyframes match-hit { 0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); } }
+@media (max-width: 599px) {
+  .match-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
+  .match-cols .match-card { min-height: 72px; padding: 10px 12px; font-size: 0.875rem; }
+  .match-cols .match-card[data-side="term"] { font-size: 0.9375rem; }
+}
+@media (prefers-reduced-motion: reduce) { .match-cols .match-card { animation: none !important; } }
+
+/* ----- Footer: the demo switch ("Preview an active student"), quiet until it is on ----- */
+.ft-demo {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgb(255 255 255 / 0.06); color: var(--v6-on-dark-muted); font: 500 0.8125rem/1.2 var(--v6-sans);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.ft-demo:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
+.ft-demo-dot { width: 8px; height: 8px; border-radius: 50%; background: #6b7390; }
+.ft-demo[aria-pressed="true"] { color: #fff; box-shadow: inset 0 0 0 1px rgb(255 90 31 / 0.6); }
+.ft-demo[aria-pressed="true"] .ft-demo-dot { background: #ff5a1f; box-shadow: 0 0 8px rgb(255 90 31 / 0.8); }
+.ft :focus-visible.ft-demo { outline: 3px solid var(--v6-accent-on-dark); outline-offset: 3px; }
