@@ -5,6 +5,7 @@ import { Header } from "@/components/header";
 import { ProgressProvider } from "@/components/progress";
 import { RouteFade } from "@/components/route-fade";
 import { RouteProgress } from "@/components/route-progress";
+import { Loader } from "@/components/loader";
 import { FooterGate } from "@/components/footer-gate";
 import { PageEnd } from "@/components/page-end";
 import { SiteFooter } from "@/components/site-footer";
@@ -79,6 +80,8 @@ const atkinsonMono = Atkinson_Hyperlegible_Mono({
   fallback: ["Atkinson Mono Fallback"],
 });
 
+const BOOT_SCRIPT = `(function(){var d=document.documentElement,t=Date.now();try{if(sessionStorage.getItem("neuronaut.boot")){d.setAttribute("data-boot","skip");return}sessionStorage.setItem("neuronaut.boot","1")}catch(e){}function done(){setTimeout(function(){d.setAttribute("data-boot","done")},Math.max(0,550-(Date.now()-t)))}if(document.readyState!=="loading")done();else document.addEventListener("DOMContentLoaded",done)})()`;
+
 export const metadata: Metadata = {
   title: {
     default: "Neuronaut: use AI well, and stay honest about it",
@@ -100,6 +103,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${sourceSerif.variable} ${plex.variable} ${schibsted.variable} ${atkinson.variable} ${shantell.variable} ${atkinsonMono.variable}`} suppressHydrationWarning>
       {/* Extensions sometimes add attributes to <body>; don't treat that as a mismatch. */}
       <body suppressHydrationWarning>
+        {/* First page of a visit: the N loader on midnight, about half a second, then it fades.
+            Shown once per tab session; the script decides before the first paint. */}
+        <div className="boot" aria-hidden="true">
+          <Loader label="Loading Neuronaut" />
+        </div>
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <a className="skip" href="#main">
           Skip to content
         </a>
