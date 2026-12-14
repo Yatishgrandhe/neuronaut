@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Loader } from "@/components/loader";
 import { notFound } from "next/navigation";
 import { getModule, modules } from "@neuronaut/core";
 import { TestOut } from "@/components/test-out";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/test-out/[moduleI
 export default function TestOutPage({ params }: PageProps<"/test-out/[moduleId]">) {
   // URL data is read inside Suspense, as on the lesson and unit pages.
   return (
-    <Suspense>
+    <Suspense fallback={<Loader full />}>
       <TestOutBody params={params} />
     </Suspense>
   );

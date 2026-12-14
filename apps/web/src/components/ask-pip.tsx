@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Square } from "lucide-react";
 import { getLesson } from "@neuronaut/core";
-import { Note, PipSticker } from "./notebook";
+import { PipSticker } from "./notebook";
 import { PipAnswer } from "./pip-answer";
 import { ConsentList } from "./pip-consent";
 import { PIP_NOTICE, usePipChat, usePipConsent } from "./use-pip-chat";
@@ -73,21 +73,30 @@ export function AskPip() {
     );
   }
 
+  const empty = turns.length === 0;
+
   return (
-    <div className="tutor">
-      <div className="wrap-narrow tutor-log" aria-live="polite" aria-busy={busy}>
-        {turns.length === 0 ? (
-          <div className="tutor-empty">
-            <header className="page-head tutor-head">
-              <PipSticker pose="idle" size={88} />
-              <h1>What do you want to know?</h1>
-              {lesson && <p className="tutor-context">Asking about: {lesson.title}</p>}
-            </header>
-            <ul className="suggestions">
+    <div className="tutor chat" data-empty={empty || undefined}>
+      <div className="chat-col chat-log" aria-live="polite" aria-busy={busy}>
+        {empty ? (
+          <div className="chat-empty">
+            <PipSticker pose="idle" size={56} rotate={0} />
+            <h1>Ask Pip</h1>
+            <p className="chat-sub">
+              {lesson ? (
+                <>
+                  Ask about <strong>{lesson.title}</strong>, or anything else in the course.
+                </>
+              ) : (
+                "Questions about the lessons, writing prompts, or using AI honestly. Pip explains; you do the work."
+              )}
+            </p>
+            <ul className="chat-starters" aria-label="Example questions">
               {SUGGESTIONS.map((s) => (
                 <li key={s}>
                   <button type="button" onClick={() => submit(s)}>
-                    {s}
+                    <span>{s}</span>
+                    <ArrowUpRight size={16} strokeWidth={2} aria-hidden />
                   </button>
                 </li>
               ))}
@@ -96,18 +105,24 @@ export function AskPip() {
         ) : (
           <>
             <h1 className="visually-hidden">Ask Pip</h1>
-            {turns.map((t, i) => (
-              <div key={i} className={`msg msg-${t.role}`}>
-                <p className="msg-who">{t.role === "assistant" ? "Pip" : "You"}</p>
-                <div className="msg-body">
-                  {t.role === "assistant" ? (
+            {turns.map((t, i) =>
+              t.role === "assistant" ? (
+                <div key={i} className="chat-msg chat-pip">
+                  <span className="chat-avatar" aria-hidden="true">
+                    <PipSticker size={30} rotate={0} />
+                  </span>
+                  <div className="chat-pip-body">
+                    <p className="chat-name">Pip</p>
                     <PipAnswer turn={t} last={i === turns.length - 1} onRetry={retry} onAsk={submit} />
-                  ) : (
-                    <p>{t.content}</p>
-                  )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ) : (
+                <div key={i} className="chat-msg chat-user">
+                  <p className="visually-hidden">You asked:</p>
+                  <p className="chat-bubble">{t.content}</p>
+                </div>
+              ),
+            )}
           </>
         )}
         {error && (
@@ -120,51 +135,48 @@ export function AskPip() {
             ) : null}
           </div>
         )}
-        <div ref={endRef} className="tutor-end" />
+        <div ref={endRef} className="chat-end" />
       </div>
 
       <form
-        className="tutor-bar"
+        className="chat-bar"
         onSubmit={(e) => {
           e.preventDefault();
           submit(draft);
         }}
       >
-        <div className="wrap-narrow tutor-bar-row">
-          <label className="visually-hidden" htmlFor="ask">
-            Ask Pip a question
-          </label>
-          <textarea
-            id="ask"
-            rows={1}
-            maxLength={1000}
-            placeholder="Ask about AI, prompts, or using it honestly…"
-            value={draft}
-            aria-describedby="ask-note"
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                submit(draft);
-              }
-            }}
-          />
-          {busy ? (
-            <button type="button" className="send" aria-label="Stop Pip's answer" onClick={stop}>
-              <Square size={16} fill="currentColor" aria-hidden />
-            </button>
-          ) : (
-            <button type="submit" className="send" aria-label="Send" disabled={!draft.trim()} title={draft.trim() ? undefined : "Type a question first"}>
-              <ArrowUp size={20} strokeWidth={2.6} aria-hidden />
-            </button>
-          )}
-        </div>
-        <div className="wrap-narrow tutor-notes">
-          <Note as="p" rotate={-1} className="tutor-wrong">
-            Pip can be wrong — check it
-          </Note>
-          <p id="ask-note" className="tutor-note">
-            {PIP_NOTICE}
+        <div className="chat-col">
+          <div className="chat-input">
+            <label className="visually-hidden" htmlFor="ask">
+              Ask Pip a question
+            </label>
+            <textarea
+              id="ask"
+              rows={1}
+              maxLength={1000}
+              placeholder="Ask Pip anything about the course"
+              value={draft}
+              aria-describedby="ask-note"
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  submit(draft);
+                }
+              }}
+            />
+            {busy ? (
+              <button type="button" className="chat-send" aria-label="Stop Pip's answer" onClick={stop}>
+                <Square size={12} fill="currentColor" aria-hidden />
+              </button>
+            ) : (
+              <button type="submit" className="chat-send" aria-label="Send" disabled={!draft.trim()}>
+                <ArrowUp size={18} strokeWidth={2.4} aria-hidden />
+              </button>
+            )}
+          </div>
+          <p id="ask-note" className="chat-note">
+            Pip can be wrong, so check answers against the lessons. {PIP_NOTICE}
           </p>
         </div>
       </form>

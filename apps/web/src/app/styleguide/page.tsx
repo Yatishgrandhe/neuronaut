@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Accordion } from "@/components/home-v6/accordion";
 import { faq } from "@/components/home-sky/content";
+import { Loader } from "@/components/loader";
 import "../home.css";
 import "./styleguide.css";
 
@@ -167,6 +168,15 @@ export default function StyleGuide() {
           <button type="button" className="btn on-dark">
             On the dark variant
           </button>
+        </div>
+
+        <h3>Loading</h3>
+        <p className="t6-small sg-note">
+          The &ldquo;N&rdquo; as a tiny network: an orange signal runs node to node, each node lights as it arrives, then the goal-dot pops.
+          It fades in after 180ms, so quick page changes never flash it. With reduced motion it shows the finished mark, still.
+        </p>
+        <div className="sg-row">
+          <Loader />
         </div>
 
         <h3>Chips</h3>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Check, Copy, RotateCcw } from "lucide-react";
 import { looksLikeDecline, type PipTurn } from "./use-pip-chat";
 
 export const WALK_THROUGH = "Walk me through step 1";
@@ -34,7 +35,14 @@ export function PipAnswer({
         {turn.content ? (
           turn.content.split(/\n{2,}/).map((p, j) => <p key={j}>{p}</p>)
         ) : (
-          <p className="pa-wait">Pip is reading the lessons…</p>
+          <p className="pa-wait">
+            <span className="pa-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span className="visually-hidden">Pip is reading the lessons</span>
+          </p>
         )}
       </div>
       {turn.done && turn.content ? (
@@ -45,7 +53,7 @@ export function PipAnswer({
             </button>
           ) : null}
           <p className="pa-meta">
-            <span>AI-written by Claude · can be wrong, check the lesson</span>
+            <span>Written by AI (Claude)</span>
             {turn.lessons?.length ? (
               <span>
                 From lesson:{" "}
@@ -59,10 +67,12 @@ export function PipAnswer({
             ) : null}
             <span className="pa-tools">
               <button type="button" onClick={copy} aria-label={copied ? "Copied" : "Copy answer"}>
+                {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
                 {copied ? "Copied" : "Copy"}
               </button>
               {last ? (
                 <button type="button" onClick={onRetry} aria-label="Ask again for a different answer">
+                  <RotateCcw size={14} aria-hidden />
                   Retry
                 </button>
               ) : null}

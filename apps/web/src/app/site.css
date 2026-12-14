@@ -420,20 +420,7 @@
 .consent-note { font-size: 0.9375rem; color: var(--graphite); }
 /* The transcript fills the page; the input stays at the bottom of the screen. */
 .tutor { min-height: calc(100svh - var(--nav-h)); display: grid; grid-template-rows: 1fr auto; }
-.tutor-log { padding: 32px 0 28px; display: grid; gap: 18px; align-content: start; }
 /* The newest line is scrolled to just above the input, not under it. */
-.tutor-end { scroll-margin-bottom: 190px; }
-.tutor-empty { display: grid; justify-items: start; gap: 14px; }
-.tutor-empty h1 { font-size: clamp(2rem, 1.5rem + 2.4vw, 3rem); line-height: 1.08; }
-.tutor-context { color: var(--graphite); }
-.suggestions { list-style: none; margin: 8px 0 0; padding: 0; width: 100%; border-top: 1px solid var(--rule-strong); }
-.suggestions li { border-bottom: 1px solid var(--rule-strong); }
-.suggestions button {
-  display: block; width: 100%; min-height: 52px; padding: 12px 0; border: 0; background: none; text-align: left; cursor: pointer;
-  font: 500 1.0625rem/1.4 var(--font-text); color: var(--ballpoint);
-  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
-}
-.suggestions button:hover { text-decoration-thickness: 2.5px; }
 /* A transcript, not chat bubbles. Pip's lines are plain text; only the name "Pip" is handwritten. */
 .msg { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 10px; align-items: baseline; }
 .msg + .msg { padding-top: 18px; border-top: 1px solid var(--rule-strong); }
@@ -441,26 +428,6 @@
 .msg-assistant .msg-who { font: 600 1.3125rem/1.2 var(--font-note); color: var(--pip-deep); }
 .msg-body { display: grid; gap: 10px; min-width: 0; font-size: 1.125rem; line-height: 1.55; overflow-wrap: anywhere; }
 .tutor-error { display: grid; gap: 4px; justify-items: start; padding: 2px 0 2px 14px; border-left: 3px solid var(--redpen); color: var(--redpen-deep); font-weight: 700; }
-.tutor-bar { position: sticky; bottom: 0; z-index: 40; padding: 12px 0 max(10px, env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule-strong); }
-.tutor-bar-row { display: flex; gap: 10px; align-items: flex-end; padding-bottom: 3px; }
-.tutor-bar textarea {
-  flex: 1; min-width: 0; min-height: 48px; max-height: min(160px, 30vh); padding: 10px 14px; resize: none;
-  border: 1px solid var(--v6-line-2); border-radius: var(--r-btn); background: var(--sheet); color: var(--ink);
-  font: 400 1.0625rem/1.5 var(--font-text); field-sizing: content;
-}
-.tutor-bar textarea::placeholder { color: var(--graphite); }
-.tutor-bar textarea:focus-visible { outline-offset: 2px; }
-.send {
-  display: grid; place-items: center; flex: none; width: 48px; height: 48px; cursor: pointer;
-  border: 1px solid var(--v6-line-2); border-radius: var(--r-btn); background: var(--pip); color: var(--ink);
-  box-shadow: 0 3px 0 var(--ink); transition: transform var(--dur-1) ease-out, box-shadow var(--dur-1) ease-out;
-  -webkit-tap-highlight-color: transparent;
-}
-.send:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-.send:disabled { border-color: var(--line-strong); background: var(--fill); color: var(--graphite); box-shadow: 0 3px 0 var(--line-strong); cursor: not-allowed; }
-.tutor-notes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; margin-top: 8px; }
-.nb-note.tutor-wrong { font-size: 1.125rem; }
-.tutor-note { font-size: 0.8125rem; line-height: 1.4; color: var(--graphite); }
 
 /* ---------- Pip's answers ---------- */
 .pa { display: grid; gap: 10px; }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { allLessons, checkLine, isLessonUnlocked, LINE_LABEL, nextLesson, XP, type LineCheck, type ProgressState } from "@neuronaut/core";
+import { allLessons, checkLine, isLessonUnlocked, LINE_LABEL, nextLesson, type LineCheck, type ProgressState } from "@neuronaut/core";
 import { countWord, courseStats, lessonIndex, lessonMinutesPhrase } from "../home-sky/content";
 import { buildPlan, GOAL_OPTIONS } from "../onboarding/plan";
 import { useOnboarding, type GoalId } from "../onboarding/store";
@@ -26,14 +26,6 @@ const GOAL_PROMPT: Record<GoalId, string> = {
 };
 const FALLBACK = checkLine(EXAMPLE) as LineCheck;
 const NODES = allLessons.map((l) => ({ id: l.id, n: lessonIndex[l.id].n, title: l.title, concept: GLOBE_CONCEPTS[l.id]?.concept }));
-const TICKS = [0, 25, 50, 75, 100];
-/** The legend under the dock: what the globe is showing for the card's verdict. */
-const LEGEND: Record<GlobeMood, string> = {
-  fine: "Coach mode: your thinking lights the whole network",
-  depends: "Gray area: check with your teacher",
-  crosses: "Ghostwriter: the AI does the synthesis, your nodes go dark",
-  neutral: "Check a prompt to see where the thinking happens",
-};
 
 /**
  * The best first lesson for a goal: the first lesson of the unit that goal leans on (plan.ts) that
@@ -79,7 +71,7 @@ export function HeroConsole() {
   const exampleAt = useRef(0);
   const cycling = useRef(true);
   // The globe is lazy, so the latest mood and progress live in refs: the mount callback reads them.
-  const [live, setLive] = useState(false);
+
   const cardMood = useRef<{ verdict: GlobeMood; ai: number }>({ verdict: "neutral", ai: 0 });
   const doneRef = useRef<boolean[]>([]);
 
@@ -102,11 +94,9 @@ export function HeroConsole() {
   const open = !ready || isLessonUnlocked(state, node.id);
   const verb = next?.id === node.id ? "Continue" : ready && state.lessons[node.id] ? "Open" : "Start";
   const ai = 100 - result.you;
-  // The legend describes what the globe shows: neutral until the globe has mounted, then the card's verdict.
   // The field stays open (neutral) while the card shows only the built-in example; it takes the
   // verdict's shape once the visitor checks something of their own (a prompt, a goal or a lesson).
   const fieldMood: GlobeMood = picked?.text ? result.verdict : "neutral";
-  const legendMood: GlobeMood = live ? fieldMood : "neutral";
 
   /* ----- The subline: unchanged copy, with the returning-visitor variant ----- */
   let lead = (
@@ -173,7 +163,7 @@ export function HeroConsole() {
         h.setDone(doneRef.current);
         h.select(selRef.current, true); // the card's lesson turns to the front, under its beam
         host.dataset.ready = "true";
-        setLive(true);
+
       });
     };
     const whenIdle = () => {
@@ -362,15 +352,7 @@ export function HeroConsole() {
                   <span className="lc-you" style={{ width: `${result.you}%` }} />
                   <span className="lc-ai" />
                 </div>
-                <div className="lc-ticks" aria-hidden="true">
-                  {TICKS.map((t) => (
-                    <span key={t} className="num" style={{ left: `${t}%` }}>
-                      {t}
-                    </span>
-                  ))}
-                </div>
               </div>
-              <p className="lc-note">A rule of thumb.</p>
             </div>
 
             <div className="lc-lesson">
@@ -380,9 +362,6 @@ export function HeroConsole() {
                 </span>
                 <strong>{info.title}</strong>
               </p>
-              <span className="xp-tag lc-xp">
-                +{XP.correctFirstTry} xp<span className="visually-hidden"> per right answer</span>
-              </span>
               {open ? (
                 <Link id="hero-cta" href={`/lesson/${node.id}`} className="btn btn-quiet btn-sm lc-start">
                   <span>
@@ -403,12 +382,7 @@ export function HeroConsole() {
           <div className="h6-strip-in" data-globe-cover="">
             <p className="h6-hint">
               <span className="h6-hint-mouse">Drag</span>
-              <span className="h6-hint-touch">Swipe</span> the field to explore all {NODES.length} lessons · <span className="h6-hint-mouse">Click</span>
-              <span className="h6-hint-touch">Tap</span> a node to preview
-            </p>
-            <p className="h6-legend" data-mood={legendMood}>
-              <span className="h6-legend-dot" aria-hidden="true" />
-              {LEGEND[legendMood]}
+              <span className="h6-hint-touch">Swipe</span> the field or pick a lesson below
             </p>
             <div className="h6-nodes" role="toolbar" aria-label="Lessons in the field" aria-describedby="h6-strip-d">
               {NODES.map((n, i) => (

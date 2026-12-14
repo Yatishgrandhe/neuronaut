@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Loader } from "@/components/loader";
 import { notFound } from "next/navigation";
 import { getModule, modules } from "@neuronaut/core";
 import { LessonStatus } from "@/components/lesson-status";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/learn/[moduleId]"
 export default function ModulePage({ params }: PageProps<"/learn/[moduleId]">) {
   // URL data is read inside Suspense, as on the lesson page.
   return (
-    <Suspense>
+    <Suspense fallback={<Loader full />}>
       <ModuleBody params={params} />
     </Suspense>
   );

@@ -749,3 +749,45 @@ button.q6-opt:not([aria-disabled="true"]):active { transform: scale(0.98); }
 
 /* The review week's label (was small caps): quiet sentence case. */
 .wk-label { font: 500 var(--v6-small)/1.5 var(--v6-sans); color: var(--v6-muted); }
+
+/* ---------- v6.5: quieter hero surfaces ----------
+   Less glass and glow, no mono type, no decorative dots: solid midnight panels with one hairline,
+   sans tabular numbers, and a plain segmented row for the lessons. */
+.lc-bar { border-color: rgb(255 255 255 / 0.14); border-radius: 16px; background: rgb(255 255 255 / 0.07); box-shadow: 0 6px 20px rgb(0 0 0 / 0.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.v6 .lc-bar .btn.lc-go { border-radius: 10px; box-shadow: none; }
+.v6 .lc-bar .btn.lc-go:not(:disabled):active { box-shadow: none; }
+
+.lc-card { border-radius: 16px; border-color: rgb(255 255 255 / 0.1); background: rgb(24 28 64 / 0.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); }
+.lc-lesson { border-radius: 0 0 15px 15px; background: rgb(255 255 255 / 0.03); }
+.lc-lesson-t .t6-meta { text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
+.lc-status { font-size: 0.875rem; }
+.lc-meter-h { font-weight: 500; color: var(--v6-on-dark-muted); }
+.lc-track { height: 4px; gap: 2px; background: none; overflow: visible; }
+.lc-you { border-radius: 999px; background: rgb(255 255 255 / 0.85); box-shadow: none; }
+.lc-ai { border-radius: 999px; background: #ff5a1f; }
+.v6 .lc-card .btn.lc-start { border-radius: 10px; }
+
+.h6-hint { font: 400 0.8125rem/1.4 var(--v6-sans); letter-spacing: 0; }
+.h6-nodes { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.h6-node { width: 40px; height: 36px; border-radius: 8px; font: 600 0.8125rem/1 var(--v6-sans); font-variant-numeric: tabular-nums; color: rgb(244 246 250 / 0.72); transition: background-color 150ms ease, color 150ms ease; }
+.h6-node::before { display: none; }
+.h6-node::after { display: none; }
+/* A thin divider between units: lessons 1.x, 2.x, 3.x read as three groups. */
+.h6-nodes > .h6-node:nth-child(4n):not(:last-child) { margin-right: 13px; }
+.h6-nodes > .h6-node:nth-child(4n):not(:last-child)::after { display: block; content: ""; position: absolute; left: auto; right: -8px; top: 10px; bottom: 10px; width: 1px; height: auto; margin: 0; border-radius: 0; background: rgb(255 255 255 / 0.14); }
+@media (hover: hover) and (pointer: fine) { .h6-node:hover { background-color: rgb(255 255 255 / 0.08); color: #fff; } }
+.h6-node[aria-pressed="true"], .h6-node[aria-pressed="true"]:hover { background-color: #fff; color: var(--v6-ink); }
+.h6-node[data-done="true"] { background-image: radial-gradient(circle, #ffd27a 0 2.5px, transparent 3px); background-repeat: no-repeat; background-position: right 4px top 4px; background-size: 6px 6px; }
+.h6-node[data-done="true"][aria-pressed="true"] { background-color: #fff; }
+.v6 .h6-node:focus-visible { outline-offset: 1px; }
+@media (min-width: 768px) {
+  .h6-nodes { flex-wrap: nowrap; }
+  .h6-strip-in { gap: 6px; padding: 6px; border-color: rgb(255 255 255 / 0.1); border-radius: 14px; background: rgb(24 28 64 / 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .h6-hint { padding-top: 2px; }
+}
+@media (max-width: 767px) {
+  .h6-nodes { display: grid; grid-template-columns: repeat(6, 44px); gap: 2px; }
+  .h6-node { width: 44px; height: 40px; }
+  .h6-nodes > .h6-node:nth-child(4n):not(:last-child) { margin-right: 0; }
+  .h6-nodes > .h6-node:nth-child(4n):not(:last-child)::after { display: none; }
+}

@@ -130,9 +130,8 @@ h3, h4, .t-h3 { font-family: var(--v6-sans); font-weight: 600; letter-spacing: -
 :is(.page-head, .doc-head, .about-hero, .study-head, .module-hero) .chev-link { color: #fff; text-decoration-color: rgb(255 255 255 / 0.4); }
 
 /* Ask Pip: the consent and the empty chat open with a band too; the band takes the place of the top padding. */
-.tutor-consent, .tutor-log:has(> .tutor-empty) { padding-top: 0; }
+.tutor-consent { padding-top: 0; }
 .tutor-head { justify-items: start; width: 100%; margin-bottom: 8px; }
-.tutor-empty .suggestions button { border-radius: 999px; }
 
 /* The not-found page */
 .not-found { padding-bottom: 96px; }
@@ -160,7 +159,7 @@ h3, h4, .t-h3 { font-family: var(--v6-sans); font-weight: 600; letter-spacing: -
   box-shadow: 0 12px 32px rgb(18 22 51 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.12);
   animation: combo-pop 1800ms var(--ease) both; pointer-events: none;
 }
-.combo-toast svg { grid-row: span 2; width: 28px; height: 28px; fill: #ff5a1f; filter: drop-shadow(0 0 8px rgb(255 90 31 / 0.6)); }
+.combo-toast svg { grid-row: span 2; width: 28px; height: 28px; fill: var(--pip, #ff5a1f); filter: drop-shadow(0 0 8px rgb(255 90 31 / 0.6)); }
 .combo-toast .num { color: #ffb38a; }
 .combo-sub { grid-column: 2; font-size: 0.8125rem; font-weight: 500; color: var(--v6-on-dark-muted); }
 @keyframes combo-pop {
@@ -205,3 +204,118 @@ h3, h4, .t-h3 { font-family: var(--v6-sans); font-weight: 600; letter-spacing: -
 .ft-demo[aria-pressed="true"] { color: #fff; box-shadow: inset 0 0 0 1px rgb(255 90 31 / 0.6); }
 .ft-demo[aria-pressed="true"] .ft-demo-dot { background: #ff5a1f; box-shadow: 0 0 8px rgb(255 90 31 / 0.8); }
 .ft :focus-visible.ft-demo { outline: 3px solid var(--v6-accent-on-dark); outline-offset: 3px; }
+
+/* ---------- Loading state (v6.5) ----------
+   The "N" mark as a tiny network: a faint track, an ink trace drawn over it,
+   an orange signal running node to node, then the goal-dot pops. 1.8s loop.
+   Fades in after 180ms so quick navigations never flash it. */
+.loader { display: grid; justify-items: center; align-content: center; gap: 14px; padding: 56px 16px; opacity: 0; animation: loader-in 240ms ease 180ms forwards; }
+.loader-full { min-height: min(62vh, 560px); }
+.loader-mark { width: 64px; height: 64px; overflow: visible; color: var(--ink); }
+.loader-track, .loader-trace { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.loader-track { stroke: var(--v6-line-2, rgba(18, 22, 51, 0.12)); }
+.loader-trace { stroke: currentColor; stroke-dasharray: 100; stroke-dashoffset: 100; animation: loader-trace 1.8s cubic-bezier(0.55, 0.1, 0.35, 1) infinite; }
+.loader-node { fill: var(--v6-line-2, rgba(18, 22, 51, 0.12)); transform-box: fill-box; transform-origin: center; animation: loader-node 1.8s ease infinite; animation-delay: calc(var(--i) * 0.36s); }
+.loader-goal { fill: var(--pip, #ff5a1f); transform-box: fill-box; transform-origin: center; transform: scale(0.4); opacity: 0.35; animation: loader-goal 1.8s cubic-bezier(0.3, 1.6, 0.5, 1) infinite; }
+.loader-signal { fill: var(--pip, #ff5a1f); offset-rotate: 0deg; offset-distance: 0%; filter: drop-shadow(0 0 4px rgba(255, 90, 31, 0.7)); animation: loader-signal 1.8s cubic-bezier(0.55, 0.1, 0.35, 1) infinite; }
+.loader-label { font-size: 0.875rem; letter-spacing: 0.02em; color: var(--graphite, #4a4f68); }
+.loader-dots span { animation: loader-dot 1.2s ease infinite; }
+.loader-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loader-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes loader-in { to { opacity: 1; } }
+@keyframes loader-trace { 0% { stroke-dashoffset: 100; } 60%, 82% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+@keyframes loader-signal { 0% { offset-distance: 0%; opacity: 1; } 60% { offset-distance: 100%; opacity: 1; } 68%, 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes loader-node { 0% { fill: var(--v6-line-2, rgba(18, 22, 51, 0.12)); transform: scale(1); } 6% { fill: currentColor; transform: scale(1.35); } 16%, 40% { fill: currentColor; transform: scale(1); } 60%, 100% { fill: var(--v6-line-2, rgba(18, 22, 51, 0.12)); transform: scale(1); } }
+@keyframes loader-goal { 0%, 62% { transform: scale(0.4); opacity: 0.35; } 72% { transform: scale(1.15); opacity: 1; } 86% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.4); opacity: 0.35; } }
+@keyframes loader-dot { 0%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+/* Reduced motion: the finished mark, still. */
+@media (prefers-reduced-motion: reduce) {
+  .loader { animation: none; opacity: 1; }
+  .loader-trace, .loader-node, .loader-goal, .loader-signal, .loader-dots span { animation: none !important; }
+  .loader-trace { stroke-dashoffset: 0; }
+  .loader-node { fill: currentColor; }
+  .loader-goal { transform: none; opacity: 1; }
+  .loader-signal { display: none; }
+}
+
+/* ---------- Ask Pip chat (v6.5) ----------
+   Follows the patterns people already know from chat apps: one reading column,
+   your questions as quiet right-aligned bubbles, Pip's answers as plain text with
+   an avatar, and a single composer card pinned to the bottom with the send button inside it. */
+.chat-col { width: min(720px, 100% - 32px); margin-inline: auto; }
+.chat-log { display: grid; align-content: start; gap: 28px; padding: 40px 0 32px; }
+.chat[data-empty] .chat-log { align-content: center; }
+.chat-end { scroll-margin-bottom: 170px; }
+
+.chat-empty { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 24px 0 8px; }
+.chat-empty h1 { margin-top: 6px; font: 500 clamp(1.875rem, 1.5rem + 1.4vw, 2.5rem)/1.1 var(--v6-serif); letter-spacing: -0.02em; color: var(--v6-ink); }
+.chat-sub { max-width: 34em; color: var(--v6-muted); font-size: 1.0625rem; line-height: 1.5; }
+.chat-sub strong { color: var(--v6-ink); font-weight: 600; }
+.chat-starters { list-style: none; margin: 22px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; text-align: left; }
+.chat-starters button {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; height: 100%; min-height: 64px;
+  padding: 14px 16px; cursor: pointer; border: 1px solid var(--v6-line-2); border-radius: 12px; background: #fff;
+  font: 500 0.9375rem/1.4 var(--v6-sans); color: var(--v6-ink); text-align: left;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+.chat-starters button svg { flex: none; margin-top: 2px; color: var(--v6-muted); transition: color 150ms ease, transform 150ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .chat-starters button:hover { border-color: rgb(20 23 28 / 0.28); background: var(--v6-sand); }
+  .chat-starters button:hover svg { color: var(--v6-ink); transform: translate(1px, -1px); }
+}
+.chat-starters button:active { transform: scale(0.99); }
+
+.chat-msg { min-width: 0; }
+.chat-user { justify-self: end; max-width: min(82%, 560px); }
+.chat-bubble { padding: 10px 16px; border-radius: 18px 18px 4px 18px; background: var(--v6-sand); color: var(--v6-ink); font-size: 1.0625rem; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.chat-pip { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; align-items: start; }
+.chat-avatar { display: grid; place-items: center; width: 32px; height: 32px; line-height: 0; }
+.chat-pip-body { display: grid; gap: 4px; min-width: 0; }
+.chat-name { font: 600 0.875rem/32px var(--v6-sans); color: var(--v6-ink); }
+.chat-pip .pa-text { font-size: 1.0625rem; line-height: 1.65; color: var(--v6-ink); overflow-wrap: anywhere; }
+.chat-pip .pa-text p + p { margin-top: 2px; }
+
+/* Composer: a card with the send button inside it; a soft fade replaces the hard rule above it. */
+.chat-bar { position: sticky; bottom: 0; z-index: 40; padding: 20px 0 max(14px, env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgb(255 255 255 / 0), #fff 22px); }
+.chat-input {
+  display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 18px;
+  border: 1px solid var(--v6-line-2); border-radius: 22px; background: #fff;
+  box-shadow: 0 1px 2px rgb(20 23 28 / 0.04), 0 8px 24px -12px rgb(20 23 28 / 0.18);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.chat-input:focus-within { border-color: rgb(20 23 28 / 0.35); box-shadow: 0 0 0 3px rgb(43 63 214 / 0.16), 0 8px 24px -12px rgb(20 23 28 / 0.18); }
+.chat-input textarea {
+  flex: 1; min-width: 0; min-height: 40px; max-height: min(200px, 35vh); padding: 8px 0; resize: none; border: 0; outline: none; background: none;
+  font: 400 1.0625rem/1.5 var(--v6-sans); color: var(--v6-ink); field-sizing: content;
+}
+.chat-input textarea::placeholder { color: #6b717b; }
+.chat-send {
+  display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--pip, #ff5a1f); color: var(--v6-ink); transition: background-color 150ms ease, transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.chat-send:active:not(:disabled) { transform: scale(0.94); }
+.chat-send:disabled { background: var(--v6-sand); color: #8a9099; cursor: not-allowed; }
+.chat-send:focus-visible { outline: 2px solid var(--cobalt, #2b3fd6); outline-offset: 2px; }
+.chat-note { margin-top: 8px; text-align: center; font-size: 0.75rem; line-height: 1.45; color: var(--v6-muted); }
+
+/* Pip's answer details, shared with the drawer: typing dots, then a small meta row with icon buttons. */
+.pa-wait { min-height: 1.65em; display: flex; align-items: center; font-style: normal; }
+.pa-dots { display: inline-flex; gap: 5px; }
+.pa-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--v6-muted); opacity: 0.35; animation: pa-dot 1.2s ease-in-out infinite; }
+.pa-dots i:nth-child(2) { animation-delay: 0.15s; }
+.pa-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes pa-dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+.pa-meta { margin-top: 4px; gap: 4px 12px; font-size: 0.8125rem; color: var(--v6-muted); }
+.pa-meta a { color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgb(86 92 102 / 0.4); }
+.pa-tools { gap: 2px; margin-left: -8px; order: -1; width: 100%; }
+.pa-tools button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; min-width: 44px; padding: 0 10px; border-radius: 8px;
+  font: 500 0.8125rem var(--v6-sans); color: var(--v6-muted); text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .pa-tools button:hover { background: var(--v6-sand); color: var(--v6-ink); } }
+.pa-next { border-radius: 999px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .pa-dots i { animation: none; opacity: 0.6; } }
