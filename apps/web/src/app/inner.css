@@ -322,9 +322,9 @@ h3, h4, .t-h3 { font-family: var(--v6-sans); font-weight: 600; letter-spacing: -
 html[data-pip-ok] .tutor-consent { visibility: hidden; }
 
 /* ---------- First-load screen (v6.5) ----------
-   The N loader on midnight for 350ms, then a 220ms fade, timed by CSS alone so it never waits on
-   the page. The inline script in the layout marks <html data-boot="skip"> after the first page of a visit. */
-.boot { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #121633; animation: boot-out 220ms ease 350ms forwards; }
+   The N loader on midnight plays one full pass (the signal crosses the N, the goal-dot pops at
+   ~1.3s), then the screen fades at 1.55s. Timed by CSS alone, so it never waits on the page. The inline script in the layout marks <html data-boot="skip"> after the first page of a visit. */
+.boot { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #121633; animation: boot-out 300ms ease 1.55s forwards; }
 .boot .loader { animation: none; opacity: 1; padding: 0; }
 .boot .loader-mark { width: 72px; height: 72px; color: #fff; }
 .boot .loader-track, .boot .loader-node { stroke: rgb(255 255 255 / 0.16); }
