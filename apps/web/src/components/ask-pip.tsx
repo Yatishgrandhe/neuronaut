@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUp, ArrowUpRight, Square } from "lucide-react";
 import { getLesson } from "@neuronaut/core";
 import { PipSticker } from "./notebook";
@@ -16,12 +15,27 @@ const SUGGESTIONS = [
   "What's the difference between AI and machine learning?",
 ];
 
+/** The page's query string, read on the client only, so the page itself can be prerendered whole. */
+function subscribeUrl(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+}
+const useSearch = () => useSyncExternalStore(subscribeUrl, () => location.search, () => "");
+
 export function AskPip() {
-  const params = useSearchParams();
+  const search = useSearch();
+  const params = new URLSearchParams(search);
   const lesson = getLesson(params.get("lesson") ?? "");
   const { consented, accept } = usePipConsent();
   const { turns, error, send, stop, retry, busy } = usePipChat({ lessonId: lesson?.id });
-  const [draft, setDraft] = useState(() => (params.get("q") ?? "").slice(0, 1000));
+  const [draft, setDraft] = useState("");
+  // A question passed in the URL (?q=) fills the box once the URL can be read.
+  const [seeded, setSeeded] = useState("");
+  const q = (params.get("q") ?? "").slice(0, 1000);
+  if (q && seeded !== search) {
+    setSeeded(search);
+    setDraft(q);
+  }
   const endRef = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
 
