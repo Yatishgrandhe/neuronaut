@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowUp, ArrowUpRight, Square } from "lucide-react";
-import { getLesson } from "@neuronaut/core";
 import { PipSticker } from "./notebook";
 import { PipAnswer } from "./pip-answer";
 import { ConsentList } from "./pip-consent";
@@ -25,7 +24,19 @@ const useSearch = () => useSyncExternalStore(subscribeUrl, () => location.search
 export function AskPip() {
   const search = useSearch();
   const params = new URLSearchParams(search);
-  const lesson = getLesson(params.get("lesson") ?? "");
+  const lessonId = params.get("lesson") ?? "";
+  // The lesson library is large: load it only when the link names a lesson, so the page itself stays light.
+  const [lesson, setLesson] = useState<{ id: string; title: string } | undefined>();
+  useEffect(() => {
+    if (!lessonId) return;
+    let live = true;
+    void import("@neuronaut/core").then((core) => {
+      if (live) setLesson(core.getLesson(lessonId));
+    });
+    return () => {
+      live = false;
+    };
+  }, [lessonId]);
   const { consented, accept } = usePipConsent();
   const { turns, error, send, stop, retry, busy } = usePipChat({ lessonId: lesson?.id });
   const [draft, setDraft] = useState("");
