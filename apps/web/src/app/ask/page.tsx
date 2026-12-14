@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AskPip } from "@/components/ask-pip";
+import { AskPip, PipIntro } from "@/components/ask-pip";
+
+const PIP_OK_SCRIPT = `try{localStorage.getItem("neuronaut.ai-consent")==="yes"&&document.documentElement.setAttribute("data-pip-ok","")}catch(e){}`;
 
 export const metadata: Metadata = {
   title: "Ask Pip",
@@ -9,9 +11,17 @@ export const metadata: Metadata = {
 
 export default function AskPage() {
   return (
-    // The chat reads the URL on the client, so the server HTML is only this shell. It holds the
-    // chat's full height, so the footer starts below the fold and never jumps (layout shift).
-    <Suspense fallback={<div className="tutor" />}>
+    // The chat reads the URL on the client. Its server HTML is the consent screen, which is what a
+    // first-time visitor sees; a visitor who already agreed gets it hidden (by the script, before
+    // paint) until the chat takes its place. Both hold the full height, so the footer never jumps.
+    <Suspense
+      fallback={
+        <div className="pip-shell">
+          <script dangerouslySetInnerHTML={{ __html: PIP_OK_SCRIPT }} />
+          <PipIntro />
+        </div>
+      }
+    >
       <AskPip />
     </Suspense>
   );

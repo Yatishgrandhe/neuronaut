@@ -319,3 +319,4 @@ h3, h4, .t-h3 { font-family: var(--v6-sans); font-weight: 600; letter-spacing: -
 @media (hover: hover) and (pointer: fine) { .pa-tools button:hover { background: var(--v6-sand); color: var(--v6-ink); } }
 .pa-next { border-radius: 999px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .pa-dots i { animation: none; opacity: 0.6; } }
+html[data-pip-ok] .pip-shell { visibility: hidden; }

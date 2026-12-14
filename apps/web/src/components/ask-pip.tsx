@@ -46,30 +46,13 @@ export function AskPip() {
 
   if (!consented) {
     return (
-      <div className="wrap-narrow tutor-consent">
-        <header className="page-head tutor-head">
-          <PipSticker pose="happy" size={96} />
-          <h1>Ask Pip</h1>
-          <p className="lede">
-            Pip is an AI tutor that answers questions about the lessons. Before you start, here&rsquo;s how it works:
-          </p>
-        </header>
-        <ConsentList />
-        <button
-          type="button"
-          className="btn btn-primary btn-lg"
-          onClick={() => {
-            accept();
-            // The chat replaces this (taller) page: start at its top, not wherever the button was.
-            window.scrollTo(0, 0);
-          }}
-        >
-          I understand, start chatting
-        </button>
-        <p className="consent-note">
-          See our <a href="/privacy">privacy page</a> for details.
-        </p>
-      </div>
+      <PipIntro
+        onAccept={() => {
+          accept();
+          // The chat replaces this (taller) page: start at its top, not wherever the button was.
+          window.scrollTo(0, 0);
+        }}
+      />
     );
   }
 
@@ -180,6 +163,29 @@ export function AskPip() {
           </p>
         </div>
       </form>
+    </div>
+  );
+}
+
+/**
+ * The consent screen. Also the page's server HTML (without a handler), so a first-time
+ * visitor sees it straight away instead of after the script loads.
+ */
+export function PipIntro({ onAccept }: { onAccept?: () => void }) {
+  return (
+    <div className="wrap-narrow tutor-consent">
+      <header className="page-head tutor-head">
+        <PipSticker pose="happy" size={96} />
+        <h1>Ask Pip</h1>
+        <p className="lede">Pip is an AI tutor that answers questions about the lessons. Before you start, here&rsquo;s how it works:</p>
+      </header>
+      <ConsentList />
+      <button type="button" className="btn btn-primary btn-lg" onClick={onAccept}>
+        I understand, start chatting
+      </button>
+      <p className="consent-note">
+        See our <a href="/privacy">privacy page</a> for details.
+      </p>
     </div>
   );
 }
