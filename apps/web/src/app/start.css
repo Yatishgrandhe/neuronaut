@@ -194,3 +194,13 @@ html:not([data-ob="done"]) .ob[data-pre] .ob-set { display: none; }
 .ob-foot { background: #fff; box-shadow: 0 -1px 0 var(--v6-line-2); }
 .ob-cta { min-width: 10rem; }
 @media (max-width: 479px) { .ob-body { padding-top: 28px; } }
+
+/* ---------- v6.5: three-step setup ----------
+   Goal, pace, plan. The plan is one sentence and a short list of marked lessons. */
+.ob-summary { margin-top: 24px; max-width: 38em; font-size: 1.0625rem; line-height: 1.6; color: var(--v6-ink); }
+.ob-recs { margin-top: 20px; gap: 0; border-top: 1px solid var(--v6-line-2); }
+.ob-rec { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 14px 0; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--v6-line-2); }
+.ob-rec-n { display: inline; width: auto; height: auto; border-radius: 0; background: none; font: 600 0.9375rem/1.3 var(--v6-sans); color: var(--v6-muted); }
+.ob-rec-t { font: 600 1.0625rem/1.35 var(--v6-sans); color: var(--v6-ink); }
+.ob-rec-min { margin: 0; font-size: 0.875rem; color: var(--v6-muted); }
+.ob-aside { margin-top: 20px; }

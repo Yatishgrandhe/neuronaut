@@ -17,12 +17,6 @@ export const USAGE_OPTIONS: { id: UsageId; label: string; detail: string }[] = [
   { id: "daily", label: "Most days", detail: "It's part of how I work." },
 ];
 
-/** The warm-up: one real question from each unit (not lesson 1.1, which comes right after setup). */
-export const WARMUP: { lessonId: string; questionId: string }[] = [
-  { lessonId: "f3-how-llms-work", questionId: "q3" },
-  { lessonId: "t1-prompt-basics", questionId: "q5" },
-  { lessonId: "e1-integrity", questionId: "q4" },
-];
 
 /** Which unit a goal points at, and the lessons that matter most for it. */
 const GOAL_PATH: Record<GoalId, { unit: string; lessons: string[] }> = {

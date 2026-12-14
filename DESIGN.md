@@ -897,3 +897,9 @@ the brief's royal-blue "selected" is now Pip orange on the warm tint.
 - **Demo switch.** "Preview an active student" in the footer (and the Progress page's sample link)
   swaps in sample progress run through the real engine, and restores the visitor's own progress
   exactly when turned off.
+
+## v6.5: quieter surfaces, simpler setup
+- Home hero: no mono type, tick labels, xp tag or legend; solid panels with one hairline; the lesson strip is a plain segmented row grouped by unit.
+- Ask Pip: chat-app layout (centred empty state with example cards, composer card with the send button inside, right-aligned question bubbles, avatar answers, typing dots).
+- Loader: the N mark with a travelling orange signal. First page of a visit shows it on midnight for one full pass (~1.9s); this costs Speed Index (home 98/97) and was chosen by the owner.
+- Setup (/start) is three steps: goal, daily pace, plan. The intro, AI-use question, reflection and warm-up quiz were removed. White page, one progress line, heading on the page with a small Pip byline, hairline cards.

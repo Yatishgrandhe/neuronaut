@@ -2,30 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { GOALS, useDailyGoal } from "../daily-goal";
-import { countWord, lessonIndex, units } from "../home-sky/content";
+import { lessonIndex, units } from "../home-sky/content";
 import { Pip, type PipPose } from "../Pip";
 import { TileIcon } from "./icons";
-import { GOAL_OPTIONS, USAGE_OPTIONS, buildPlan, days, goalLabel, lessonName, pace } from "./plan";
+import { GOAL_OPTIONS, buildPlan, days, goalLabel, pace } from "./plan";
 import { useStartTarget } from "./start-cta";
-import { ONBOARDING_KEY, cameFromHero, clearHeroEntry, useOnboarding, type GoalId, type UsageId, type WarmupAnswer } from "./store";
-import { Warmup, type WarmupQuestion } from "./warmup-question";
+import { ONBOARDING_KEY, cameFromHero, clearHeroEntry, useOnboarding, type GoalId } from "./store";
 
-/* Nine steps: 0 hello, 1 goal, 2 AI use, 3 "here's the plan" (reflects the goal back), 4-6 warm-up,
-   7 daily pace, 8 your path. */
-const TOTAL = 9;
-const USAGE_STEP = 2;
-const REFLECT_STEP = 3;
-const FIRST_WARMUP = 4;
-const GOAL_STEP = 7;
-const PATH_STEP = 8;
-/** The progress bar's three labelled parts. Each fills continuously across its own steps. */
-const SEGMENTS = [
-  { label: "About you", from: 0, to: REFLECT_STEP },
-  { label: "Warm-up", from: FIRST_WARMUP, to: GOAL_STEP - 1 },
-  { label: "Your plan", from: GOAL_STEP, to: PATH_STEP },
-];
+/* Three steps: 0 your goal, 1 daily pace, 2 your plan. */
+const TOTAL = 3;
+const PACE_STEP = 1;
+const PATH_STEP = 2;
+const STEP_LABELS = ["Your goal", "Your pace", "Your plan"];
 
 /* Runs while the HTML is parsed, before first paint: a visitor who has finished setup, or already
    has lesson progress, gets html[data-ob="done"], and start.css shows "You're all set" instead of
@@ -45,12 +35,12 @@ type FirstLesson = { id: string; n: string; title: string; minutes: number };
  * page sets html[data-ob="done"] before first paint for a returning visitor, and CSS shows the
  * right one, so nothing flashes or moves. After hydration this component draws only the one needed.
  */
-export function Onboarding({ questions, first }: { questions: WarmupQuestion[]; first: FirstLesson }) {
+export function Onboarding({ first }: { first: FirstLesson }) {
   const ob = useOnboarding();
   const target = useStartTarget();
   // Arriving from the hero's goal question (a client-side navigation, so there is no server HTML to
   // match): the goal is saved, open on the next step.
-  const [step, setStep] = useState(() => (cameFromHero() ? USAGE_STEP : 0));
+  const [step, setStep] = useState(() => (cameFromHero() ? PACE_STEP : 0));
   /** True once this visit has started (or restarted) the flow, so finishing it doesn't swap screens. */
   const [active, setActive] = useState(() => cameFromHero());
   useEffect(() => clearHeroEntry(), []);
@@ -66,7 +56,6 @@ export function Onboarding({ questions, first }: { questions: WarmupQuestion[]; 
       />
       {!ready || !allSet ? (
         <Flow
-          questions={questions}
           first={first}
           step={step}
           setStep={setStep}
@@ -91,14 +80,12 @@ export function Onboarding({ questions, first }: { questions: WarmupQuestion[]; 
 /* ------------------------------------------------------------------ */
 
 function Flow({
-  questions,
   first,
   step,
   setStep,
   onBegin,
   focusFirst,
 }: {
-  questions: WarmupQuestion[];
   first: FirstLesson;
   step: number;
   setStep: (n: number) => void;
@@ -113,12 +100,9 @@ function Flow({
   const hid = useId();
   const moved = useRef(focusFirst);
 
-  const warmIx = step - FIRST_WARMUP;
-  const q = warmIx >= 0 && warmIx < questions.length ? questions[warmIx] : null;
-  const savedFor = (w: WarmupQuestion) => state.warmup.find((a) => a.lessonId === w.lessonId && a.questionId === w.questionId);
   const lessonHref = `/lesson/${first.id}`;
 
-  const valid = step === 1 ? state.goal !== null : step === 2 ? state.usage !== null : q ? Boolean(savedFor(q)) : true;
+  const valid = step === 0 ? state.goal !== null : true;
 
   // A new step: back to the top, and focus goes to its heading (which a screen reader then reads).
   useEffect(() => {
@@ -160,19 +144,7 @@ function Flow({
     advance();
   };
 
-  const onAnswer = useCallback(
-    (w: WarmupQuestion, pick: number, correct: boolean) => {
-      const rest = state.warmup.filter((a) => !(a.lessonId === w.lessonId && a.questionId === w.questionId));
-      const next: WarmupAnswer[] = [...rest, { lessonId: w.lessonId, questionId: w.questionId, pick, correct }];
-      const order = questions.map((x) => `${x.lessonId}:${x.questionId}`);
-      next.sort((a, b) => order.indexOf(`${a.lessonId}:${a.questionId}`) - order.indexOf(`${b.lessonId}:${b.questionId}`));
-      update({ warmup: next });
-    },
-    [state.warmup, questions, update],
-  );
-
   const hintId = `${hid}-hint`;
-  const plan = buildPlan(state);
   let pose: PipPose = "think";
   /** What Pip says under the heading, in the first person. */
   let say: ReactNode = null;
@@ -183,26 +155,8 @@ function Flow({
 
   if (step === 0) {
     pose = "wave";
-    heading = "Two minutes, then lesson one.";
-    say = "Hi, I’m Pip. I’m the tutor here.";
-    cta = "Let’s set up";
-    body = (
-      <div className="ob-prose">
-        <p>
-          Students already use AI, and most were never taught how it works, when it&rsquo;s wrong, or where help ends and
-          cheating starts. This course is {countWord(units.reduce((n, u) => n + u.lessons.length, 0))} short lessons on
-          exactly that.
-        </p>
-        <p>
-          First I&rsquo;ll ask two things about you, then three warm-up questions, then you pick a pace. About two minutes. I
-          use your answers to mark the lessons that matter most for you.
-        </p>
-        <p className="ob-private">Nothing you answer here leaves this browser. No account, no email.</p>
-      </div>
-    );
-  } else if (step === 1) {
     heading = "What brings you here?";
-    say = "There’s no wrong answer. I use it to pick your lessons.";
+    say = "Two quick questions, then lesson one. Nothing you pick leaves this browser.";
     hint = valid ? null : "Pick one to continue.";
     body = (
       <Choices<GoalId>
@@ -213,77 +167,35 @@ function Flow({
         onChange={(goal) => update({ goal })}
       />
     );
-  } else if (step === USAGE_STEP) {
-    heading = "How much do you use AI tools now?";
-    say = "Be honest. I won’t tell.";
-    hint = valid ? null : "Pick one to continue.";
-    body = (
-      <Choices<UsageId>
-        name="usage"
-        labelledBy={hid}
-        options={USAGE_OPTIONS.map((o) => ({ ...o, icon: o.id }))}
-        value={state.usage}
-        onChange={(usage) => update({ usage })}
-      />
-    );
-  } else if (step === REFLECT_STEP) {
-    pose = "point";
-    heading = REFLECT[state.goal ?? "curious"];
-    say = "Here’s how I’ll get you there.";
-    cta = "Start the warm-up";
-    body = <Reflect usage={state.usage} focus={plan?.focus ?? units[0]} tagged={plan?.tagged ?? []} count={questions.length} />;
-  } else if (q) {
-    const saved = savedFor(q);
-    pose = saved ? (saved.correct ? "happy" : "point") : "think";
-    say =
-      warmIx === 0
-        ? `Warm-up, question 1 of ${questions.length}. A guess is fine: I’m not scoring this.`
-        : warmIx === questions.length - 1
-          ? `Last one, from Unit ${q.unitN}. Then you pick a pace.`
-          : `Question ${warmIx + 1} of ${questions.length}. This one is from Unit ${q.unitN}.`;
-    heading = q.prompt;
-    cta = warmIx === questions.length - 1 ? "Finish warm-up" : "Next question";
-    hint = valid ? null : "Answer to continue.";
-    body = (
-      <Warmup
-        key={q.lessonId + q.questionId}
-        q={q}
-        saved={saved ? saved.pick : null}
-        onAnswer={(pick, correct) => onAnswer(q, pick, correct)}
-      />
-    );
-  } else if (step === GOAL_STEP) {
+  } else if (step === PACE_STEP) {
     heading = "How much time a day?";
-    say = "Small is fine. Small gets done.";
-    cta = "See my path";
+    say = "Small is fine. You can change it later on the course page.";
+    cta = "See my plan";
     body = (
-      <>
-        <Choices<string>
-          name="daily-goal"
-          labelledBy={hid}
-          options={GOALS.map((g, i) => ({
-            id: String(g.xp),
-            label: g.label,
-            detail: `About ${g.minutes} minutes a day · ${g.xp} XP`,
-            icon: `pace${i + 1}`,
-          }))}
-          value={String(goalXp)}
-          onChange={(v) => setGoalXp(Number(v))}
-        />
-        <p className="ob-aside">This is the same daily goal shown on the course page. You can change it there any time.</p>
-      </>
+      <Choices<string>
+        name="daily-goal"
+        labelledBy={hid}
+        options={GOALS.map((g, i) => ({
+          id: String(g.xp),
+          label: g.label,
+          detail: `About ${g.minutes} minutes a day`,
+          icon: `pace${i + 1}`,
+        }))}
+        value={String(goalXp)}
+        onChange={(v) => setGoalXp(Number(v))}
+      />
     );
   } else {
     pose = "cheer";
-    heading = "Your path";
-    say = "Here’s what I marked for you, and why.";
-    body = <Path first={first} goalXp={goalXp} questions={questions} />;
+    heading = "Your plan";
+    say = "Lessons open in order. I marked the ones that matter most for you.";
+    body = <Path first={first} goalXp={goalXp} />;
   }
 
-  const seg = SEGMENTS.find((x) => step >= x.from && step <= x.to) ?? SEGMENTS[0];
+  const seg = { label: STEP_LABELS[step] ?? STEP_LABELS[0] };
   const stepText = `Step ${step + 1} of ${TOTAL}`;
   const h1 = (
-    <h1 id={hid} ref={headingRef} tabIndex={-1} className={`ob-h${q ? " ob-h-q" : ""}`}>
+    <h1 id={hid} ref={headingRef} tabIndex={-1} className="ob-h">
       {heading}
     </h1>
   );
@@ -309,13 +221,13 @@ function Flow({
         {/* Read out when the step changes; the bar above shows the same thing. */}
         <p className="visually-hidden" aria-live="polite" aria-atomic="true">
           {stepText}
-          {q ? `, warm-up question ${warmIx + 1} of ${questions.length}` : `, ${seg.label}`}
+          {`, ${seg.label}`}
         </p>
       </div>
 
       <div className="ob-wrap ob-body" key={step} data-step={step}>
         <div className="ob-head">
-          {q ? null : h1}
+          {h1}
           {say ? (
             <p className="ob-say">
               <span className="ob-say-pip" aria-hidden="true">
@@ -325,7 +237,7 @@ function Flow({
             </p>
           ) : null}
         </div>
-        {q ? <div className="ob-qcard">{h1}{body}</div> : body}
+        {body}
       </div>
 
       <div className="ob-foot">
@@ -359,56 +271,6 @@ function Flow({
 
 /* ------------------------------------------------------------------ */
 
-/** Step 4's heading: the chosen goal, said back. */
-const REFLECT: Record<GoalId, string> = {
-  how: "You want to understand how AI works.",
-  school: "You want to use AI well for school.",
-  line: "You want to know where the line is.",
-  curious: "You’re here to look around.",
-};
-
-/** Step 4: what happens between here and lesson one, built from the two answers so far. */
-function Reflect({ usage, focus, tagged, count }: { usage: UsageId | null; focus: (typeof units)[number]; tagged: string[]; count: number }) {
-  const names = tagged.map((id) => lessonName(id)).filter(Boolean);
-  const usageLine =
-    usage === "never"
-      ? "You said you haven’t really tried AI tools. Nothing here assumes you have."
-      : usage === "daily"
-        ? "You said you use AI most days, so I’ll point out where confident answers go wrong."
-        : usage === "sometimes"
-          ? "You said you use AI now and then, so most of the examples will look familiar."
-          : null;
-  return (
-    <ol className="ob-steps">
-      <li>
-        <TileIcon name="quiz" />
-        <p>
-          <strong>{countWord(count).replace(/^./, (c) => c.toUpperCase())} warm-up questions, right now.</strong> One from each unit. I don&rsquo;t
-          score them. What you miss tells me which lessons to mark.
-        </p>
-      </li>
-      <li>
-        <TileIcon name="how" />
-        <p>
-          <strong>
-            Your goal points at Unit {focus.n}, {focus.title}.
-          </strong>{" "}
-          {names.length ? <>The lessons that matter most for it: {names.join(", ")}.</> : null} {usageLine}
-        </p>
-      </li>
-      <li>
-        <TileIcon name="pace2" />
-        <p>
-          <strong>Then you pick a pace</strong> and I show you the path. Lessons still open in order, starting with 1.1.
-        </p>
-      </li>
-    </ol>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-
-/** Answer tiles over native radios: an icon, a short label, a line of detail. Arrows move and choose; the whole tile is the target. */
 function Choices<T extends string>({
   name,
   labelledBy,
@@ -445,122 +307,36 @@ function Choices<T extends string>({
 }
 
 /** Step 9: Pip explains the plan, then lists every lesson marked for this learner with the reason for each: their goal, and the warm-up question they missed. */
-function Path({ first, goalXp, questions }: { first: FirstLesson; goalXp: number; questions: WarmupQuestion[] }) {
+function Path({ first, goalXp }: { first: FirstLesson; goalXp: number }) {
   const { state } = useOnboarding();
   const plan = buildPlan(state);
   const minutes = GOALS.find((g) => g.xp === goalXp)?.minutes ?? 5;
   const p = pace(minutes);
   const focus = plan?.focus ?? units[0];
-  const verify = lessonName("t3-verify");
-  const recs = units.flatMap((u) => u.lessons).filter((l) => plan?.tagged.includes(l.id) || plan?.missed.includes(l.id));
-
-  const why =
-    plan?.goal === "how" ? (
-      <>You want to know how AI works. That&rsquo;s Unit {focus.n}, {focus.title}, and it comes first anyway, so your focus starts today.</>
-    ) : plan?.goal === "school" ? (
-      <>
-        You want to use AI well for school, so your focus is Unit {focus.n}, {focus.title}. Unit 1 comes first: the habits in
-        Unit {focus.n} make more sense once you know what a chatbot is doing.
-      </>
-    ) : plan?.goal === "line" ? (
-      <>
-        You want to know where the line is, so your focus is Unit {focus.n}, {focus.title}. The first two units are short,
-        and the line is easier to see once you know what the tool does.
-      </>
-    ) : plan?.missed.length ? (
-      <>
-        You&rsquo;re here to look around, so I picked one lesson from each unit. Your warm-up says Unit {focus.n}, {focus.title},
-        is the one to slow down on.
-      </>
-    ) : (
-      <>You&rsquo;re here to look around, so I picked one lesson from each unit and you start at the start.</>
-    );
-
-  const warm = !plan?.asked ? null : plan.right === plan.asked ? (
-    <>
-      Warm-up: {plan.right} of {plan.asked}. You know some of this already, so the early lessons should go quickly.
-    </>
-  ) : (
-    <>
-      Warm-up: {plan.right} of {plan.asked}, which is what a warm-up is for. I marked {plan.missed.length === 1 ? "the lesson" : "the lessons"} that{" "}
-      {plan.missed.length === 1 ? "covers" : "cover"} what you missed.
-    </>
-  );
-
-  const usage =
-    state.usage === "never"
-      ? "You haven't used AI tools much, and nothing here assumes you have."
-      : state.usage === "daily" && verify
-        ? `You use AI most days, so take ${verify} slowly: it's about catching answers that sound sure and are wrong.`
-        : state.usage === "sometimes"
-          ? "You use AI now and then, so most of the examples will look familiar."
-          : null;
+  const recs = units.flatMap((u) => u.lessons).filter((l) => plan?.tagged.includes(l.id));
 
   return (
     <>
-      <div className="ob-prose">
-        <p>{why}</p>
-        {warm || usage ? (
-          <p>
-            {warm}
-            {warm && usage ? " " : null}
-            {usage}
-          </p>
-        ) : null}
-        <p>
-          At about <span className="num">{minutes}</span> minutes a day, Unit 1 takes about <span className="num">{days(p.unit1Days)}</span> and
-          the whole course about <span className="num">{days(p.courseDays)}</span>. Lessons still open in order, one after the
-          other. I only marked the ones that matter most for you.
-        </p>
-      </div>
-
-      <h2 className="ob-recs-h">{recs.length ? "Lessons I marked for you" : "Your three units"}</h2>
+      <p className="ob-summary">
+        {plan?.goal === "curious" ? "One lesson from each unit is marked. " : <>Your focus is Unit {focus.n}, {focus.title}. </>}
+        At about <span className="num">{minutes}</span> minutes a day, the whole course takes about{" "}
+        <span className="num">{days(p.courseDays)}</span>.
+      </p>
       {recs.length ? (
-        <ol className="ob-recs">
-          {recs.map((l) => {
-            const missedQ = questions.find((x) => x.lessonId === l.id && plan?.missed.includes(l.id));
-            return (
-              <li key={l.id} className="ob-rec">
-                <span className="ob-rec-n num">{l.n}</span>
-                <div className="ob-rec-main">
-                  <p className="ob-rec-t">
-                    {l.title}{" "}
-                    <span className="ob-rec-min">
-                      <span className="num">{l.minutes}</span> min
-                    </span>
-                  </p>
-                  <ul className="ob-rec-why">
-                    {plan?.tagged.includes(l.id) ? (
-                      <li data-why="goal">
-                        <strong>Your goal.</strong> You said you want to {goalLabel(plan.goal)}.
-                      </li>
-                    ) : null}
-                    {missedQ ? (
-                      <li data-why="missed">
-                        <strong>Your warm-up.</strong> You missed &ldquo;{missedQ.prompt}&rdquo; This lesson covers it.
-                      </li>
-                    ) : null}
-                  </ul>
-                </div>
-              </li>
-            );
-          })}
+        <ol className="ob-recs" aria-label="Lessons marked for you">
+          {recs.map((l) => (
+            <li key={l.id} className="ob-rec">
+              <span className="ob-rec-n num">{l.n}</span>
+              <span className="ob-rec-t">{l.title}</span>
+              <span className="ob-rec-min">
+                <span className="num">{l.minutes}</span> min
+              </span>
+            </li>
+          ))}
         </ol>
       ) : null}
-      <ul className="ob-units" aria-label="The three units">
-        {units.map((u) => (
-          <li key={u.id} data-focus={u.id === focus.id || undefined}>
-            <span className="ob-units-n">Unit {u.n}</span>
-            <span className="ob-units-t">{u.title}</span>
-            <span className="ob-units-m num">
-              {u.lessons.length} lessons · {u.minutes} min
-            </span>
-            {u.id === focus.id ? <span className="ob-units-f">Your focus</span> : null}
-          </li>
-        ))}
-      </ul>
       <p className="ob-aside">
-        You start with <span className="num">{first.n}</span> {first.title}, about <span className="num">{first.minutes}</span> minutes.{" "}
+        You start with <span className="num">{first.n}</span> {first.title}.{" "}
         <Link href="/learn" className="link ob-all">
           See the whole course
         </Link>
