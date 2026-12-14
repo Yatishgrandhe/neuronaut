@@ -80,7 +80,7 @@ const atkinsonMono = Atkinson_Hyperlegible_Mono({
   fallback: ["Atkinson Mono Fallback"],
 });
 
-const BOOT_SCRIPT = `(function(){var d=document.documentElement,t=Date.now();try{if(sessionStorage.getItem("neuronaut.boot")){d.setAttribute("data-boot","skip");return}sessionStorage.setItem("neuronaut.boot","1")}catch(e){}function done(){setTimeout(function(){d.setAttribute("data-boot","done")},Math.max(0,550-(Date.now()-t)))}if(document.readyState!=="loading")done();else document.addEventListener("DOMContentLoaded",done)})()`;
+const BOOT_SCRIPT = `(function(){var d=document.documentElement,t=Date.now();try{if(sessionStorage.getItem("neuronaut.boot")){d.setAttribute("data-boot","skip");return}sessionStorage.setItem("neuronaut.boot","1")}catch(e){}function done(){setTimeout(function(){d.setAttribute("data-boot","done")},Math.max(0,400-(Date.now()-t)))}if(document.readyState!=="loading")done();else document.addEventListener("DOMContentLoaded",done)})()`;
 
 export const metadata: Metadata = {
   title: {
