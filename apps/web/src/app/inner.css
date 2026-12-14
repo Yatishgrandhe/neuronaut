@@ -362,3 +362,4 @@ html[data-boot="skip"] .boot { display: none; }
 .rc-grade { transform: none; font-family: var(--v6-serif); color: var(--v6-ink); }
 .msg-assistant .msg-who { font: 600 0.9375rem/1.5 var(--v6-sans); color: var(--v6-ink); }
 .note { font-family: var(--v6-sans); color: var(--v6-muted); }
+.rp.rc-circle { display: none; }
