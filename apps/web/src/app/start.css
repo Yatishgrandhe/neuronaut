@@ -159,3 +159,38 @@ html:not([data-ob="done"]) .ob[data-pre] .ob-set { display: none; }
 .ob-set-copy { min-height: 7.5em; }
 .ob-set-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; padding-bottom: 4px; }
 @media (max-width: 479px) { .ob-set-copy { min-height: 10.5em; } }
+
+/* ---------- v6.5: plainer setup ----------
+   White page, one thin progress line with "Step 3 of 9 · Warm-up" above it, the heading set
+   straight on the page (no speech-bubble card), Pip as a small byline beside its line, and
+   notes as quiet text instead of tinted boxes. Selected answers use ink and the orange tint. */
+.ob, body:has(.ob) { background: #fff; }
+.ob-top { padding-top: 20px; }
+.ob-prog-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font: 500 0.8125rem/1.3 var(--v6-sans); color: var(--v6-muted); }
+.ob-prog-step { color: var(--v6-ink); font-weight: 600; }
+.ob-prog { display: block; height: 4px; border-radius: 999px; background: var(--v6-sand); overflow: hidden; }
+.ob-prog > span { display: block; height: 100%; border-radius: inherit; background: var(--pip, #ff5a1f); transform-origin: left; transition: transform 360ms var(--ease); }
+
+.ob-body { padding-top: 40px; }
+.ob-head { display: grid; gap: 12px; }
+.ob-h { font: 500 clamp(1.875rem, 1.4rem + 2vw, 2.625rem)/1.1 var(--v6-serif); letter-spacing: -0.02em; color: var(--v6-ink); }
+.ob-say { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1rem; line-height: 1.45; color: var(--v6-muted); }
+.ob-h + .ob-say { margin-top: 0; }
+.ob-say-pip { flex: none; display: grid; place-items: center; width: 32px; height: 32px; line-height: 0; }
+.ob-prose { margin-top: 28px; font-size: 1.0625rem; line-height: 1.65; color: var(--v6-ink); }
+.ob-private { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 14px 0 0; border-top: 1px solid var(--v6-line-2); border-radius: 0; background: none; font-size: 0.9375rem; font-weight: 400; color: var(--v6-muted); }
+.ob-private::before { content: ""; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Cards: hairline edges, no drop shadows; selected = ink edge on the orange tint. */
+.ob-choice { box-shadow: inset 0 0 0 1px var(--v6-line-2); border-radius: 14px; }
+.ob-choice[data-on] { background: var(--v6-tint); box-shadow: inset 0 0 0 2px var(--v6-ink); }
+.ob-choice-icon { border-radius: 10px; background: var(--v6-sand); }
+.ob-choice-check circle { fill: var(--v6-ink); }
+.ob-steps li, .ob-rec { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--v6-line-2); }
+.ob-qcard { border-radius: 16px; box-shadow: inset 0 0 0 1px var(--v6-line-2); }
+.ob-key { border-radius: 8px; background: var(--v6-sand); font-family: var(--v6-sans); }
+
+/* Action bar: a hairline above it instead of a shadow. */
+.ob-foot { background: #fff; box-shadow: 0 -1px 0 var(--v6-line-2); }
+.ob-cta { min-width: 10rem; }
+@media (max-width: 479px) { .ob-body { padding-top: 28px; } }

@@ -291,6 +291,10 @@ function Flow({
   return (
     <form className="ob-first ob-flow" onSubmit={onSubmit} onKeyDown={onKeyDown} noValidate>
       <div className="ob-wrap ob-top">
+        <div className="ob-prog-row" aria-hidden="true">
+          <span className="ob-prog-step">{stepText}</span>
+          <span className="ob-prog-seg">{seg.label}</span>
+        </div>
         <div
           className="ob-prog"
           role="progressbar"
@@ -300,17 +304,7 @@ function Flow({
           aria-valuenow={step + 1}
           aria-valuetext={`${stepText}: ${seg.label}`}
         >
-          {SEGMENTS.map((x) => {
-            const fill = Math.min(1, Math.max(0, (step - x.from + 1) / (x.to - x.from + 1)));
-            return (
-              <span key={x.label} className="ob-seg" style={{ flexGrow: x.to - x.from + 1 }} data-state={x === seg ? "now" : fill === 1 ? "done" : "todo"}>
-                <span className="ob-seg-track">
-                  <span style={{ transform: `scaleX(${fill})` }} />
-                </span>
-                <span className="ob-seg-label">{x.label}</span>
-              </span>
-            );
-          })}
+          <span style={{ transform: `scaleX(${(step + 1) / TOTAL})` }} />
         </div>
         {/* Read out when the step changes; the bar above shows the same thing. */}
         <p className="visually-hidden" aria-live="polite" aria-atomic="true">
@@ -320,14 +314,16 @@ function Flow({
       </div>
 
       <div className="ob-wrap ob-body" key={step} data-step={step}>
-        <div className="ob-tutor">
-          <span className="v5-pip ob-pip">
-            <Pip size={76} pose={pose} />
-          </span>
-          <div className="v5-bubble ob-bubble">
-            {q ? null : h1}
-            {say ? <p className="ob-say">{say}</p> : null}
-          </div>
+        <div className="ob-head">
+          {q ? null : h1}
+          {say ? (
+            <p className="ob-say">
+              <span className="ob-say-pip" aria-hidden="true">
+                <Pip size={30} pose={pose} />
+              </span>
+              <span>{say}</span>
+            </p>
+          ) : null}
         </div>
         {q ? <div className="ob-qcard">{h1}{body}</div> : body}
       </div>
@@ -594,16 +590,16 @@ function AllSet({ first, onRedo }: { first: FirstLesson; onRedo: () => void }) {
   return (
     <section className="ob-set" aria-labelledby="ob-set-h">
       <div className="ob-wrap ob-body">
-        <div className="ob-tutor">
-          <span className="v5-pip ob-pip">
-            <Pip size={76} pose="happy" />
-          </span>
-          <div className="v5-bubble ob-bubble">
-            <h1 id="ob-set-h" className="ob-h">
-              You&rsquo;re all set
-            </h1>
-            <p className="ob-say">Welcome back. I kept your place.</p>
-          </div>
+        <div className="ob-head">
+          <h1 id="ob-set-h" className="ob-h">
+            You&rsquo;re all set
+          </h1>
+          <p className="ob-say">
+            <span className="ob-say-pip" aria-hidden="true">
+              <Pip size={30} pose="happy" />
+            </span>
+            <span>Welcome back. I kept your place.</span>
+          </p>
         </div>
         <div className="ob-prose ob-set-copy">
           <p>{where}</p>
