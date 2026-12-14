@@ -334,3 +334,31 @@ html[data-pip-ok] .tutor-consent { visibility: hidden; }
 html[data-boot="skip"] .boot { display: none; }
 @keyframes boot-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 @media print { .boot { display: none; } }
+
+/* ---------- v6.5: no scrapbook props ----------
+   The notebook motif (highlighter swipes, handwritten red-pen notes, tilted stamps, taped photos,
+   Pip stickers peeking from card corners, uppercase eyebrows) read as decoration for its own sake.
+   Every one now renders as plain type and straight edges. The nav wordmark keeps its tilted Pip. */
+.mark { padding: 0; margin: 0; background: none; font-weight: 600; animation: none !important; }
+.nb-note, .nb-note.q-why, .nb-note.runner-again, .nb-note.rc-note, .nb-note.deck-earned, .nb-note.fc-kind-back, .nb-note.q-xp {
+  font: 500 0.9375rem/1.45 var(--v6-sans); transform: none; color: var(--v6-muted);
+}
+.nb-note.q-why { font-size: 1rem; color: var(--v6-ink); }
+.nb-note[data-tone="ok"] { color: var(--ok-deep, var(--ok)); }
+.stamp { transform: none; }
+.taped-frame { padding: 0; border: 0; border-radius: 12px; overflow: hidden; box-shadow: none; transform: none; }
+.taped-tape { display: none; }
+.taped-cap { padding-left: 0; transform: none; }
+.taped-caption { font: 500 0.9375rem/1.4 var(--v6-sans); }
+.taped.about-photo { margin-inline: 0; }
+.pip-sticker:not(.wordmark .pip-sticker) { transform: none !important; }
+.pip-sticker.deck-pip { display: none; }
+.t6-meta { letter-spacing: 0; text-transform: none; }
+.ft-h { letter-spacing: 0; text-transform: none; font-size: 0.875rem; }
+.sy-goal { font: 600 0.75rem/1.2 var(--v6-sans); transform: none; color: var(--v6-muted); }
+/* No code-style type anywhere: numbers and small labels use the text face with tabular figures. */
+:root, .v6 { --v6-mono: var(--v6-sans); }
+.sy-meta, .sy-tag, .sy-uh-n, .sy-uh-m, .sy-row-m, .sy-row-n, .key6, .q6-key, .xp-tag { letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.rc-grade { transform: none; font-family: var(--v6-serif); color: var(--v6-ink); }
+.msg-assistant .msg-who { font: 600 0.9375rem/1.5 var(--v6-sans); color: var(--v6-ink); }
+.note { font-family: var(--v6-sans); color: var(--v6-muted); }

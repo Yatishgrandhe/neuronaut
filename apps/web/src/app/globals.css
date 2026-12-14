@@ -15,10 +15,6 @@
 @font-face { font-family: "Atkinson Next Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 99.27%; ascent-override: 99.12%; descent-override: 31.83%; line-gap-override: 0%; }
 @font-face { font-family: "Schibsted Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 101%; ascent-override: 96.73%; descent-override: 25.54%; line-gap-override: 0%; }
 @font-face { font-family: "Schibsted Fallback"; font-weight: 800; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 102.97%; ascent-override: 94.88%; descent-override: 25.06%; line-gap-override: 0%; }
-@font-face { font-family: "Shantell Fallback"; font-weight: 500; src: local("Arial"), local("ArialMT"); size-adjust: 112.3%; ascent-override: 90.83%; descent-override: 28.5%; line-gap-override: 0%; }
-@font-face { font-family: "Shantell Fallback"; font-weight: 600; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 107.56%; ascent-override: 94.83%; descent-override: 29.75%; line-gap-override: 0%; }
-@font-face { font-family: "Atkinson Mono Fallback"; font-weight: 400; src: local("Courier New"), local("CourierNewPSMT"); size-adjust: 105.31%; ascent-override: 93.44%; descent-override: 30.01%; line-gap-override: 0%; }
-@font-face { font-family: "Atkinson Mono Fallback"; font-weight: 700; src: local("Courier New Bold"), local("CourierNewPS-BoldMT"); size-adjust: 105.31%; ascent-override: 93.44%; descent-override: 30.01%; line-gap-override: 0%; }
 
 :root {
   color-scheme: light;
@@ -140,8 +136,8 @@
      so it points at the text face. Headings get --font-head from the h1-h4 rule below. */
   --font-head: var(--font-schibsted), sans-serif;
   --font-text: var(--font-atkinson), sans-serif;
-  --font-note: var(--font-shantell), cursive;
-  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+  --font-note: var(--font-text);
+  --font-mono: var(--font-text);
   --font-display: var(--font-text);
   --font-ui: var(--font-text);
   --font-body: var(--font-text);

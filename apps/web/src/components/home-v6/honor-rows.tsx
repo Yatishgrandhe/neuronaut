@@ -63,7 +63,7 @@ export function HonorRows({ rows }: { rows: HonorRow[] }) {
             onFocus={() => setActive(i)}
           >
             <span className="hc7-n num" aria-hidden="true">
-              {String(i + 1).padStart(2, "0")}
+              {i + 1}
             </span>
             <span className="hc7-pair">
               <span className="hc7-fine">

@@ -903,3 +903,4 @@ the brief's royal-blue "selected" is now Pip orange on the warm tint.
 - Ask Pip: chat-app layout (centred empty state with example cards, composer card with the send button inside, right-aligned question bubbles, avatar answers, typing dots).
 - Loader: the N mark with a travelling orange signal. First page of a visit shows it on midnight for one full pass (~1.9s); this costs Speed Index (home 98/97) and was chosen by the owner.
 - Setup (/start) is three steps: goal, daily pace, plan. The intro, AI-use question, reflection and warm-up quiz were removed. White page, one progress line, heading on the page with a small Pip byline, hairline cards.
+- No scrapbook props anywhere: highlighter swipes, handwritten notes, tilted stamps and taped photos, peeking Pip stickers, uppercase eyebrows, code-style type and zero-padded numbers ("01") are gone. The handwriting and mono fonts are no longer loaded. Only the nav wordmark keeps its tilted Pip.

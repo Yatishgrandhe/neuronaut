@@ -10,7 +10,7 @@ import { SyllabusExplorer, type SyllabusLesson, type SyllabusUnit } from "./syll
    preview's frame). Every word in a specimen is taken from the lesson it stands for. */
 
 const totalMinutes = units.reduce((n, u) => n + u.minutes, 0);
-const pad = (n: number) => String(n).padStart(2, "0");
+const pad = (n: number) => String(n);
 
 /* ---------- Specimens ---------- */
 
