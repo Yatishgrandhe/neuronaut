@@ -80,7 +80,9 @@ const atkinsonMono = Atkinson_Hyperlegible_Mono({
   fallback: ["Atkinson Mono Fallback"],
 });
 
-const BOOT_SCRIPT = `try{sessionStorage.getItem("neuronaut.boot")?document.documentElement.setAttribute("data-boot","skip"):sessionStorage.setItem("neuronaut.boot","1")}catch(e){}`;
+// Runs before anything paints: skip the first-load screen after the first page of a visit, and mark a
+// visitor who already agreed to Ask Pip so its consent screen is hidden until the chat replaces it.
+const BOOT_SCRIPT = `try{var d=document.documentElement;sessionStorage.getItem("neuronaut.boot")?d.setAttribute("data-boot","skip"):sessionStorage.setItem("neuronaut.boot","1");localStorage.getItem("neuronaut.ai-consent")==="yes"&&d.setAttribute("data-pip-ok","")}catch(e){}`;
 
 export const metadata: Metadata = {
   title: {
