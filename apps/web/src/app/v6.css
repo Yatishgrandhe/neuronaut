@@ -72,10 +72,14 @@
   --v6-dur: 200ms;
   --v6-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* The header is 72px on every page. */
-  --nav-h: 72px;
+  /* The header is 68px (60 on a phone) on every page. */
+  --nav-h: 68px;
+  /* The content column. The home page lets it grow with the screen past 1440. */
+  --site-w: 1200px;
   --page-bg: var(--paper);
 }
+@media (max-width: 479px) { :root { --nav-h: 60px; } }
+body:has(.home) { --site-w: clamp(1200px, 80vw, 1840px); }
 @media (min-width: 768px) { :root { --v6-gutter: 48px; --v6-sec: 80px; } }
 @media (min-width: 1024px) { :root { --v6-sec: 128px; } }
 
@@ -115,8 +119,8 @@ body:has(.v6-flag)::before { display: none; }
 .v6 a { color: var(--v6-ink); text-decoration-color: var(--v6-edge); text-underline-offset: 4px; }
 .v6 a:hover { text-decoration-color: var(--v6-ink); text-decoration-thickness: 2px; }
 
-/* Container: 1200 wide, 24px gutters on a phone and 48px from a tablet up. */
-.w6 { width: 100%; max-width: calc(1200px + 2 * var(--v6-gutter)); margin-inline: auto; padding-inline: max(var(--v6-gutter), env(safe-area-inset-left)) max(var(--v6-gutter), env(safe-area-inset-right)); }
+/* Container: 1200 wide (more on a wide screen on the home page), 24px gutters on a phone and 48px from a tablet up. */
+.w6 { width: 100%; max-width: calc(var(--site-w) + 2 * var(--v6-gutter)); margin-inline: auto; padding-inline: max(var(--v6-gutter), env(safe-area-inset-left)) max(var(--v6-gutter), env(safe-area-inset-right)); }
 
 /* Under the notebook pages the header and footer line up with those pages' own 1240px column. */
 body:not(:has(.v6-flag)) :is(.hd, .hd-sheet, .ft) .w6 { max-width: calc(1240px + 2 * var(--pad)); padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); }
@@ -265,7 +269,7 @@ button.tag6:active { transform: scale(0.97); }
 
 /* Full-screen menu: the page colour, large serif links, hairlines between them. */
 .hd-sheet {
-  position: fixed; inset: 72px 0 0 0; z-index: 59; overflow-y: auto; display: flex; flex-direction: column;
+  position: fixed; inset: var(--nav-h) 0 0 0; z-index: 59; overflow-y: auto; display: flex; flex-direction: column;
   background: var(--page-bg); color: var(--v6-ink); font-family: var(--v6-sans);
   padding-bottom: max(24px, env(safe-area-inset-bottom));
   animation: hd-sheet-in var(--v6-dur) ease-out both;
@@ -285,36 +289,46 @@ button.tag6:active { transform: scale(0.97); }
 .menu-stats { color: var(--v6-muted); font-size: 1rem; }
 .menu-stats a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; gap: 0.3em; }
 html.menu-open { overflow: clip; }
-@media (max-height: 560px) { .hd-sheet-links a { min-height: 52px; font-size: 1.625rem; } }
+@media (max-height: 500px) and (min-width: 640px) { .hd-sheet-links { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; padding-bottom: 0; } .hd-sheet .hd-sheet-foot { grid-template-columns: 1fr 1fr; padding-block: 16px; } }
 
 /* ---------- Footer (every page) ----------
-   The dark variant on the midnight palette. A brand block (logo, mission, one line on the team)
-   sits beside four link columns (two on a phone). Below, a ruled bar carries the privacy promise
-   and a tag, then small print for credits. Compact, with hairlines, like the rest of v6. */
-.ft { padding: var(--v6-s48) 0 var(--v6-s32); background: var(--v6-dark); color: var(--v6-on-dark-muted); font: 400 0.9375rem/1.6 var(--v6-sans); }
+   Midnight. The logo and one line beside the links; under a hairline, the privacy promise, the sample
+   switch and the small print. On a phone the link groups pack into two columns: Learn and About in one,
+   the longer Practice group beside them, and the records in one row below. */
+.ft { padding: var(--v6-s32) 0 var(--v6-s24); background: var(--v6-dark); color: var(--v6-on-dark-muted); font: 400 0.9375rem/1.5 var(--v6-sans); }
 .ft :focus-visible { outline: 3px solid var(--v6-accent-on-dark); outline-offset: 3px; }
-.ft-grid { display: grid; gap: 40px; }
+.ft-grid { display: grid; gap: var(--v6-s16); }
 .ft-logo { display: inline-flex; align-items: center; min-height: 44px; color: var(--v6-on-dark); text-decoration: none; }
 .ft-logo:hover { text-decoration: none; }
 .ft-logo .wordmark-text { font-size: 1.375rem; color: var(--v6-on-dark); }
-.ft-mission { max-width: 34ch; margin: var(--v6-s16) 0 0; color: var(--v6-on-dark-muted); font-size: 0.9375rem; line-height: 1.6; }
-.ft-made { margin: var(--v6-s12) 0 0; color: var(--v6-on-dark-muted); font-size: 0.8125rem; }
-.ft-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--v6-s32) var(--v6-s24); margin: 0; padding: 0; border: 0; }
-.ft-h { margin: 0 0 var(--v6-s12); font: 600 0.75rem/1.4 var(--v6-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--v6-on-dark-muted); }
-.ft-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.ft-link { display: inline-flex; align-items: center; min-height: 32px; color: rgb(244 246 250 / 0.86); text-decoration: none; }
-.ft-link:hover { color: var(--v6-on-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.ft-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: var(--v6-s48); padding-top: var(--v6-s24); border-top: 1px solid var(--v6-line-dark); }
-.ft-promise { margin: 0; font: 500 0.9375rem var(--v6-sans); color: var(--v6-on-dark); }
-.ft-tag { display: inline-flex; align-items: center; gap: var(--v6-s8); padding: 4px 10px; border: 1px solid var(--v6-line-dark); border-radius: var(--v6-r-key); background: rgb(244 246 250 / 0.05); color: var(--v6-on-dark); font: 500 0.8125rem var(--v6-sans); }
-.ft-tag::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--v6-pip); }
-.ft-small { display: grid; gap: var(--v6-s8); margin-top: var(--v6-s24); font-size: 0.8125rem; line-height: 1.5; color: var(--v6-on-dark-muted); }
-.ft-small p { max-width: 48em; }
-.ft-small a { color: var(--v6-on-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ft-mission { max-width: 44ch; margin: var(--v6-s4) 0 0; }
+.ft-cols { display: grid; grid-template: "learn practice" auto "about practice" 1fr "records records" auto / minmax(0, 1fr) minmax(0, 1fr); gap: var(--v6-s12) var(--v6-s24); }
+.ft-col[data-col="Learn"] { grid-area: learn; }
+.ft-col[data-col="Practice"] { grid-area: practice; }
+.ft-col[data-col="About"] { grid-area: about; }
+.ft-col[data-col="Records"] { grid-area: records; }
+.ft-h { margin: 0 0 var(--v6-s4); font: 600 0.9375rem/1.4 var(--v6-sans); color: #fff; }
+.ft-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.ft-link { display: inline-flex; align-items: center; min-height: 34px; color: rgb(244 246 250 / 0.82); text-decoration: none; }
+.ft-link:hover { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ft-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--v6-s8) var(--v6-s24); margin-top: var(--v6-s16); }
+.ft-bar::before { content: ""; flex: 0 0 100%; height: 1px; margin-bottom: var(--v6-s8); background: var(--v6-line-dark); }
+.ft-promise { margin: 0; font: 500 0.9375rem/1.5 var(--v6-sans); color: var(--v6-on-dark); }
+.ft .ft-demo { min-height: 44px; font-size: 0.875rem; }
+.ft-small { margin-top: var(--v6-s12); font-size: 0.875rem; line-height: 1.6; }
+.ft-small a { display: inline-block; padding-block: 4px; color: var(--v6-on-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (pointer: coarse) { .ft-link { min-height: 44px; } }
+@media (max-width: 767px) { .ft-col[data-col="Records"] .ft-list { display: flex; flex-wrap: wrap; column-gap: var(--v6-s24); } }
 @media (min-width: 768px) {
-  .ft { padding-top: var(--v6-s64); }
-  .ft-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 4fr); column-gap: var(--v6-s48); align-items: start; }
-  .ft-cols { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ft { padding-top: var(--v6-s48); }
+  .ft-cols { grid-template: "learn practice about records" auto / 1fr 1fr 1fr 1fr; }
+  .ft-bar { margin-top: var(--v6-s32); }
+}
+@media (min-width: 1024px) {
+  /* Seven links stay short beside three and four: the Practice group sets in two columns. */
+  .ft-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); column-gap: var(--v6-s48); align-items: start; }
+  .ft-cols { grid-template-columns: 4fr 5fr 4fr 4fr; }
+  .ft-col[data-col="Practice"] .ft-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* On the notebook pages the ink "what next" band sits straight on the footer. */
 .page-end + .ft { padding-top: var(--v6-s64); }

@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { GOALS, useDailyGoal } from "../daily-goal";
+import { hasArt, type ArtKey } from "@neuronaut/core";
 import { lessonIndex, units } from "../home-sky/content";
+import { LessonArt } from "../lesson-art";
+import { ArtCredit } from "../path-bits";
 import { Pip, type PipPose } from "../Pip";
 import { TileIcon } from "./icons";
 import { GOAL_OPTIONS, buildPlan, days, goalLabel, pace } from "./plan";
@@ -26,9 +29,7 @@ const BEFORE_PAINT = `try{var o=JSON.parse(localStorage.getItem("${ONBOARDING_KE
 type FirstLesson = { id: string; n: string; title: string; minutes: number };
 
 /**
- * /start. Two tracks in one flow: Pip as a tutor asks what you want and says what happens next
- * (steps 1-4, 8, 9) and a three-question warm-up plays like a lesson (steps 5-7). One step per
- * screen, one primary button. If the goal was just picked in the home hero, the flow opens on the
+ * /start. Three steps: your goal, your daily pace, your plan. One step per screen, one primary button. If the goal was just picked in the home hero, the flow opens on the
  * step after it (store.ts, cameFromHero).
  *
  * The server always draws step 1 and a hidden "You're all set" screen. An inline script in the
@@ -202,6 +203,7 @@ function Flow({
 
   return (
     <form className="ob-first ob-flow" onSubmit={onSubmit} onKeyDown={onKeyDown} noValidate>
+      <Stage step={step} />
       <div className="ob-wrap ob-top">
         <div className="ob-prog-row" aria-hidden="true">
           <span className="ob-prog-step">{stepText}</span>
@@ -271,6 +273,38 @@ function Flow({
 
 /* ------------------------------------------------------------------ */
 
+const STEP_ART: ArtKey[] = ["t4-ai-as-tutor", "t2-iterate"];
+
+/**
+ * Wide screens only: a midnight panel beside the questions, with a lesson's picture and the three
+ * units. The unit your goal leans on lights up as you choose. The same facts are in the steps
+ * themselves, so nothing is missing on a phone.
+ */
+function Stage({ step }: { step: number }) {
+  const { state } = useOnboarding();
+  const plan = buildPlan(state);
+  const focus = plan && plan.goal !== "curious" ? plan.focus.id : null;
+  const marked = plan?.tagged[0];
+  const art = STEP_ART[step] ?? (marked && hasArt(marked) ? marked : "f1-what-is-ai");
+  return (
+    <aside className="ob-stage" aria-label="The course">
+      <div className="ob-stage-art">
+        <LessonArt name={art} sizes="(max-width: 1023px) 1px, 42vw" decorative />
+        <ArtCredit />
+      </div>
+      <ol className="ob-stage-units">
+        {units.map((u) => (
+          <li key={u.id} data-focus={focus === u.id || undefined}>
+            <span className="ob-stage-n">Unit {u.n}</span>
+            <span className="ob-stage-t">{u.title}</span>
+            <span className="ob-stage-m num">{focus === u.id ? "Your focus" : `${u.minutes} min`}</span>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  );
+}
+
 function Choices<T extends string>({
   name,
   labelledBy,
@@ -306,7 +340,7 @@ function Choices<T extends string>({
   );
 }
 
-/** Step 9: Pip explains the plan, then lists every lesson marked for this learner with the reason for each: their goal, and the warm-up question they missed. */
+/** The last step: the plan in a sentence, then the lessons marked for this learner. */
 function Path({ first, goalXp }: { first: FirstLesson; goalXp: number }) {
   const { state } = useOnboarding();
   const plan = buildPlan(state);
@@ -326,8 +360,10 @@ function Path({ first, goalXp }: { first: FirstLesson; goalXp: number }) {
         <ol className="ob-recs" aria-label="Lessons marked for you">
           {recs.map((l) => (
             <li key={l.id} className="ob-rec">
-              <span className="ob-rec-n num">{l.n}</span>
-              <span className="ob-rec-t">{l.title}</span>
+              <span className="ob-rec-art">{hasArt(l.id) ? <LessonArt name={l.id} sizes="112px" decorative /> : null}</span>
+              <span className="ob-rec-t">
+                <span className="num">{l.n}</span> {l.title}
+              </span>
               <span className="ob-rec-min">
                 <span className="num">{l.minutes}</span> min
               </span>
@@ -365,6 +401,7 @@ function AllSet({ first, onRedo }: { first: FirstLesson; onRedo: () => void }) {
 
   return (
     <section className="ob-set" aria-labelledby="ob-set-h">
+      <Stage step={PATH_STEP} />
       <div className="ob-wrap ob-body">
         <div className="ob-head">
           <h1 id="ob-set-h" className="ob-h">
@@ -381,7 +418,7 @@ function AllSet({ first, onRedo }: { first: FirstLesson; onRedo: () => void }) {
           <p>{where}</p>
           <p>
             {label
-              ? `Your goal: ${label}. Redo setup to change it or to try the warm-up again.`
+              ? `Your goal: ${label}. Redo setup to change it.`
               : "Setup takes two minutes: it sets a goal and marks the lessons that matter most for it."}
           </p>
         </div>

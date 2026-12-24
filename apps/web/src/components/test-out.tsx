@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { completeTestOut, TEST_OUT_PASS, TEST_OUT_XP, testOutQuestions } from "@neuronaut/core";
+import { completeTestOut, hasArt, TEST_OUT_PASS, TEST_OUT_XP, testOutQuestions } from "@neuronaut/core";
 import { units } from "./home-sky/content";
+import { LessonArt } from "./lesson-art";
+import { ArtCredit } from "./path-bits";
 import { useProgress } from "./progress";
 import { Runner, type RunItem } from "./runner";
 import "../app/study.css";
+import "../app/test-out.css";
 
 type Phase = { kind: "intro" } | { kind: "run" } | { kind: "result"; right: number; passed: boolean; already: boolean };
 
@@ -41,7 +44,7 @@ export function TestOut({ moduleId }: { moduleId: string }) {
   if (phase.kind === "result") {
     const { right, passed } = phase;
     return (
-      <div className="wrap-narrow study testout">
+      <div className="wrap study testout to-page">
         <header className="study-head">
           <Link href="/learn" className="back-link">
             Back to the course
@@ -76,40 +79,68 @@ export function TestOut({ moduleId }: { moduleId: string }) {
     );
   }
 
+  // The questions come from every lesson after the unit's first (testOutQuestions), and so do the lessons a pass opens.
+  const opens = unit.lessons.slice(1);
+  const heroId = opens[opens.length - 1]?.id ?? "";
+
   return (
-    <div className="wrap-narrow study testout">
+    <div className="wrap study testout to-page">
       <header className="study-head">
-        <Link href="/learn" className="back-link">
-          Back to the course
-        </Link>
-        <p className="testout-kicker">
-          Unit <span className="num">{unit.n}</span> · {unit.title}
-        </p>
-        <h1>Jump here? Test out</h1>
-        <p className="lede">
-          Three quick questions from this unit&rsquo;s lessons. Get {TEST_OUT_PASS} right on the first try and every lesson in the unit opens,
-          plus <span className="num">{TEST_OUT_XP}</span> XP.
-        </p>
+        <div className="to-head-copy">
+          <Link href="/learn" className="back-link">
+            Back to the course
+          </Link>
+          <h1>Test out of unit {unit.n}</h1>
+          <p className="lede">
+            Three questions from {unit.title}. Get {TEST_OUT_PASS} right on the first try and every lesson in the unit opens.
+          </p>
+        </div>
+        {hasArt(heroId) ? (
+          <div className="to-art">
+            <LessonArt name={heroId} sizes="(max-width: 767px) 1px, 40vw" priority />
+            <ArtCredit />
+          </div>
+        ) : null}
       </header>
-      <ul className="testout-rules">
-        <li>
-          <strong className="num">3</strong> questions, about a minute
-        </li>
-        <li>
-          <strong className="num">{TEST_OUT_PASS}</strong> right on the first try to pass
-        </li>
-        <li>
-          <strong className="num">+{TEST_OUT_XP}</strong> XP and the Jump Ahead seal
-        </li>
-      </ul>
-      {already ? <p className="sy-testedout">You already tested out of this unit. You can still take it for practice.</p> : null}
-      <div className="study-actions">
-        <button type="button" className="btn btn-primary btn-lg" onClick={() => setPhase({ kind: "run" })}>
-          Start the test
-        </button>
-        <Link className="btn btn-ghost btn-lg" href="/learn">
-          Not now
-        </Link>
+      <div className="to-body">
+        <div>
+          <dl className="to-rules">
+            <div>
+              <dt>Questions</dt>
+              <dd className="num">{items.length}, about a minute</dd>
+            </div>
+            <div>
+              <dt>To pass</dt>
+              <dd className="num">{TEST_OUT_PASS} right on the first try</dd>
+            </div>
+            <div>
+              <dt>You get</dt>
+              <dd className="num">+{TEST_OUT_XP} XP and the Jump Ahead seal</dd>
+            </div>
+          </dl>
+          {already ? <p className="to-already">You already tested out of this unit. You can still take it for practice.</p> : null}
+          <div className="study-actions">
+            <button type="button" className="btn btn-primary btn-lg" onClick={() => setPhase({ kind: "run" })}>
+              Start the test
+            </button>
+            <Link className="btn-secondary" href="/learn">
+              Not now
+            </Link>
+          </div>
+        </div>
+        <section aria-labelledby="opens-h">
+          <h2 id="opens-h">Asks about, and opens</h2>
+          <ul className="to-opens">
+            {opens.map((l) => (
+              <li key={l.id}>
+                <span className="to-thumb">{hasArt(l.id) ? <LessonArt name={l.id} sizes="112px" decorative /> : null}</span>
+                <span>
+                  <span className="num">{l.n}</span> {l.title}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );

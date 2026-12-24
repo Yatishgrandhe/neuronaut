@@ -1,36 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DocToc } from "@/components/doc-toc";
+import "../docs.css";
 
 export const metadata: Metadata = {
   title: "Design decisions",
-  description: "Why Neuronaut looks and works the way it does: palette, type, layout, the hero, and accessibility.",
+  description: "Why Neuronaut looks and works the way it does: pictures, palette, type, the hero, the progress page and accessibility.",
 };
 
 const DECISIONS: { topic: string; choice: string; why: string }[] = [
   {
     topic: "Idea",
-    choice: "Show your work: the site looks like a student's notebook. White quad-ruled sheets with a red margin line, red-pen checks and circles, highlighter over the words that matter, one taped-in archival photo, and Pip as a sticker. Everything around those is plain: flat paper, ink text, thin rules.",
-    why: "A course about using AI honestly should show its working. A notebook is where a student's own thinking lives, and a teacher's red pen is how mistakes get explained, so the same marks carry the quiz feedback.",
+    choice: "An illustrated coursebook you can answer back to. White pages, a serif for headlines, thin rules between things, a midnight band at the top of each page, and questions that work wherever they appear.",
+    why: "The site started as a student's notebook, with ruled paper, tape and handwriting. Those props took attention from the lessons, so we took them out and kept what they were for: seeing your own working and why an answer is wrong.",
+  },
+  {
+    topic: "Pictures",
+    choice: "Every lesson has one picture of a small cut-paper model on a midnight table, made with an image model that runs on our own computer. Each shows the idea of its lesson: a bridge that stops halfway for the limits of AI, a sieve that lets one shape through for bias.",
+    why: "One style makes twelve lessons feel like one course, in a way a mix of stock photos did not. A course about honest AI use has to be honest about its own, so the pictures are labelled as made with AI and the model is listed on the copyright checklist.",
   },
   {
     topic: "Color",
-    choice: "Ink on cool white paper, Pip orange for the one main button, red pen for corrections, highlighter yellow behind key words, ballpoint blue for links, focus and anything selected, and one green used only for a right answer. No gradients and no dark theme; paper is light.",
-    why: "Each colour is a real writing tool with one job, so nothing has to be learned. Text on the orange button is ink, not white, which gives 5.8:1 contrast; body text is at least 4.5:1 everywhere. Right and wrong are never shown by colour alone; a mark and words say it too.",
+    choice: "Ink on white, midnight for the page bands, and Pip orange for the main button and for anything in progress. Muted red marks a miss, and cobalt is the focus ring.",
+    why: "One loud colour means the next step is always easy to find. Text on the orange button is ink, not white, which gives 5.8:1 contrast; body text is at least 4.5:1 everywhere. Right and wrong are never shown by colour alone; a mark and words say it too.",
   },
   {
     topic: "Type",
-    choice: "Schibsted Grotesk (700 and 800) for headings only. Atkinson Hyperlegible Next for everything you read or press. Shantell Sans for handwritten notes, captions and Pip's name. Atkinson Hyperlegible Mono for the A to D answer keys.",
-    why: "Atkinson Hyperlegible was made with the Braille Institute so that similar letters (l, I, 1; O, 0) are easy to tell apart, which matters when you read prompts on a phone. Shantell Sans looks handwritten without being hard to read, and it is kept to short notes.",
+    choice: "Source Serif 4 for large headings, IBM Plex Sans for everything you read or press, and Schibsted Grotesk for the logo.",
+    why: "The serif says coursebook; the sans stays clear at small sizes on a phone. Numbers use figures of equal width so columns and timers do not jitter.",
   },
   {
     topic: "Hero",
-    choice: "A plain headline, one button and the first setup question on the left; on the right, a small stack of real lesson cards, with the first question of lesson 1.1 in front, which you can answer in place. The headline is plain text that paints on the first frame.",
-    why: "Strong learning sites put the product near the top, so the picture in the hero is the product itself, working, rather than decoration. Asking what brings you here on the first screen means setup starts with one tap and never asks it twice. The 1960 Mark I Perceptron photo, real and credited history, now sits on the first unit's card.",
+    choice: "The home page opens with a headline, one start button and a box where you type something you might ask an AI for schoolwork. It answers with where that request falls: fine, depends on your teacher, or over the line. The headline is plain text that paints on the first frame.",
+    why: "The picture in the hero is the product itself, working, rather than decoration. The answer comes from rules we wrote, on your device, not from a language model, so it is instant and nothing you type is sent.",
   },
   {
-    topic: "Layout",
-    choice: "A home page in eight parts: the hero, four facts about the course, Learn / Practice / Ask Pip tabs over one working demo, three unit cards, a fine / not fine honor code, a seven-day review planner, the questions people ask with a short note on why we made it, and one closing button.",
-    why: "Each part answers one question a new visitor has. We avoided made-up testimonials, user counts, logo bars and rows of identical cards because Neuronaut is free and new, and because those say nothing about it.",
+    topic: "Progress page",
+    choice: "One next step at the top, then every lesson with its mastery as a bar and a number, sorted into strong, still learning and fading.",
+    why: "A list of points says what you did. This says what to do next, and shows what you are forgetting before a test does.",
   },
   {
     topic: "Motivation",
@@ -47,11 +54,17 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
     choice: "Visible focus everywhere, 44 px touch targets, real headings and labels, reduced-motion support, and layouts that work at 320 px and 200% zoom.",
     why: "We aim for WCAG 2.2 AA so every student can use it, including on a phone or a school Chromebook.",
   },
+  {
+    topic: "Screen sizes",
+    choice: "We check every page at ten sizes, from a 320 px phone to a 2560 px monitor, and on a phone turned sideways.",
+    why: "A wide screen gets a second column or a larger picture, not a phone page in the middle of white space.",
+  },
 ];
+const id = (topic: string) => topic.toLowerCase().replace(/\W+/g, "-");
 
 export default function DesignDecisionsPage() {
   return (
-    <article className="wrap doc">
+    <article className="wrap doc doc7">
       <header className="doc-head">
         <h1>Design decisions</h1>
         <p className="lede">
@@ -59,19 +72,22 @@ export default function DesignDecisionsPage() {
           <Link href="/how-we-built-it">How we built it</Link>.
         </p>
       </header>
-      <dl className="doc-dl">
+
+      <DocToc items={DECISIONS.map((d) => ({ id: id(d.topic), label: d.topic }))} />
+
+      <div className="doc-main">
         {DECISIONS.map((d) => (
-          <div key={d.topic} style={{ display: "contents" }}>
-            <dt>{d.topic}</dt>
-            <dd>
+          <section key={d.topic} className="dd" aria-labelledby={id(d.topic)}>
+            <h2 id={id(d.topic)}>{d.topic}</h2>
+            <div>
               <p>{d.choice}</p>
               <p className="doc-why">
                 <strong>Why:</strong> {d.why}
               </p>
-            </dd>
-          </div>
+            </div>
+          </section>
         ))}
-      </dl>
+      </div>
     </article>
   );
 }

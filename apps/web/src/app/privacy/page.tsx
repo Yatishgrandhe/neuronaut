@@ -30,8 +30,10 @@ export default function PrivacyPage() {
       <h2>Ask Pip (AI tutor)</h2>
       <p>
         Ask Pip is optional, and it asks for your OK before your first question. Each time you send a question, our server
-        sends Claude (an AI model made by Anthropic) three things: your question, the earlier messages in that same chat, and
-        short passages from our lessons that match it. Neuronaut doesn&rsquo;t store your chats. Anthropic handles that data under its own{" "}
+        sends Claude (an AI model made by Anthropic) your question, the earlier messages in that same chat, the mode you chose
+        (Explain, Hint or Teach Pip), and short passages from our lessons that match it. When you ask for a quiz question, it
+        sends the text of the lesson you picked and the last few quiz questions you had on it. The chat is also kept in your own
+        browser until you close the tab. Neuronaut doesn&rsquo;t store your chats. Anthropic handles that data under its own{" "}
         <a href="https://www.anthropic.com/legal/privacy">privacy policy</a>. Please don&rsquo;t type personal information into
         Ask Pip. Pip&rsquo;s answers are written by AI and can be wrong.
       </p>

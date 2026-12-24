@@ -3,31 +3,34 @@ import Link from "next/link";
 import { Accordion } from "@/components/home-v6/accordion";
 import { faq } from "@/components/home-sky/content";
 import { Loader } from "@/components/loader";
+import { StudyArt } from "@/components/study-art";
 import "../home.css";
+import "../study.css";
+import "../progress.css";
 import "./styleguide.css";
 
 export const metadata: Metadata = {
   title: "Style guide",
-  description: "Neuronaut's v6 design system on one page: colour, type, spacing, shape and the components the home page and lessons are built from.",
+  description: "Neuronaut's design system on one page: colour, type, spacing, shape and the components the home page and lessons are built from.",
 };
 
 const COLORS: { name: string; token: string; hex: string; use: string; dark?: boolean; edge?: boolean }[] = [
   { name: "Page", token: "--v6-bg", hex: "#FFFFFF", use: "The page and cards. White.", edge: true },
   { name: "Mist", token: "--v6-sand", hex: "#EEF1F6", use: "Muted surfaces: bands, stages, keycaps.", edge: true },
-  { name: "Tint", token: "--v6-tint", hex: "#E9ECFD", use: "The one soft tint: highlighted blocks, selected, correct.", edge: true },
+  { name: "Tint", token: "--v6-tint", hex: "#FFF0E8", use: "The one soft tint: the next step, a chosen option, the back of a flashcard.", edge: true },
   { name: "Ink", token: "--v6-ink", hex: "#14171C", use: "Text. 17.96 on white, 15.87 on mist.", dark: true },
   { name: "Muted", token: "--v6-muted", hex: "#565C66", use: "Secondary text. 6.73 on white, 5.95 on mist.", dark: true },
-  { name: "Cobalt", token: "--v6-accent", hex: "#2B3FD6", use: "Links, selected, correct, “fine”, focus. 7.54 on white; white on it 7.54.", dark: true },
-  { name: "Cobalt, deep", token: "--v6-accent-deep", hex: "#1F2FB0", use: "Link hover.", dark: true },
+  { name: "Cobalt", token: "--v6-accent", hex: "#2B3FD6", use: "Focus rings and the correct-answer tick. 7.54 on white. Links are ink.", dark: true },
+  { name: "Cobalt, deep", token: "--v6-accent-deep", hex: "#1F2FB0", use: "Cobalt, pressed or hovered.", dark: true },
   { name: "Pip orange", token: "--v6-btn", hex: "#FF5A1F", use: "The filled button, with an ink label (5.76). Never white text on it (3.12)." },
   { name: "Orange edge", token: "--v6-btn-lip", hex: "#C2410C", use: "The edge of the crosses badge, the verdict scale and the orange dot. Never text.", dark: true },
   { name: "Orange text", token: "--v6-orange-text", hex: "#B93A0A", use: "Orange as text. 5.72 on white, 5.14 on the orange tint.", dark: true },
-  { name: "Orange tint", token: "--v6-orange-tint", hex: "#FFF0E8", use: "Behind the “+10 xp” badge, with a #F5C2A8 edge.", edge: true },
+  { name: "Orange line", token: "--v6-orange-line", hex: "#F5C2A8", use: "The edge of anything on the tint." },
   { name: "Muted red", token: "--v6-red", hex: "#A33A2C", use: "Wrong answers, “crosses the line”. 6.56 on white, 5.64 on its tint.", dark: true },
   { name: "Red tint", token: "--v6-red-tint", hex: "#F8EBE7", use: "Behind a wrong answer.", edge: true },
   { name: "Edge", token: "--v6-edge", hex: "#7C8492", use: "The outline of a control. 3.77 on white, 3.33 on mist.", dark: true },
   { name: "Edge, deep", token: "--v6-edge-deep", hex: "#646B78", use: "A darker edge under white controls (no lip). 5.36 on white.", dark: true },
-  { name: "Midnight", token: "--v6-dark", hex: "#121633", use: "The dark variant: the globe, the honor section, the footer.", dark: true },
+  { name: "Midnight", token: "--v6-dark", hex: "#121633", use: "Page bands, the footer, the ground of every picture, and a mastered skill.", dark: true },
   { name: "Gold", token: "--v6-gold", hex: "#FFB020", use: "The globe’s unit-opening nodes only. 9.66 on midnight." },
 ];
 
@@ -54,11 +57,11 @@ export default function StyleGuide() {
   return (
     <div className="v6 sg">
       <header className="w6 sg-head">
-        <p className="t6-meta">Neuronaut design system · v6</p>
+        <p className="t6-meta">Neuronaut design system, v7</p>
         <h1>Style guide</h1>
         <p className="t6-lead">
           The tokens and pieces the home page and the lessons are built from. Editorial serif for headlines, a plain sans for
-          everything you read or press, cobalt for links and right answers, Pip orange for the one filled button, and controls you
+          everything you read or press, midnight behind the pictures, Pip orange for the one filled button, and controls you
           can feel: a hairline edge, a soft shadow and a small give when pressed.
         </p>
       </header>
@@ -120,7 +123,7 @@ export default function StyleGuide() {
         <ul className="sg-shapes">
           <li className="card6">
             <strong>Card</strong>
-            <span className="t6-small">Radius 16, a 1px hairline, about 20px of padding. No tilt.</span>
+            <span className="t6-small">Radius 16, a 1px hairline, about 20px of padding. Try space and a hairline before a card, and never put a card inside a card.</span>
           </li>
           <li className="card6 sg-elevation">
             <strong>Elevation</strong>
@@ -129,6 +132,46 @@ export default function StyleGuide() {
           <li className="card6">
             <strong>Radius</strong>
             <span className="t6-small">Cards 16. Actions, chips and tags are pills. Answer rows 14. Keycaps 8. Badges 6.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section className="w6 sg-sec" aria-labelledby="sg-art">
+        <h2 id="sg-art">Pictures</h2>
+        <div className="sg-art">
+          <StudyArt name="practice" sizes="(min-width: 768px) 560px, 100vw" />
+          <p>
+            One picture system: small cut-paper models on a midnight table, always 3:2, each showing the idea of its lesson. They are
+            made with an image model, so a large one says so underneath. A grey box standing in for a picture is a bug.
+          </p>
+        </div>
+      </section>
+
+      <section className="w6 sg-sec" aria-labelledby="sg-prog">
+        <h2 id="sg-prog">Mastery bars</h2>
+        <p className="t6-small sg-note">
+          Orange is on its way, midnight is mastered, stripes are what has faded since the last practice. The percentage and a word are
+          always beside the bar, so nothing depends on colour. These three are examples.
+        </p>
+        <ul className="sg-bars">
+          <li data-group="learning">
+            <span>Still learning</span> <span className="num">62%</span>
+            <span className="pg-meter" aria-hidden="true">
+              <span style={{ width: "62%" }} />
+            </span>
+          </li>
+          <li data-group="strong">
+            <span>Mastered</span> <span className="num">97%</span>
+            <span className="pg-meter" aria-hidden="true">
+              <span style={{ width: "97%" }} />
+            </span>
+          </li>
+          <li data-group="fading">
+            <span>Fading, was 96%</span> <span className="num">71%</span>
+            <span className="pg-meter" aria-hidden="true">
+              <span style={{ width: "71%" }} />
+              <i style={{ left: "71%", width: "25%" }} />
+            </span>
           </li>
         </ul>
       </section>
@@ -157,9 +200,6 @@ export default function StyleGuide() {
           <button type="button" className="btn" disabled>
             Check
           </button>
-          <Link href="/learn" className="link-arrow">
-            See every lesson <span aria-hidden="true">→</span>
-          </Link>
           <Link href="/about" className="link">
             More about Neuronaut
           </Link>

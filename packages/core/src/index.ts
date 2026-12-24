@@ -9,3 +9,4 @@ export * from "./search.ts";
 export * from "./study.ts";
 export * from "./line-check.ts";
 export * from "./art.ts";
+export * from "./draw-net.ts";

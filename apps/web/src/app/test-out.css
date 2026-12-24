@@ -1,0 +1,29 @@
+/* /test-out/[moduleId] (v7): the unit's picture in the band, the rules, and the lessons it covers. */
+.to-page.wrap { width: 100%; padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); padding-bottom: 72px; }
+.to-page > .study-head { padding-block: clamp(16px, 3vw, 48px) clamp(20px, 3.4vw, 56px); margin-bottom: clamp(20px, 3vw, 48px); }
+.to-page > .study-head h1 { font-size: clamp(2rem, 1.5rem + 2.6vw, 4rem); }
+.to-page > .study-head .lede { max-width: 32em; font-size: clamp(1rem, 0.95rem + 0.35vw, 1.25rem); line-height: 1.5; }
+.to-head-copy { display: grid; gap: 8px; }
+.to-art { display: none; }
+.to-art .lesson-art { border-radius: 16px; }
+.to-art .art-credit { margin-top: 6px; text-align: right; }
+.to-body { display: grid; gap: 32px clamp(48px, 7vw, 128px); }
+.to-rules { margin: 0; }
+.to-rules > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--v6-line); }
+.to-rules > div:first-child { padding-top: 0; }
+.to-rules dt { color: var(--v6-muted); }
+.to-rules dd { margin: 0; font-weight: 600; }
+.to-already { margin-top: 16px; color: var(--v6-muted); }
+.to-page .study-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; }
+.to-page .study-actions .btn-secondary { display: inline-flex; align-items: center; min-height: 44px; }
+.to-body h2 { font: 600 1rem/1.4 var(--v6-sans); letter-spacing: 0; }
+.to-opens { list-style: none; margin: 8px 0 0; padding: 0; }
+.to-opens li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center; padding: 8px 0; }
+.to-thumb .lesson-art { border-radius: 8px; }
+@media (min-width: 768px) {
+  .to-page > .study-head:has(.to-art) { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: clamp(32px, 5vw, 80px); }
+  .to-art { display: block; }
+  .to-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .to-opens li { grid-template-columns: 112px minmax(0, 1fr); }
+}
+@media (min-width: 1640px) { .to-page.wrap { max-width: calc(1500px + 2 * var(--pad)); } }

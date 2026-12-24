@@ -1,12 +1,38 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { seededShuffle, type Answer, type Exercise } from "@neuronaut/core";
 import { RedPen } from "./notebook";
+import "../app/exercise.css";
 
 /** A key press that should pick an answer: no modifier held, and not typed into a field. */
 const plainKey = (e: KeyboardEvent) =>
   !(e.metaKey || e.ctrlKey || e.altKey) && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement);
+
+/** Arrow keys inside a radio group: move focus to the next answer and pick it, as native radios do. */
+function arrowPick(e: ReactKeyboardEvent<HTMLElement>) {
+  const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+  if (!step) return;
+  const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')];
+  const at = radios.indexOf(document.activeElement as HTMLButtonElement);
+  if (at === -1) return;
+  e.preventDefault();
+  const to = radios[(at + step + radios.length) % radios.length];
+  to.focus();
+  to.click();
+}
+
+/** After Check, the tick or cross on a tile, said in words for a screen reader. */
+function TileMark({ right, words }: { right: boolean; words: [string, string] }) {
+  return (
+    <span className="tile-mark" data-right={right || undefined}>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d={right ? "M3.5 8.5l3 3 6-7" : "M4 4l8 8M12 4l-8 8"} />
+      </svg>
+      <span className="visually-hidden">{right ? words[0] : words[1]}</span>
+    </span>
+  );
+}
 
 /**
  * Renders one exercise and reports the learner's current answer (or null if
@@ -66,7 +92,7 @@ function Choice({ ex, locked, reveal, onChange, seed }: { ex: Extract<Exercise, 
   return (
     <>
       {ex.passage && <blockquote className="passage">{ex.passage}</blockquote>}
-      <div className="options" role="radiogroup" aria-label={ex.prompt}>
+      <div className="options" role="radiogroup" aria-label={ex.prompt} onKeyDown={arrowPick}>
         {order.map((i, pos) => {
           const mark = markOf(locked, reveal, picked === i, i === ex.answer);
           return (
@@ -76,6 +102,7 @@ function Choice({ ex, locked, reveal, onChange, seed }: { ex: Extract<Exercise, 
                 type="button"
                 role="radio"
                 aria-checked={picked === i}
+                tabIndex={picked === i || (picked === null && pos === 0) ? 0 : -1}
                 className="option"
                 data-mark={mark}
                 data-correct={reveal && i === ex.answer ? true : undefined}
@@ -137,7 +164,7 @@ function TrueFalse({ ex, locked, reveal, onChange }: { ex: Extract<Exercise, { k
   return (
     <>
       <p className="statement">{ex.statement}</p>
-      <div className="tf" role="radiogroup" aria-label="True or false">
+      <div className="tf" role="radiogroup" aria-label="True or false" onKeyDown={arrowPick}>
         {[true, false].map((v) => {
           const mark = markOf(locked, reveal, picked === v, v === ex.answer);
           return (
@@ -147,6 +174,7 @@ function TrueFalse({ ex, locked, reveal, onChange }: { ex: Extract<Exercise, { k
                 type="button"
                 role="radio"
                 aria-checked={picked === v}
+                tabIndex={picked === v || (picked === null && v) ? 0 : -1}
                 className="option"
                 data-mark={mark}
                 data-correct={reveal && v === ex.answer ? true : undefined}
@@ -173,10 +201,16 @@ function TrueFalse({ ex, locked, reveal, onChange }: { ex: Extract<Exercise, { k
 function Order({ ex, locked, onChange, seed }: { ex: Extract<Exercise, { kind: "order" }>; locked: boolean; onChange: (a: Answer | null) => void; seed: string }) {
   const bank = useMemo(() => seededShuffle(ex.tiles.map((_, i) => i), seed), [ex, seed]);
   const [seq, setSeq] = useState<number[]>([]);
+  const bankRef = useRef<HTMLUListElement>(null);
 
   const update = (next: number[]) => {
     setSeq(next);
     onChange(next.length ? { kind: "order", sequence: next } : null);
+  };
+  // A placed tile leaves the line when it is taken back, so focus goes to its place in the bank.
+  const takeBack = (t: number) => {
+    update(seq.filter((x) => x !== t));
+    bankRef.current?.querySelector<HTMLButtonElement>(`[data-tile="${t}"]`)?.focus({ preventScroll: true });
   };
 
   return (
@@ -185,18 +219,39 @@ function Order({ ex, locked, onChange, seed }: { ex: Extract<Exercise, { kind: "
         {seq.length === 0 && <li className="order-hint">Tap tiles below in the right order</li>}
         {seq.map((t, pos) => (
           <li key={t}>
-            <button type="button" className="tile tile-placed" disabled={locked} onClick={() => update(seq.filter((x) => x !== t))} aria-label={`Remove “${ex.tiles[t]}”, position ${pos + 1}`}>
+            <button
+              type="button"
+              className="tile tile-placed"
+              disabled={locked}
+              onClick={() => takeBack(t)}
+              aria-label={locked ? undefined : `Remove “${ex.tiles[t]}”, position ${pos + 1}`}
+            >
+              <span className="tile-pos num" aria-hidden="true">
+                {pos + 1}
+              </span>
               {ex.tiles[t]}
+              {locked ? <TileMark right={ex.tiles[t] === ex.tiles[ex.answer[pos]]} words={[", right place", ", wrong place"]} /> : null}
             </button>
           </li>
         ))}
       </ol>
-      <ul className="order-bank" aria-label="Tiles">
+      <ul className="order-bank" aria-label="Tiles" ref={bankRef}>
         {bank.map((t) => {
           const used = seq.includes(t);
           return (
             <li key={t}>
-              <button type="button" className="tile" data-used={used} disabled={locked || used} onClick={() => update([...seq, t])}>
+              {/* aria-disabled, not disabled: a used tile keeps focus, so the keyboard doesn't lose its place. */}
+              <button
+                type="button"
+                className="tile"
+                data-tile={t}
+                data-used={used}
+                disabled={locked}
+                aria-disabled={used || undefined}
+                onClick={() => {
+                  if (!used) update([...seq, t]);
+                }}
+              >
                 {ex.tiles[t]}
               </button>
             </li>
@@ -225,65 +280,64 @@ function PairNo({ n }: { n: number }) {
 function Match({ ex, locked, onChange, seed }: { ex: Extract<Exercise, { kind: "match" }>; locked: boolean; onChange: (a: Answer | null) => void; seed: string }) {
   const lefts = useMemo(() => seededShuffle(ex.pairs.map((_, i) => i), seed + "L"), [ex, seed]);
   const rights = useMemo(() => seededShuffle(ex.pairs.map((_, i) => i), seed + "R"), [ex, seed]);
-  const [active, setActive] = useState<number | null>(null);
+  // Either side can go first: pick one tile, then its partner in the other column.
+  const [active, setActive] = useState<{ side: 0 | 1; idx: number } | null>(null);
   const [pairs, setPairs] = useState<[number, number][]>([]);
 
   const pairOf = (side: 0 | 1, idx: number) => pairs.findIndex((p) => p[side] === idx);
 
-  const pickRight = (r: number) => {
-    if (active === null) return;
-    const next = pairs.filter((p) => p[0] !== active && p[1] !== r);
-    next.push([active, r]);
+  const pick = (side: 0 | 1, idx: number) => {
+    if (!active || active.side === side) {
+      setActive(active?.idx === idx ? null : { side, idx });
+      return;
+    }
+    const [l, r] = side === 1 ? [active.idx, idx] : [idx, active.idx];
+    const next = pairs.filter((p) => p[0] !== l && p[1] !== r);
+    next.push([l, r]);
     setPairs(next);
     setActive(null);
     onChange(next.length === ex.pairs.length ? { kind: "match", pairs: next } : null);
   };
 
+  const column = (side: 0 | 1, order: number[]) => (
+    <ul aria-label={side === 0 ? "Items" : "Matches"}>
+      {order.map((idx) => {
+        const pi = pairOf(side, idx);
+        return (
+          <li key={idx}>
+            <button
+              type="button"
+              className="tile match-tile"
+              aria-pressed={active?.side === side && active.idx === idx}
+              disabled={locked}
+              style={pi >= 0 ? ({ "--pair": PAIR_COLORS[pi % 4] } as React.CSSProperties) : undefined}
+              data-paired={pi >= 0}
+              onClick={() => pick(side, idx)}
+            >
+              <PairNo n={pi} />
+              <span className="match-text">{ex.pairs[idx][side]}</span>
+              {locked && pi >= 0 ? <TileMark right={pairs[pi][0] === pairs[pi][1]} words={[", right pair", ", wrong pair"]} /> : null}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <div className="match">
-      <p className="match-help">{active === null ? "Pick an item on the left, then its match on the right." : "Now pick its match on the right."}</p>
+      {locked ? null : (
+        <p className="match-help" aria-live="polite">
+          {active
+            ? `Now pick its match on the ${active.side === 0 ? "right" : "left"}.`
+            : pairs.length === ex.pairs.length
+              ? "All paired. Pick any tile to change it."
+              : "Pick an item on the left, then its match on the right."}
+        </p>
+      )}
       <div className="match-cols">
-        <ul aria-label="Items">
-          {lefts.map((l) => {
-            const pi = pairOf(0, l);
-            return (
-              <li key={l}>
-                <button
-                  type="button"
-                  className="tile match-tile"
-                  aria-pressed={active === l}
-                  disabled={locked}
-                  style={pi >= 0 ? ({ "--pair": PAIR_COLORS[pi % 4] } as React.CSSProperties) : undefined}
-                  data-paired={pi >= 0}
-                  onClick={() => setActive(active === l ? null : l)}
-                >
-                  <PairNo n={pi} />
-                  {ex.pairs[l][0]}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <ul aria-label="Matches">
-          {rights.map((r) => {
-            const pi = pairOf(1, r);
-            return (
-              <li key={r}>
-                <button
-                  type="button"
-                  className="tile match-tile"
-                  disabled={locked || active === null}
-                  style={pi >= 0 ? ({ "--pair": PAIR_COLORS[pi % 4] } as React.CSSProperties) : undefined}
-                  data-paired={pi >= 0}
-                  onClick={() => pickRight(r)}
-                >
-                  <PairNo n={pi} />
-                  {ex.pairs[r][1]}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {column(0, lefts)}
+        {column(1, rights)}
       </div>
     </div>
   );

@@ -4,58 +4,83 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import {
   BADGES,
+  MASTERED,
   MAX_FREEZES,
+  XP,
   dayKey,
   dueReviewKeys,
+  hasArt,
   isLessonUnlocked,
   levelProgress,
   masteryLabel,
   masteryOf,
   moduleProgress,
   nextLesson,
-  recentDays,
   recommendNext,
   visibleStreak,
   weekXp,
+  type ArtKey,
   type ProgressState,
 } from "@neuronaut/core";
+import { ActivityChart } from "./activity-chart";
 import { BadgeGlyph } from "./badge";
-import { units } from "./home-sky/content";
-import { Mark, Note, RedPen } from "./notebook";
+import { useDailyGoal } from "./daily-goal";
+import { useDemoMode } from "./demo-mode";
+import { lessonIndex, units } from "./home-sky/content";
 import { goalLabel } from "./onboarding/plan";
 import { useOnboarding } from "./onboarding/store";
 import { useProgress } from "./progress";
-import { useDemoMode } from "./demo-mode";
+import { StudyArt } from "./study-art";
+import "../app/study.css";
+import "../app/progress.css";
 
 const EPOCH = new Date(0);
+/** Rounded down, so a lesson just short of a line never reads as if it had reached it. */
+const pct = (p: number) => Math.floor(p * 100 + 1e-6);
+/** XP from a lesson with every answer right on the first try (five questions). */
+const LESSON_XP = XP.correctFirstTry * 5 + XP.lessonComplete + XP.perfectBonus;
+
+type Group = "strong" | "learning" | "fading";
+type Skill = { id: string; now: number; peak: number; group: Group };
+
+/** Every lesson with an estimate, and which of the three lists it belongs in. Each is in exactly one. */
+function skillsOf(state: ProgressState, today: string): Skill[] {
+  return units
+    .flatMap((u) => u.lessons)
+    .filter((l) => state.mastery[l.id] !== undefined)
+    .map((l) => {
+      const now = masteryOf(state, l.id, today);
+      const peak = state.mastery[l.id];
+      return { id: l.id, now, peak, group: now >= MASTERED ? "strong" : pct(now) < pct(peak) ? "fading" : "learning" };
+    });
+}
 
 export function Dashboard() {
   const { state, ready, exportJson, importJson, reset } = useProgress();
   // Time-dependent values are computed only on the client (never during prerender).
   const now = ready ? new Date() : EPOCH;
+  const today = dayKey(now);
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const demo = useDemoMode();
-  const isSample = demo.on;
   const ob = useOnboarding();
+  const [dailyGoal] = useDailyGoal();
   const goal = ob.ready ? goalLabel(ob.state.goal) : null;
   // A first visit goes through setup; once that's done (or skipped) the button is the lesson itself.
   const needsSetup = !(ob.ready && ob.state.done);
-  const clearSample = () => {
-    demo.disable();
-    setMsg("Sample progress cleared. Your own progress is back.");
-  };
 
   const lp = levelProgress(state.xp);
-  const streak = ready ? visibleStreak(state, dayKey(now)) : 0;
-  const week = weekXp(state, now);
+  const streak = ready ? visibleStreak(state, today) : 0;
+  const week = ready ? weekXp(state, now) : 0;
   const lessonsDone = Object.keys(state.lessons).length;
   const totalLessons = units.reduce((n, u) => n + u.lessons.length, 0);
-  const earnedCount = BADGES.filter((b) => state.badges[b.id]).length;
-  const today = dayKey(now);
   const rec = ready ? recommendNext(state, today) : null;
-  const dueKeys = ready ? dueReviewKeys(state, today) : [];
-  const upNext = ready ? nextLesson(state) : undefined;
+  const due = ready ? dueReviewKeys(state, today) : [];
+  const upNext = ready ? nextLesson(state)?.id : undefined;
+  const skills = ready ? skillsOf(state, today) : [];
+  const badges = [...BADGES].sort((a, b) => (state.badges[b.id] ?? "").localeCompare(state.badges[a.id] ?? ""));
+  const earned = BADGES.filter((b) => state.badges[b.id]).length;
+  const hasXp = ready && Object.values(state.history).some((x) => x > 0);
 
   const download = () => {
     const blob = new Blob([exportJson()], { type: "application/json" });
@@ -68,243 +93,230 @@ export function Dashboard() {
   };
 
   return (
-    <div className="wrap dash">
-      <header className="page-head">
-        <h1>My progress</h1>
-        <p className="lede">
-          {lessonsDone === 0
-            ? "Finish your first lesson to start your streak and earn your first badge."
-            : `${lessonsDone} of ${totalLessons} lessons complete. Keep going.`}
-        </p>
-      </header>
-
-      {isSample && lessonsDone > 0 ? (
-        <p className="sample-banner" role="status">
-          <span>
-            <strong>This is sample progress</strong>, not yours: six days of lessons run through the real engine.
-          </span>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={clearSample}>
+    <div className="wrap dash study-wrap">
+      <header className="page-head band-row">
+        <div>
+          <h1>My progress</h1>
+          <p className="lede">
+            {demo.on
+              ? "This is sample progress, not yours: six days of lessons run through the real engine."
+              : lessonsDone === 0
+                ? "Finish your first lesson to start your streak and earn your first badge."
+                : `${lessonsDone} of ${totalLessons} lessons complete.`}
+          </p>
+        </div>
+        {demo.on ? (
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              demo.disable();
+              setMsg(null);
+            }}
+          >
             Restore my progress
           </button>
-        </p>
-      ) : null}
-      {/* Progress loads from this device after hydration. This block keeps the height of the "Next"
-          row plus the sample-progress link at all times, so the summary below doesn't jump (CLS). */}
-      <div className="dash-lead-skel">
-        {rec ? <NextUp rec={rec} setup={lessonsDone === 0 && needsSetup} /> : null}
-        {ready && lessonsDone === 0 ? (
-          <p className="dash-sample">
-            <button
-              type="button"
-              className="link-btn"
-              onClick={demo.enable}
-            >
-              See this page with sample progress
-            </button>
-          </p>
         ) : null}
+      </header>
+
+      <div className="pg-top">
+        {/* Progress loads after hydration: the block keeps its height while it does. */}
+        <div className="pg-lead">{rec ? <NextUp rec={rec} setup={lessonsDone === 0 && needsSetup} state={state} /> : null}</div>
+
+        <section className="pg-sum" aria-label="Summary">
+          <dl className="pg-stats">
+            <div>
+              <dt>Level</dt>
+              <dd>
+                <span className="pg-big">{lp.level}</span>
+                <span className="pg-meter" aria-hidden="true">
+                  <span style={{ width: `${(lp.into / lp.span) * 100}%` }} />
+                </span>
+                <span className="pg-sub num">
+                  {lp.span - lp.into} XP to level {lp.level + 1}
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>Day streak</dt>
+              <dd>
+                <span className="pg-big">{streak}</span>
+                <span className="pg-sub num">Best: {state.streak.longest}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Total XP</dt>
+              <dd>
+                <span className="pg-big">{state.xp.toLocaleString()}</span>
+                <span className="pg-sub num">{week} this week</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Streak freezes</dt>
+              <dd>
+                <span className="pg-big">
+                  {state.streak.freezes}
+                  <span className="pg-of"> of {MAX_FREEZES}</span>
+                </span>
+                <span className="pg-sub">Each covers a missed day.</span>
+              </dd>
+            </div>
+          </dl>
+          <p className="pg-goal">
+            <span>
+              <strong>Your goal:</strong> {goal ?? "not set yet"}.
+            </span>{" "}
+            <Link className="link" href="/start">
+              {goal ? "Change" : "Set one up"}
+            </Link>
+          </p>
+        </section>
       </div>
 
-      {/* Always one line (two on a phone), so the summary below never moves when the goal loads. */}
-      <p className="dash-goal">
-        {goal ? (
-          <>
-            <strong>Your goal:</strong> {goal}.{" "}
-            <Link className="link" href="/start">
-              Change
-            </Link>
-          </>
-        ) : (
-          <>
-            <strong>Your goal:</strong> not set yet.{" "}
-            <Link className="link" href="/start">
-              Set one up
-            </Link>
-          </>
-        )}
-      </p>
-
-      <section aria-label="Summary">
-        <dl className="dash-top">
-          <div className="dash-level">
-            <dt>Level</dt>
-            <dd>
-              <span className={`dash-big num${ready ? "" : " skel"}`}>{lp.level}</span>
-              <span className="inkbar" aria-hidden="true">
-                <span style={{ width: `${(lp.into / lp.span) * 100}%` }} />
-              </span>
-              <span className="dash-sub num">
-                {lp.span - lp.into} XP to level {lp.level + 1}
-              </span>
-            </dd>
-          </div>
-          <div>
-            <dt>Total XP</dt>
-            <dd>
-              <span className={`dash-big num${ready ? "" : " skel"}`}>{state.xp}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>Day streak</dt>
-            <dd>
-              <span className={`dash-big num${ready ? "" : " skel"}`}>{streak}</span>
-              <span className="dash-sub num">Best: {state.streak.longest}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>Streak freezes</dt>
-            <dd>
-              <span className="dash-big num">
-                {state.streak.freezes}
-                <span className="dash-of"> of {MAX_FREEZES}</span>
-              </span>
-              <span className="dash-sub">They cover missed days automatically.</span>
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className="dash-card" aria-labelledby="rc-h">
-        <div className="week-head">
-          <h2 id="rc-h">Report card</h2>
+      <section className="pg-sec" aria-labelledby="ms-h">
+        <div className="pg-sec-head">
+          <h2 id="ms-h">What you know</h2>
           <Link href="/how-we-built-it#mastery" className="link">
             How mastery is worked out
           </Link>
         </div>
-        <p className="dash-note">
-          Each lesson is one skill. The estimate rises with first-try answers, falls with misses, and fades if you haven&rsquo;t
-          practised it for a while.
-        </p>
-        <table className="rc-table" role="table">
-          <caption className="visually-hidden">Every lesson, with its status, mastery estimate and review questions</caption>
-          <thead role="rowgroup">
-            <tr role="row">
-              <th scope="col" role="columnheader">No.</th>
-              <th scope="col" role="columnheader">Lesson</th>
-              <th scope="col" role="columnheader">Status</th>
-              <th scope="col" role="columnheader">Mastery</th>
-              <th scope="col" role="columnheader">Review</th>
-            </tr>
-          </thead>
+        {skills.length ? (
+          <Glance skills={skills} />
+        ) : (
+          <p className="pg-note">
+            Each lesson gets an estimate of how well you know it. It rises with first-try answers, falls with misses, and fades if
+            you leave it for a while.
+          </p>
+        )}
+        <div className="pg-units">
           {units.map((u) => {
             const p = moduleProgress(state, u.id);
             return (
-              <tbody key={u.id} role="rowgroup">
-                <tr className="rc-unit" role="row">
-                  <th colSpan={5} scope="rowgroup" role="columnheader">
-                    <Link href={`/learn/${u.id}`}>
-                      Unit {u.n}: {u.title}
-                    </Link>{" "}
-                    <span className="num rc-unit-count">
-                      {p.done}/{p.total} lessons
-                    </span>
-                  </th>
-                </tr>
-                {u.lessons.map((l) => {
-                  const done = Boolean(state.lessons[l.id]);
-                  const started = state.mastery[l.id] !== undefined;
-                  const v = masteryOf(state, l.id, today);
-                  const open = ready && (done || isLessonUnlocked(state, l.id));
-                  const inReview = Object.keys(state.review).filter((k) => k.startsWith(`${l.id}:`));
-                  const due = inReview.filter((k) => dueKeys.includes(k)).length;
-                  return (
-                    <tr key={l.id} role="row">
-                      <td className="num rc-n" data-label="No." role="cell">
-                        {l.n}
-                      </td>
-                      <th scope="row" className="rc-title" role="rowheader">
-                        {open ? <Link href={`/lesson/${l.id}`}>{l.title}</Link> : l.title}
-                      </th>
-                      <td data-label="Status" role="cell">
-                        {!ready ? null : done ? (
-                          <span className="sy-done">
-                            <RedPen shape="check" draw="none" /> Done
-                          </span>
-                        ) : upNext?.id === l.id ? (
-                          <Mark draw="none">Up next</Mark>
-                        ) : open ? (
-                          "Not started"
+              <section key={u.id} aria-labelledby={`ms-${u.id}`}>
+                <h3 id={`ms-${u.id}`}>
+                  <Link href={`/learn/${u.id}`}>
+                    Unit {u.n}: {u.title}
+                  </Link>{" "}
+                  <span className="pg-count num">
+                    {p.done} of {p.total} done
+                  </span>
+                </h3>
+                <ul className="pg-skills">
+                  {u.lessons.map((l) => {
+                    const skill = skills.find((s) => s.id === l.id);
+                    const done = Boolean(state.lessons[l.id]);
+                    const open = ready && (done || isLessonUnlocked(state, l.id));
+                    const inReview = Object.keys(state.review).filter((k) => k.startsWith(`${l.id}:`));
+                    const dueHere = inReview.filter((k) => due.includes(k)).length;
+                    const notes = [
+                      skill && skill.group === "fading" ? `was ${pct(skill.peak)}%` : null,
+                      dueHere ? `${dueHere} due for review` : inReview.length ? `${inReview.length} in review` : null,
+                    ].filter(Boolean);
+                    return (
+                      <li key={l.id} className="pg-skill" data-group={skill?.group} data-locked={(ready && !open) || undefined}>
+                        <span className="pg-n num">{l.n}</span>
+                        {open ? (
+                          <Link className="pg-t" href={`/lesson/${l.id}`}>
+                            {l.title}
+                          </Link>
                         ) : (
-                          <span className="rc-dim">Locked</span>
+                          <span className="pg-t">{l.title}</span>
                         )}
-                      </td>
-                      <td data-label="Mastery" className="num" role="cell">
-                        {started ? (
-                          <>
-                            {masteryLabel(v)} <span className="rc-dim">{Math.round(v * 100)}%</span>
-                          </>
-                        ) : (
-                          <span className="rc-dim">{masteryLabel(undefined)}</span>
-                        )}
-                      </td>
-                      <td data-label="Review" className="num" role="cell">
-                        {inReview.length ? (
-                          <>
-                            {inReview.length} in review{due ? <strong className="rc-due">, {due} due</strong> : null}
-                          </>
-                        ) : (
-                          <span className="rc-dim">None</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
+                        <span className="pg-v num">{skill ? `${pct(skill.now)}%` : null}</span>
+                        <span className="pg-meter" aria-hidden="true">
+                          {skill ? (
+                            <>
+                              <span style={{ width: `${pct(skill.now)}%` }} />
+                              {skill.group === "fading" ? (
+                                <i style={{ left: `${pct(skill.now)}%`, width: `${pct(skill.peak) - pct(skill.now)}%` }} />
+                              ) : null}
+                            </>
+                          ) : null}
+                        </span>
+                        <span className="pg-s">
+                          {!ready
+                            ? "\u00a0"
+                            : skill
+                              ? [skill.group === "fading" ? "Fading" : masteryLabel(skill.now), ...notes].join(", ")
+                              : upNext === l.id
+                                ? "Up next"
+                                : open
+                                  ? "Not started"
+                                  : "Locked"}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
             );
           })}
-        </table>
-        {dueKeys.length ? (
-          <p className="rc-foot">
-            <Link className="link" href="/review">
-              Review the {dueKeys.length} due now
-            </Link>
-          </p>
-        ) : null}
-      </section>
-
-      <section className="dash-card" aria-labelledby="wk-h">
-        <div className="week-head">
-          <h2 id="wk-h">Activity</h2>
-          <p className="num">
-            {week} / {state.weeklyGoal} XP goal this week
-          </p>
         </div>
-        <span className="inkbar goal-meter" role="img" aria-label={`${week} of ${state.weeklyGoal} XP this week`}>
-          <span style={{ width: `${Math.min(week / state.weeklyGoal, 1) * 100}%` }} />
-        </span>
-        {week === 0 ? (
-          <p className="week-empty">No XP yet this week. One lesson earns about 75 XP, so the goal is two lessons away.</p>
-        ) : null}
-        {ready ? <ActivityChart state={state} now={now} /> : null}
       </section>
 
-      <section className="dash-card" aria-labelledby="bd-h">
-        <h2 id="bd-h">
-          Badges <span className="num muted">{earnedCount} of {BADGES.length}</span>
-        </h2>
-        <ul className="badge-grid">
-          {BADGES.map((b) => {
-            const at = state.badges[b.id];
-            return (
-              <li key={b.id} data-earned={Boolean(at)}>
-                <BadgeGlyph glyph={b.glyph} earned={Boolean(at)} />
-                <div>
-                  <p className="badge-name">{b.name}</p>
-                  <p className="badge-desc">{at ? `Earned ${new Date(at).toLocaleDateString()}` : b.description}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <div className="pg-pair">
+        <section className="pg-sec" aria-labelledby="wk-h">
+          <h2 id="wk-h">Activity</h2>
+          <p className="pg-note num">
+            {week} of {state.weeklyGoal} XP this week.
+          </p>
+          <span className="pg-meter pg-week" aria-hidden="true">
+            <span style={{ width: `${Math.min(week / state.weeklyGoal, 1) * 100}%` }} />
+          </span>
+          {hasXp ? (
+            <ActivityChart state={state} now={now} dailyGoal={dailyGoal} />
+          ) : (
+            <p className="pg-note pg-nochart">
+              {ready ? `Your chart starts with your first lesson. One lesson is worth up to ${LESSON_XP} XP.` : null}
+            </p>
+          )}
+        </section>
 
-      <section className="dash-card dash-data" aria-labelledby="data-h">
-        <h2 id="data-h">Your data</h2>
-        <p>
-          Progress is stored only in this browser. Download a backup to keep it safe or move it to another device.
-        </p>
+        <section className="pg-sec" aria-labelledby="bd-h">
+          <h2 id="bd-h">Badges</h2>
+          <p className="pg-note num">
+            {earned} of {BADGES.length} earned.
+          </p>
+          <ul className="pg-badges">
+            {badges.map((b) => {
+              const on = state.badges[b.id];
+              return (
+                <li key={b.id} data-earned={Boolean(on)}>
+                  <BadgeGlyph glyph={b.glyph} earned={Boolean(on)} size={48} />
+                  <div>
+                    <p className="badge-name">{b.name}</p>
+                    <p className="badge-desc">
+                      {on ? `Earned ${new Date(on).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}` : b.description}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+
+      <section className="pg-sec pg-data" aria-labelledby="data-h">
+        <div>
+          <h2 id="data-h">Your data</h2>
+          <p className="pg-note">
+            {demo.on
+              ? "You're looking at sample progress. Restore yours to download it."
+              : "Progress is stored only in this browser. Download a backup to keep it safe or move it to another device."}
+          </p>
+          {msg ? (
+            <p className="data-msg" role="status">
+              {msg}
+            </p>
+          ) : null}
+        </div>
         <div className="data-actions">
-          <button type="button" className="btn btn-ghost" onClick={download}>
+          {ready && lessonsDone === 0 && !demo.on ? (
+            <button type="button" className="btn btn-ghost" onClick={demo.enable}>
+              See this page with sample progress
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-ghost" onClick={download} disabled={demo.on}>
             Download backup
           </button>
           <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
@@ -316,10 +328,14 @@ export function Dashboard() {
             accept="application/json,.json"
             hidden
             onChange={async (e) => {
-              const f = e.target.files?.[0];
+              const input = e.currentTarget;
+              const f = input.files?.[0];
               if (!f) return;
-              setMsg(importJson(await f.text()) ? "Backup imported." : "That file isn't a Neuronaut backup.");
-              e.target.value = "";
+              const text = await f.text();
+              // A backup belongs to the visitor's own progress, never to the sample.
+              if (demo.on) demo.disable();
+              setMsg(importJson(text) ? "Backup imported." : "That file isn't a Neuronaut backup.");
+              input.value = "";
             }}
           />
           <button
@@ -336,105 +352,94 @@ export function Dashboard() {
             Start over
           </button>
         </div>
-        {msg && (
-          <p className="data-msg" role="status">
-            {msg}
-          </p>
-        )}
       </section>
     </div>
   );
 }
 
-function NextUp({ rec, setup }: { rec: ReturnType<typeof recommendNext>; setup?: boolean }) {
-  const body =
-    rec.kind === "review"
-      ? { title: `${rec.count} question${rec.count > 1 ? "s" : ""} due for review`, why: "Reviewing on the day it's due is what makes it stick.", href: "/review", cta: "Start review" }
-      : rec.kind === "practice"
-        ? { title: `Practise ${rec.lesson.title}`, why: `Your mastery there is ${Math.round(rec.mastery * 100)}%, your lowest.`, href: "/practice", cta: "Practise now" }
-        : rec.kind === "lesson"
-          ? setup
-            ? { title: rec.lesson.title, why: `Two minutes of setup with Pip, then this lesson: about ${rec.lesson.minutes} minutes.`, href: "/start", cta: "Start lesson 1" }
-            : { title: rec.lesson.title, why: `Next new lesson, about ${rec.lesson.minutes} minutes.`, href: `/lesson/${rec.lesson.id}`, cta: "Start lesson" }
-          : { title: "Everything is mastered", why: "Come back in a week: practice will bring back anything you start to forget.", href: "/learn", cta: "Browse lessons" };
+const GROUPS: { id: Group; title: string; none: string }[] = [
+  { id: "strong", title: "Strong", none: `Nothing at ${MASTERED * 100}% yet.` },
+  { id: "learning", title: "Still learning", none: "None right now." },
+  { id: "fading", title: "Fading", none: "Nothing is slipping." },
+];
+
+/** The answer before the detail: which lessons are strong, which are on the way, which are slipping. */
+function Glance({ skills }: { skills: Skill[] }) {
   return (
-    <section className="next-up" aria-labelledby="next-h">
-      <div>
-        <h2 id="next-h">
-          <Mark draw="now">Next:</Mark> {body.title}
-        </h2>
-        <p className="next-why">{body.why}</p>
-      </div>
-      <Link className="btn btn-primary" href={body.href}>
-        {body.cta}
-      </Link>
-    </section>
+    <dl className="pg-glance">
+      {GROUPS.map((g) => {
+        // Strongest first in the first list, weakest first in the other two.
+        const list = skills.filter((s) => s.group === g.id).sort((a, b) => (g.id === "strong" ? b.now - a.now : a.now - b.now));
+        const more = list.length - 3;
+        return (
+          <div key={g.id} data-group={g.id}>
+            <dt>
+              <span className="pg-key" aria-hidden="true" />
+              {g.title} <span className="num">{list.length}</span>
+            </dt>
+            <dd>
+              {list.length
+                ? `${list
+                    .slice(0, 3)
+                    .map((s) => `${lessonIndex[s.id].n} ${lessonIndex[s.id].title}`)
+                    .join("; ")}${more > 0 ? `; and ${more} more` : ""}`
+                : g.none}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 
-const CHART_DAYS = 14;
-const CW = 560;
-const CH = 160;
-const PAD = { l: 8, r: 8, t: 8, b: 4 };
-
-/**
- * XP per day for the last 14 days, from the saved history: an ink line with a red-pen circle on
- * the best day and a handwritten note or two. Nothing is drawn until there is something to draw.
- */
-function ActivityChart({ state, now }: { state: ProgressState; now: Date }) {
-  const days = recentDays(state, CHART_DAYS, now);
-  const total = days.reduce((n, d) => n + d.xp, 0);
-  if (total === 0) return null;
-  const max = Math.max(20, ...days.map((d) => d.xp));
-  const x = (i: number) => PAD.l + (i / (CHART_DAYS - 1)) * (CW - PAD.l - PAD.r);
-  const y = (xp: number) => PAD.t + (1 - xp / max) * (CH - PAD.t - PAD.b);
-  const bestIx = days.reduce((b, d, i) => (d.xp > days[b].xp ? i : b), 0);
-  const best = days[bestIx];
-  const last = days[CHART_DAYS - 1];
-  const date = (day: string) => new Date(`${day}T12:00:00`);
-  const long = (day: string) => date(day).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
-  const pos = (i: number, xp: number) => ({ left: `${(x(i) / CW) * 100}%`, top: `${(y(xp) / CH) * 100}%` });
-  const bestIsToday = bestIx === CHART_DAYS - 1;
-
+function NextUp({ rec, setup, state }: { rec: ReturnType<typeof recommendNext>; setup: boolean; state: ProgressState }) {
+  const lessonArt = (id: string): ArtKey => (hasArt(id) ? id : "practice");
+  const body: { title: string; why: string; href: string; cta: string; art: ArtKey } =
+    rec.kind === "review"
+      ? {
+          title: `${rec.count} question${rec.count > 1 ? "s" : ""} due for review`,
+          why: "Reviewing on the day it's due is what makes it stick.",
+          href: "/review",
+          cta: "Start review",
+          art: "review",
+        }
+      : rec.kind === "practice"
+        ? {
+            title: `Practise ${rec.lesson.title}`,
+            why: `Your mastery there is ${pct(rec.mastery)}%, your lowest.`,
+            href: "/practice",
+            cta: "Practise now",
+            art: lessonArt(rec.lesson.id),
+          }
+        : rec.kind === "lesson"
+          ? {
+              title: rec.lesson.title,
+              why: setup
+                ? `A short setup first, then this lesson: about ${rec.lesson.minutes} minutes.`
+                : `Your next new lesson, about ${rec.lesson.minutes} minutes.`,
+              href: setup ? "/start" : `/lesson/${rec.lesson.id}`,
+              cta: Object.keys(state.lessons).length ? `Start lesson ${lessonIndex[rec.lesson.id]?.n ?? ""}`.trim() : "Start lesson 1",
+              art: lessonArt(rec.lesson.id),
+            }
+          : {
+              title: "Everything is mastered",
+              why: "Come back in a week: practice will bring back anything you start to forget.",
+              href: "/learn",
+              cta: "Browse lessons",
+              art: "practice",
+            };
   return (
-    <figure className="chart">
-      <figcaption className="chart-cap">XP earned each day, last {CHART_DAYS} days. {total} XP in all.</figcaption>
-      <div className="chart-plot">
-        <svg viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label={`Line chart of XP per day for the last ${CHART_DAYS} days. Best day: ${long(best.day)}, ${best.xp} XP. Today: ${last.xp} XP.`}>
-          <line className="chart-top" x1={PAD.l} x2={CW - PAD.r} y1={y(max)} y2={y(max)} />
-          <line className="chart-base" x1={PAD.l} x2={CW - PAD.r} y1={y(0)} y2={y(0)} />
-          <polyline className="chart-line" points={days.map((d, i) => `${x(i).toFixed(1)},${y(d.xp).toFixed(1)}`).join(" ")} />
-          {days.map((d, i) => (d.xp > 0 ? <circle key={d.day} className="chart-dot" cx={x(i)} cy={y(d.xp)} r="3.5" /> : null))}
-        </svg>
-        <span className="chart-max num" aria-hidden="true">
-          {max} XP
-        </span>
-        <RedPen shape="circle" draw="now" className="chart-circle" style={pos(bestIx, best.xp)} />
-        <Note as="span" rotate={-3} className="chart-note num" data-side={bestIx > CHART_DAYS / 2 ? "left" : "right"} style={pos(bestIx, best.xp)}>
-          {bestIsToday ? "today, " : ""}best day: {best.xp} xp
-        </Note>
-        {!bestIsToday && last.xp === 0 ? (
-          <Note as="span" tone="graphite" rotate={-2} className="chart-note" data-side="left" data-low style={pos(CHART_DAYS - 1, 0)}>
-            nothing yet today
-          </Note>
-        ) : null}
+    <section className="pg-next" aria-labelledby="next-h">
+      <div>
+        <h2 id="next-h">
+          <span>Next:</span> {body.title}
+        </h2>
+        <p>{body.why}</p>
+        <Link className="btn btn-primary btn-lg" href={body.href}>
+          {body.cta}
+        </Link>
       </div>
-      <p className="chart-ticks num" aria-hidden="true">
-        {days.map((d, i) =>
-          i % 2 === 1 ? (
-            <span key={d.day} style={{ left: `${(x(i) / CW) * 100}%` }}>
-              {i === CHART_DAYS - 1 ? "today" : date(d.day).getDate()}
-            </span>
-          ) : null,
-        )}
-      </p>
-      <ol className="visually-hidden">
-        {days.map((d) => (
-          <li key={d.day}>
-            {long(d.day)}: {d.xp} XP
-          </li>
-        ))}
-      </ol>
-    </figure>
+      <StudyArt name={body.art} sizes="(min-width: 1024px) 360px, 45vw" />
+    </section>
   );
 }

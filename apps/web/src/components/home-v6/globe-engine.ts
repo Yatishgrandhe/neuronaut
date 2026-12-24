@@ -3,19 +3,19 @@
 // during load.
 //
 // What is drawn: a slowly turning volume of faint neurons and their links, a contoured "topography"
-// floor under them, and the twelve lessons on a spiral pathway through the middle. The volume turns
-// about a vertical axis through its core, which sits in the open band between the verdict card and
-// the lesson dock. Neurons high up the screen are drawn larger and fainter (out of focus), and the CSS
-// fades the canvas towards the top, so the headline always sits on calm midnight.
+// floor under them, and the twelve lessons on one orbit through the middle. Neurons and links are
+// wiped, softly, from behind the headline, the text and the card, so words always sit on plain midnight.
 //
 // Feedback: setMood() re-shapes the field for the prompt checker's verdict. "crosses" pulls every
 // neuron in towards an orange core, agitated, with the outer ones gone dim (the AI doing the
 // synthesis); "fine" opens the field out into an even amber and periwinkle constellation (the student
 // doing the thinking). setDone() marks finished lessons, and pulse() sends a ring out from the core.
 //
-// Cost: one frame is about 1,000 line segments, 170 small dots and 12 sprites. The loop stops when
-// the hero is off screen or the tab is hidden, and in "still" mode (reduced motion, Save-Data, four
-// cores or fewer) a frame is drawn only when something changes.
+// Cost (DESIGN.md v7, "Memory and battery"): the loop stops when the hero is off screen or the tab is
+// hidden. While nothing but the slow turn is happening it draws 30 frames a second. In "still" mode
+// (reduced motion, Save-Data, four cores or fewer) a frame is drawn only when something changes. A
+// steady frame allocates nothing: colours are strings made when the mood changes and strength is
+// globalAlpha. The bitmap is capped at 2x and at MAX_PIXELS, and is given back on destroy().
 
 export type GlobeNode = { n: string; title: string; concept?: string };
 export type GlobeMood = "neutral" | "fine" | "depends" | "crosses";
@@ -45,10 +45,15 @@ const PULSE_MS = 1900;
 const WAVE_MS = 1600; // the ring out from the core
 const MOOD_MS = 750; // how long a change of shape takes
 const STATIC_WAVE_MS = 600; // the single highlighted frame under reduced motion
-const AMBIENT = 160;
-const AMBIENT_SMALL = 90; // phones draw fewer
-const RINGS = 8;
-const RING_PTS = 72;
+const AMBIENT = 120;
+const AMBIENT_SMALL = 48; // phones draw fewer
+const RINGS = 6;
+const RING_PTS = 64;
+const MAX_PIXELS = 8_000_000; // 32 MB of bitmap at most: a 2560px hero is drawn at about 1.5x, not 2x
+const IDLE_FRAME_MS = 30; // the slow turn alone is drawn at 30 frames a second
+const WIPE = 28; // one pixel of the text mask is this many on screen; the upscaling makes its soft edge
+const DASH = [3, 9];
+const NO_DASH: number[] = [];
 const FLOOR_Y = 0.5;
 const ORANGE = "#ff5a1f";
 const GOLD = "#ffb020";
@@ -57,7 +62,6 @@ const MIST: RGB = [174, 182, 204];
 const OR: RGB = [255, 90, 31];
 const AM: RGB = [255, 176, 32];
 const PERI: RGB = [143, 160, 255];
-const WAVE_RGB: Record<GlobeMood, RGB> = { neutral: OR, fine: [255, 200, 120], depends: AM, crosses: OR };
 
 // The numbers a mood looks like. Blended per frame between the old and new mood.
 type Look = {
@@ -86,7 +90,9 @@ const copyLook = (from: Look, to: Look) => {
   for (const k of LOOK_KEYS) to[k] = from[k];
 };
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const rgba = (c: RGB, a: number) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+const css = (c: RGB) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+const WAVE: Record<GlobeMood, string> = { neutral: css(OR), fine: "rgb(255,200,120)", depends: css(AM), crosses: css(OR) };
+const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 
 /** A small seeded generator, so the field is the same on every visit (and on the server's idea of it). */
 function rng(seed: number) {
@@ -231,6 +237,25 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
   let doneArr: boolean[] | null = null; // null until setDone is called
   // What lies over the field (the headline, the prompt bar, the card, the dock), in the host's coordinates.
   let covers: { l: number; t: number; r: number; b: number }[] = [];
+  // A tiny mask of the covers. Stretched over the canvas it wipes the neurons behind the text.
+  const mask = document.createElement("canvas");
+  let masked = false;
+  // Colours for the current look. Rebuilt only while a mood is changing, so a steady frame makes no strings.
+  const tone = { inner: "", outer: "", link: "", track: "", path: "", dot: ["", "", "", ""] };
+  function restyle() {
+    const inner = mix(mix(MIST, OR, cur.hot), AM, cur.amber * 0.8);
+    const outer = mix(MIST, AM, cur.amber * 0.7);
+    tone.inner = css(inner);
+    tone.outer = css(outer);
+    tone.link = css(mix(outer, PERI, cur.cob * 0.35));
+    tone.track = css(mix(MIST, AM, cur.amber * 0.6));
+    tone.path = css(mix([255, 138, 76], PERI, cur.cob));
+    // Neurons: [far, far periwinkle, near the core, near the core periwinkle]
+    for (let k = 0; k < 4; k++) {
+      const c = k > 1 ? mix(MIST, OR, cur.hot) : MIST;
+      tone.dot[k] = css(k % 2 ? mix(c, PERI, cur.amber * cur.cob * 0.75) : mix(c, AM, cur.amber * 0.85));
+    }
+  }
   // Where the verdict card's bottom edge is (host px), for the beam down to the card's lesson.
   let beamFrom: { x: number; y: number } | null = null;
   // Projected positions from this frame (CSS px in the host).
@@ -302,30 +327,15 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const blurTop = H * 0.42; // above this line neurons are drawn out of focus
-
-    // Broad amber light (fine) and the orange core (crosses; a faint one at rest), under everything
-    if (cur.glow > 0.01) {
-      const D = Math.max(W, H) * 1.1;
-      ctx.globalAlpha = Math.min(1, 0.35 * cur.glow);
-      ctx.drawImage(glowG, cx - D / 2, cy - D / 2.6, D, D / 1.3);
-      ctx.globalAlpha = 1;
-    }
-    if (cur.hot > 0.01) {
-      const D = 160 + 460 * cur.hot;
-      ctx.globalAlpha = Math.min(1, cur.hot * 1.1);
-      ctx.drawImage(glowHot, cx - D / 2, cy - D / 2, D, D);
-      ctx.globalAlpha = 1;
-    }
 
     // The floor: the inner rings take the mood's warmth, the outer ones stay faint
-    const inner = mix(mix(MIST, OR, cur.hot), AM, cur.amber * 0.8);
-    const outer = mix(MIST, AM, cur.amber * 0.7);
     ctx.lineWidth = 1;
-    ctx.strokeStyle = rgba(inner, 0.14 + 0.12 * cur.hot + 0.06 * cur.glow);
+    ctx.strokeStyle = tone.inner;
+    ctx.globalAlpha = 0.14 + 0.12 * cur.hot + 0.06 * cur.glow;
     traceRings(0, 3);
     ctx.stroke();
-    ctx.strokeStyle = rgba(outer, (0.11 + 0.05 * cur.glow) * (1 - 0.5 * cur.dim));
+    ctx.strokeStyle = tone.outer;
+    ctx.globalAlpha = (0.1 + 0.05 * cur.glow) * (1 - 0.5 * cur.dim);
     traceRings(3, RINGS);
     ctx.stroke();
 
@@ -347,7 +357,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
 
     // Links, in two strokes: near the core (warm in "crosses") and the rest (quiet in "crosses")
     ctx.lineWidth = 0.8;
-    for (const pass of [1, 0]) {
+    for (let pass = 1; pass >= 0; pass--) {
       ctx.beginPath();
       for (let e = 0; e < edges.length; e += 2) {
         const i = edges[e];
@@ -357,9 +367,8 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
         ctx.moveTo(ax[i], ay[i]);
         ctx.lineTo(ax[j], ay[j]);
       }
-      ctx.strokeStyle = pass
-        ? rgba(inner, 0.26 + 0.3 * cur.hot + 0.1 * cur.glow)
-        : rgba(mix(outer, PERI, cur.cob * 0.35), (0.2 + 0.1 * cur.glow) * (1 - 0.65 * cur.dim));
+      ctx.strokeStyle = pass ? tone.inner : tone.link;
+      ctx.globalAlpha = pass ? 0.26 + 0.3 * cur.hot + 0.1 * cur.glow : (0.18 + 0.1 * cur.glow) * (1 - 0.65 * cur.dim);
       ctx.stroke();
     }
 
@@ -379,38 +388,31 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       ringR = 0.9;
       ringEnv = 1;
     }
-    const wrgb = WAVE_RGB[mood];
 
-    // Neuron dots: smaller and fainter at the back, larger and softer up the screen (out of focus)
+    // Neuron dots: smaller and fainter at the back
     for (let i = 0; i < count; i++) {
-      const depth = Math.max(0, Math.min(1, (az[i] + 1.6) / 3.2));
-      let rr = 1.1 + 1.5 * depth;
-      let al = 0.45 + 0.5 * depth;
-      const b = ay[i] < blurTop ? 1 - Math.max(0, ay[i]) / blurTop : 0;
-      if (b > 0) {
-        rr *= 1 + 2.2 * b;
-        al *= 1 - 0.7 * b;
-      }
-      let c = MIST;
-      if (aInner[i]) {
-        c = mix(c, OR, cur.hot);
-        al *= 1 + 0.5 * cur.hot;
-      } else al *= 1 - 0.65 * cur.dim;
-      if (cur.amber > 0.005) c = mix(c, aPeri[i] ? PERI : AM, cur.amber * (aPeri[i] ? cur.cob * 0.75 : 0.85));
-      if (ringR > 0 && Math.abs(aCurR[i] - ringR) < 0.14) {
-        const k = ringEnv * (1 - Math.abs(aCurR[i] - ringR) / 0.14);
-        c = mix(c, wrgb, k);
+      const depth = clamp01((az[i] + 1.6) / 3.2);
+      let rr = 1 + 1.4 * depth;
+      let al = 0.4 + 0.45 * depth;
+      al *= aInner[i] ? 1 + 0.5 * cur.hot : 1 - 0.65 * cur.dim;
+      let c = tone.dot[aInner[i] * 2 + aPeri[i]];
+      const off = Math.abs(aCurR[i] - ringR);
+      if (ringR > 0 && off < 0.14) {
+        const k = ringEnv * (1 - off / 0.14);
+        if (k > 0.35) c = WAVE[mood];
         rr *= 1 + 0.9 * k;
-        al = Math.min(1, al + 0.5 * k);
+        al += 0.5 * k;
       }
-      ctx.fillStyle = rgba(c, al);
+      ctx.fillStyle = c;
+      ctx.globalAlpha = clamp01(al);
       ctx.beginPath();
       ctx.arc(ax[i], ay[i], rr, 0, Math.PI * 2);
       ctx.fill();
     }
     if (ringR > 0 && ringEnv > 0.01) {
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = rgba(wrgb, 0.55 * ringEnv);
+      ctx.strokeStyle = WAVE[mood];
+      ctx.globalAlpha = 0.55 * ringEnv;
       ctx.beginPath();
       for (let s = 0; s <= RING_PTS; s++) {
         projectOrbit(ringR, (s / RING_PTS) * Math.PI * 2);
@@ -419,6 +421,30 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       }
       ctx.stroke();
     }
+
+    // Nothing so far may sit behind words: wipe it there, with a soft edge
+    ctx.globalAlpha = 1;
+    if (masked) {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.drawImage(mask, 0, 0, mask.width * WIPE, mask.height * WIPE);
+    }
+
+    // The mood's light goes in under all of that, unwiped, so it has no edge beside the text
+    ctx.globalCompositeOperation = "destination-over";
+    // Broad amber light (fine) and the orange core (crosses; a faint one at rest)
+    if (cur.glow > 0.01) {
+      const D = Math.max(W, H) * 1.1;
+      ctx.globalAlpha = Math.min(1, 0.35 * cur.glow);
+      ctx.drawImage(glowG, cx - D / 2, cy - D / 2.6, D, D / 1.3);
+      ctx.globalAlpha = 1;
+    }
+    if (cur.hot > 0.01) {
+      const D = 160 + 460 * cur.hot;
+      ctx.globalAlpha = Math.min(1, cur.hot * 1.1);
+      ctx.drawImage(glowHot, cx - D / 2, cy - D / 2, D, D);
+      ctx.globalAlpha = 1;
+    }
+    ctx.globalCompositeOperation = "source-over";
 
     // Project the pathway and the lessons
     for (let i = 0; i < P; i++) {
@@ -435,7 +461,8 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
 
     // The orbit's track: one faint full ellipse, so the twelve read as a single ring
     ctx.lineWidth = 1;
-    ctx.strokeStyle = rgba(mix(MIST, AM, cur.amber * 0.6), 0.22);
+    ctx.strokeStyle = tone.track;
+    ctx.globalAlpha = 0.22;
     ctx.beginPath();
     for (let s = 0; s <= RING_PTS; s++) {
       projectOrbit(orbitR(1), (s / RING_PTS) * Math.PI * 2);
@@ -448,9 +475,10 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.lineWidth = 1.5;
-    const cob = cur.cob;
-    ctx.strokeStyle = rgba(mix([255, 138, 76], PERI, cob), 0.5 + 0.1 * cob);
+    ctx.strokeStyle = tone.path;
+    ctx.globalAlpha = 0.5 + 0.1 * cur.cob;
     stroke(0, P - 1);
+    ctx.globalAlpha = 1;
     if (selected !== null) {
       ctx.lineWidth = 2.6;
       ctx.strokeStyle = "rgba(255,217,160,0.95)";
@@ -479,31 +507,24 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       stroke(Math.floor(head - P * 0.04), Math.floor(head));
     }
 
-    // The lesson beam: a warm arc from the bottom of the verdict card down to the card's lesson, with
-    // dashes running down it and a soft halo breathing on the node. Still (no running) in "still" mode.
+    // The lesson beam: a warm dashed arc from the bottom of the verdict card down to the card's lesson,
+    // running slowly, and a soft halo breathing on the node. Still (no running) in "still" mode.
     if (selected !== null && beamFrom && py[selected] > beamFrom.y + 12) {
       const x0 = beamFrom.x;
       const y0 = beamFrom.y + 2;
       const x1 = px[selected];
       const y1 = py[selected];
-      const qx = x0 + (x1 - x0) * 0.15;
-      const qy = y0 + (y1 - y0) * 0.75;
-      const grad = ctx.createLinearGradient(x0, y0, x1, y1);
-      grad.addColorStop(0, "rgba(255,90,31,0)");
-      grad.addColorStop(0.3, "rgba(255,138,76,0.55)");
-      grad.addColorStop(1, "rgba(255,190,140,1)");
       ctx.lineCap = "round";
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "#ffb48a";
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.75;
       ctx.beginPath();
       ctx.moveTo(x0, y0);
-      ctx.quadraticCurveTo(qx, qy, x1, y1);
-      ctx.stroke();
-      ctx.setLineDash([3, 9]);
+      ctx.quadraticCurveTo(x0 + (x1 - x0) * 0.1, y0 + (y1 - y0) * 0.8, x1, y1);
+      ctx.setLineDash(DASH);
       ctx.lineDashOffset = -clock * 0.03;
-      ctx.lineWidth = 2.4;
       ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.setLineDash(NO_DASH);
       const breathe = still ? 1 : 0.75 + 0.25 * Math.sin(clock * 0.004);
       const D = 64 * breathe;
       ctx.globalAlpha = 0.9 * breathe;
@@ -581,23 +602,58 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
 
   /* ---------- Tooltip (a DOM element, moved with transform only) ---------- */
   let tipFor: number | null = null;
-  const under = (l: number, t: number, r: number, b: number) => covers.some((c) => l < c.r && r > c.l && t < c.b && b > c.t);
+  let tw = 0; // the label's size, read once per text (never during a frame)
+  let th = 0;
+  const under = (l: number, t: number, r: number, b: number) => {
+    for (let k = 0; k < covers.length; k++) {
+      const c = covers[k];
+      if (l < c.r && r > c.l && t < c.b && b > c.t) return true;
+    }
+    return false;
+  };
   function setTipText(i: number) {
     const nd = nodes[i];
-    const head = `${nd.n} · ${nd.concept ?? nd.title}`;
-    if (nd.concept && W >= 360) {
-      const main = document.createElement("span");
-      main.textContent = head;
+    const main = document.createElement("span");
+    main.textContent = `${nd.n} · ${nd.title}`;
+    tip.replaceChildren(main);
+    // The lesson's idea on a second line, unless it only repeats the title.
+    if (nd.concept && W >= 360 && nd.concept.toLowerCase() !== nd.title.toLowerCase()) {
       const sub = document.createElement("span");
-      sub.textContent = nd.title;
+      sub.textContent = nd.concept;
       sub.className = "h6-tip-sub";
-      tip.replaceChildren(main, sub);
-    } else {
-      tip.textContent = head;
+      tip.append(sub);
     }
+    tw = tip.offsetWidth;
+    th = tip.offsetHeight;
+  }
+  const seen = (k: number) => py[k] < H - 8 && py[k] > 0 && px[k] > 24 && px[k] < W - 24 && !under(px[k] - 6, py[k] - 6, px[k] + 6, py[k] + 6);
+  const hideTip = () => {
+    if (tipFor !== null) tip.dataset.show = "false";
+    tipFor = null;
+  };
+  let tipX = -1;
+  let tipY = -1;
+  // Tries one spot for the label (0 below, 1 above, 2 right, 3 left of its node); moves it there if it fits.
+  function trySpot(i: number, where: number) {
+    let x = Math.max(8, Math.min(W - tw - 8, px[i] - tw / 2));
+    let y = py[i] + 18;
+    if (where === 1) y = py[i] - 18 - th;
+    else if (where > 1) {
+      // Beside the node and a little below it, clear of the orbit's line (which rises away from the front).
+      x = where === 2 ? px[i] + 16 : px[i] - 16 - tw;
+      y = py[i] + 4;
+    }
+    if (x < 8 || x + tw > W - 8 || y < 2 || y + th > H - 2 || under(x, y, x + tw, y + th)) return false;
+    x = Math.round(x);
+    y = Math.round(y);
+    if (x !== tipX || y !== tipY) {
+      tipX = x;
+      tipY = y;
+      tip.style.transform = `translate(${x}px, ${y}px)`;
+    }
+    return true;
   }
   function placeTip() {
-    const seen = (k: number) => py[k] < H - 8 && py[k] > 0 && px[k] > 24 && px[k] < W - 24 && !under(px[k] - 6, py[k] - 6, px[k] + 6, py[k] + 6);
     const asked = hovered ?? focused ?? (touched ? selected : null);
     let i = asked;
     if (i === null && !touched) {
@@ -613,37 +669,15 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
         }
       }
     }
-    const ok = i !== null && (seen(i) || (i === asked && py[i] < H && py[i] > 0 && px[i] > 0 && px[i] < W));
-    if (!ok || i === null) {
-      if (tipFor !== null) {
-        tip.dataset.show = "false";
-        tipFor = null;
-      }
-      return;
-    }
+    if (i === null || !(seen(i) || (i === asked && py[i] < H && py[i] > 0 && px[i] > 0 && px[i] < W))) return hideTip();
     if (tipFor !== i) {
       setTipText(i);
       tip.dataset.show = "true";
       tipFor = i;
     }
-    const tw = tip.offsetWidth;
-    const th = tip.offsetHeight;
-    const x = Math.max(8, Math.min(W - tw - 8, px[i] - tw / 2));
-    const fits = (tx: number, ty: number) => tx >= 8 && tx + tw <= W - 8 && ty >= 2 && ty + th <= H - 2 && !under(tx, ty, tx + tw, ty + th);
-    const below: [number, number] = [x, py[i] + 18];
-    const above: [number, number] = [x, py[i] - 18 - th];
-    // Beside the node and a little below it, clear of the orbit's line (which rises away from the front).
-    const right: [number, number] = [px[i] + 16, py[i] + 4];
-    const left: [number, number] = [px[i] - 16 - tw, py[i] + 4];
-    // The beam comes down onto the card's lesson from above, so its label goes beside it.
-    const spots = i === selected && beamFrom ? [right, left, below, above] : [below, above, right, left];
-    const spot = spots.find(([tx, ty]) => fits(tx, ty));
-    if (!spot) {
-      tip.dataset.show = "false";
-      tipFor = null;
-      return;
-    }
-    tip.style.transform = `translate(${Math.round(spot[0])}px, ${Math.round(spot[1])}px)`;
+    // The beam comes down onto the card's lesson from above, so its label goes beside it first.
+    const ok = i === selected && beamFrom ? trySpot(i, 2) || trySpot(i, 3) || trySpot(i, 0) || trySpot(i, 1) : trySpot(i, 0) || trySpot(i, 1) || trySpot(i, 2) || trySpot(i, 3);
+    if (!ok) hideTip();
   }
 
   /* ---------- Loop ---------- */
@@ -651,6 +685,11 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
   function frame(now: number) {
     raf = 0;
     if (dead) return;
+    const busy = bring !== null || dragging !== null || pulseAt !== 0 || waveAt !== 0 || moodAt !== 0 || cur.agit > 0.05;
+    if (!still && !busy && last && now - last < IDLE_FRAME_MS) {
+      if (onScreen && !document.hidden) raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = last ? Math.min(64, now - last) : 16;
     last = now;
     if (!still) clock += dt;
@@ -667,6 +706,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       for (const k of LOOK_KEYS) cur[k] = from[k] + (to[k] - from[k]) * e;
       if (t >= 1) moodAt = 0;
+      restyle();
     }
     draw(now);
     if (animating() && onScreen && !document.hidden) raf = requestAnimationFrame(frame);
@@ -683,9 +723,12 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     if (!w || !h) return;
     W = w;
     H = h;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(MAX_PIXELS / (w * h)));
+    // Setting either size throws the bitmap away, so only when it really changed.
+    const cw = Math.round(w * dpr);
+    const ch = Math.round(h * dpr);
+    if (canvas.width !== cw) canvas.width = cw;
+    if (canvas.height !== ch) canvas.height = ch;
     count = w < 560 ? AMBIENT_SMALL : AMBIENT;
     measure();
     kick();
@@ -701,21 +744,29 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
     }
     const card = hero.querySelector(".lc-card")?.getBoundingClientRect();
     const dock = hero.querySelector(".h6-strip-in")?.getBoundingClientRect();
-    const top = card ? card.bottom - b.top : H * 0.6;
-    beamFrom = card ? { x: card.left + card.width / 2 - b.left, y: card.bottom - b.top } : null;
+    const say = hero.querySelector(".h6-say")?.getBoundingClientRect();
+    const top = card ? Math.max(card.bottom, say?.bottom ?? 0) - b.top : H * 0.6;
+    // Only while the card sits over the orbit (one column): from beside it the beam would cross the whole field.
+    beamFrom = card && Math.abs(card.left + card.width / 2 - b.left - W / 2) < 60 ? { x: card.left + card.width / 2 - b.left, y: card.bottom - b.top } : null;
     const bottom = dock && dock.top - b.top > top ? dock.top - b.top : H;
     cx = W / 2;
-    SX = Math.max(W * 0.6, 330);
+    SX = Math.max(Math.min(W * 0.6, 1100), 330);
     SY = Math.max(H * 0.3, 200);
     // The orbit fills the open band between the card and the dock: its front rides just above the
-    // dock, its back tucks up behind the card's lower edge, and it is never wider than ~960px.
-    OX = Math.min(W < 700 ? W * 0.42 : W * 0.33, 480);
+    // dock, its back tucks up behind the card's lower edge, and it is never wider than 1280px.
+    OX = Math.min(W < 700 ? W * 0.42 : W * 0.33, 640);
     const band = Math.max(40, bottom - top);
     OH = Math.max(36, Math.min(OX * 0.24, band * 0.5 + 56));
     // (the front is drawn OH * 1.14 below the centre, after perspective; 44px leaves room for its label beside it)
     const gap = band < 120 ? 28 : 44; // short screens: the front rides a little nearer the dock, so it clears the card
     oy = Math.min(H - 36 - OH * 1.14, bottom - gap - OH * 1.14);
     cy = oy;
+    // The text mask: every cover, drawn tiny.
+    mask.width = Math.ceil(W / WIPE);
+    mask.height = Math.ceil(H / WIPE);
+    const m = mask.getContext("2d");
+    masked = m !== null && mask.width > 0;
+    if (m) for (const c of covers) m.fillRect(c.l / WIPE - 0.5, c.t / WIPE - 0.5, (c.r - c.l) / WIPE + 1, (c.b - c.t) / WIPE + 1);
   }
   const ro = new ResizeObserver(resize);
   ro.observe(host);
@@ -804,6 +855,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
   host.addEventListener("pointerleave", onLeave);
   host.addEventListener("pointercancel", onCancel);
 
+  restyle();
   resize();
 
   // Turn the shortest way until the lesson is at the front centre (angle + phi = 0).
@@ -852,6 +904,7 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       if (still) {
         copyLook(to, cur);
         moodAt = 0;
+        restyle();
       } else {
         copyLook(cur, from); // blend from wherever the last blend has got to
         moodAt = performance.now();
@@ -874,6 +927,10 @@ export function mountGlobe(host: HTMLElement, canvas: HTMLCanvasElement, tip: HT
       host.removeEventListener("pointerup", onUp);
       host.removeEventListener("pointerleave", onLeave);
       host.removeEventListener("pointercancel", onCancel);
+      host.style.cursor = "";
+      tip.replaceChildren();
+      // Give the bitmaps back now rather than whenever the elements are collected.
+      for (const c of [canvas, mask, glowO, glowG, glowHot]) c.width = c.height = 0;
     },
   };
 }

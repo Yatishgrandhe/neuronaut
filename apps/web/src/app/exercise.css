@@ -1,0 +1,30 @@
+/* Order and match tiles (components/exercise.tsx), wherever a question is asked: lessons, practice,
+   review, test out. v7: positions are numbered while you build the order, and after Check every
+   tile says whether it was right with a tick or a cross, never colour alone. */
+.tile { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; max-width: 100%; touch-action: manipulation; overflow-wrap: anywhere; }
+.match-tile.tile { display: flex; height: 100%; }
+.match-cols > ul { grid-auto-rows: 1fr; }
+.match-text { flex: 1; min-width: 0; }
+.tile-pos { flex: none; min-width: 1ch; font-weight: 600; color: var(--graphite); }
+.tile[data-used="true"][aria-disabled] { cursor: default; }
+.tile[data-used="true"][aria-disabled]:hover { background: transparent; }
+/* The mark: a small disc, cobalt with a tick or red with a cross. */
+.tile-mark { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--v6-red); color: #fff; }
+.tile-mark[data-right] { background: var(--v6-accent); }
+.tile-mark svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.tile:disabled:has(.tile-mark) { color: var(--ink); }
+.runner-body[data-verdict] .tile.tile:has(.tile-mark) { border-color: var(--v6-red); background: var(--v6-red-tint); }
+.runner-body[data-verdict] .tile.tile:has(.tile-mark[data-right]) { border-color: var(--v6-accent); background: var(--sheet); }
+/* Once it is marked, the empty places in the bank have nothing left to say. */
+.runner-body[data-verdict] .order-bank li:has([data-used="true"]) { display: none; }
+/* Narrow phones: the pair number and the mark sit above the words, so no word is squeezed into a column of letters. */
+@media (max-width: 479px) {
+  .match-tile.tile { flex-wrap: wrap; align-content: center; justify-content: space-between; gap: 6px; }
+  .match-text { flex: 1 0 100%; order: 3; }
+}
+@media (hover: none) { .tile, .option { min-height: 52px; } }
+/* The wrapper around a run's steps only has a layout in a lesson (lesson.css, .flow-stack). */
+.runner-stack { display: contents; }
+/* Reduced motion: chrome.css sets every transition to 1ms, which still delays layout by a frame and
+   put the marking behind the action bar. In a run nothing transitions at all. */
+@media (prefers-reduced-motion: reduce) { .runner, .runner * { transition-property: none !important; } }

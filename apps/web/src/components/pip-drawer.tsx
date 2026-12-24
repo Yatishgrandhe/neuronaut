@@ -58,7 +58,7 @@ export function PipDrawer({ lessonId, lessonTitle }: { lessonId: string; lessonT
               </svg>
             </button>
           </header>
-          {opened ? <PipDrawerChat lessonId={lessonId} /> : null}
+          {opened ? <PipDrawerChat lessonId={lessonId} lessonTitle={lessonTitle} /> : null}
         </div>
       </dialog>
     </>

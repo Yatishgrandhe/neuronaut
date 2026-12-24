@@ -38,8 +38,6 @@
 .module-hero h1 { font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem); line-height: 1.05; }
 .module-n { display: block; font-size: 0.5em; line-height: 1.3; letter-spacing: -0.01em; color: var(--graphite); }
 /* Stock photos are shown as ink-on-paper, framed and credited, like the archival ones. */
-.about-photo img, .credit-grid img { filter: grayscale(1) contrast(1.08); }
-.about-photo img { aspect-ratio: 4 / 3; object-fit: cover; }
 .module-body { display: grid; gap: 48px; padding-block: 40px 96px; align-items: start; }
 .module-rows { margin: 0; border-top: 1px solid var(--v6-line-2); }
 .module-rows li:first-child { border-top: 0; }
@@ -233,183 +231,30 @@
 .stamp { display: inline-grid; place-items: center; flex: none; border: 1px solid var(--v6-line-2); border-radius: 50%; background: var(--sheet); color: var(--ink); transform: rotate(-6deg); }
 .stamp[data-earned="false"] { border: 1.5px dashed var(--line-strong); background: transparent; color: var(--graphite); transform: none; }
 
-/* ============================== Progress (/dashboard): a report card ============================== */
+/* ============================== Progress (/dashboard); the rest is in progress.css ============================== */
 .dash { min-height: calc(100svh - var(--nav-h)); padding-bottom: 96px; }
 /* The lede is shorter once progress loads; hold two lines on a phone so nothing below moves up. */
 @media (max-width: 599px) { .dash .page-head .lede { min-height: 3em; } }
 /* Next up: one ruled row, the highlighter on "Next:". */
 .next-up { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 20px 20px 24px; background: var(--panel-warm); border: 1.5px solid var(--edge-ink); border-radius: var(--r-sheet); }
 .next-up h2 { font-size: clamp(1.375rem, 1.2rem + 0.9vw, 1.75rem); line-height: 1.2; }
-.next-why { margin-top: 6px; color: var(--graphite); }
 .next-up .btn { margin-bottom: 4px; }
-.dash-sample { margin-top: 4px; }
-/* Pinned to the bottom of the screen, out of the page flow: it is only known after progress loads,
-   and this way it can appear without moving anything. */
-.sample-banner {
-  position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px;
-  max-width: 760px; margin: 0 auto; padding: 10px 14px 12px;
-  border: 1.5px dashed var(--ink); border-radius: var(--r-sheet); background: var(--highlighter-tint); font-size: 0.9375rem; line-height: 1.4;
-}
-.sample-banner .btn { margin-bottom: 3px; }
-.dash:has(.sample-banner) { padding-bottom: 200px; }
-/* The "Next" row and the sample link live in this block. Its height is held before and after
-   progress loads (dashboard.tsx), so the summary below never moves. */
-.dash-lead-skel { min-height: 168px; }
-@media (max-width: 479px) { .dash-lead-skel { min-height: 256px; } }
-.dash-goal { min-height: 3.2em; margin-top: 8px; }
-@media (min-width: 600px) { .dash-goal { min-height: 1.6em; } }
-
-.dash-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 16px 0 0; background: var(--panel); border: 1.5px solid var(--edge-ink); border-radius: var(--r-sheet); }
-.dash-top > div { padding: 16px 16px 20px; border-top: 1px solid var(--rule-strong); }
-.dash-top > div:nth-child(-n + 2) { border-top: 0; }
-.dash-top > div:nth-child(even) { border-left: 1px solid var(--rule-strong); }
-.dash-top dt { font: 700 1rem/1.4 var(--font-text); }
-.dash-top dd { margin: 4px 0 0; }
-.dash-big { display: block; width: fit-content; min-width: 0.6em; font: 800 clamp(2.25rem, 1.9rem + 1.6vw, 3rem)/1.05 var(--font-head); letter-spacing: -0.015em; }
-.dash-of { font: 400 1rem/1 var(--font-text); letter-spacing: 0; color: var(--graphite); }
-.dash-sub { display: block; margin-top: 6px; font-size: 0.9375rem; line-height: 1.45; color: var(--graphite); }
-.dash-level .inkbar { max-width: 260px; margin-top: 10px; }
-@media (min-width: 900px) {
-  .dash-top { grid-template-columns: minmax(0, 4fr) minmax(0, 2.5fr) minmax(0, 2.5fr) minmax(0, 3fr); }
-  .dash-top > div { padding: 20px 20px 24px; border-top: 0; }
-  .dash-top > div + div { border-left: 1px solid var(--rule-strong); }
-}
-
-.dash-card { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--v6-line-2); }
-.dash-card h2 { font-size: 1.5rem; line-height: 1.2; }
-.week-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; }
-.week-head p { color: var(--graphite); }
-.week-head .link { display: inline-flex; align-items: center; min-height: 44px; }
-.dash-note, .week-empty { margin-top: 6px; color: var(--graphite); max-width: 40.2em; }
-.inkbar.goal-meter { margin-top: 14px; max-width: 420px; }
-
-/* The lesson table */
-.rc-table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 1rem; line-height: 1.45; }
-.rc-table th, .rc-table td { padding: 12px 16px 12px 0; text-align: left; vertical-align: baseline; font-weight: 400; border-top: 1px solid var(--rule-strong); }
-.rc-table thead th { padding-bottom: 8px; border-top: 0; font: 700 0.9375rem/1.4 var(--font-text); color: var(--graphite); }
-.rc-table .rc-unit th { padding: 28px 0 10px; border-top: 0; font: 700 1.1875rem/1.3 var(--font-head); letter-spacing: -0.01em; }
-.rc-table tbody:first-of-type .rc-unit th { padding-top: 12px; border-top: 1px solid var(--v6-line-2); }
-.rc-unit a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-.rc-unit-count { margin-left: 8px; font: 400 0.9375rem var(--font-text); letter-spacing: 0; color: var(--graphite); }
-.rc-table .rc-title { font-weight: 700; }
-.rc-title a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-.rc-n { width: 3.5rem; font-weight: 700; }
-.rc-dim { color: var(--graphite); }
-.rc-due { color: var(--redpen-deep); }
-.rc-foot { margin-top: 12px; }
-.rc-foot .link { display: inline-flex; align-items: center; min-height: 44px; }
-.rc-table .sy-done { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
-.rc-table .sy-done .rp { width: 20px; height: 18px; }
-@media (max-width: 767px) {
-  /* Phones: each lesson is a small block. Roles are set in the markup, so it is still read as a table. */
-  .rc-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .rc-table, .rc-table tbody { display: block; }
-  .rc-table tr { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); padding: 12px 0; border-top: 1px solid var(--rule-strong); }
-  .rc-table tr.rc-unit { display: block; padding: 0; border-top: 0; }
-  .rc-table th, .rc-table td { display: block; padding: 0; border: 0; }
-  .rc-table .rc-unit th { padding: 24px 0 10px; }
-  .rc-table td[data-label]:not(.rc-n) { grid-column: 2; margin-top: 2px; font-size: 0.9375rem; }
-  .rc-table td[data-label]:not(.rc-n)::before { content: attr(data-label) ": "; color: var(--graphite); }
-}
-
-/* The chart: an ink line, a red-pen circle on the best day, handwritten notes. */
-.chart { margin: 24px 0 0; max-width: 680px; }
-.chart-cap { font-size: 0.9375rem; color: var(--graphite); }
-.chart-plot { position: relative; margin-top: 44px; }
-.chart-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
-.chart-line { fill: none; stroke: var(--ink); stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.chart-base { stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.chart-top { stroke: var(--rule-strong); stroke-width: 1px; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
-.chart-dot { fill: var(--ink); }
-.chart-max { position: absolute; left: 0; top: 0; translate: 0 -40%; padding-right: 6px; background: var(--paper); font-size: 0.8125rem; line-height: 1; color: var(--graphite); }
-.chart-ticks { position: relative; height: 22px; margin-top: 4px; font-size: 0.8125rem; line-height: 22px; color: var(--graphite); }
-.chart-ticks span { position: absolute; top: 0; translate: -50% 0; white-space: nowrap; }
-.chart-ticks span:last-child { translate: -100% 0; }
-.chart-plot .rp.chart-circle { position: absolute; width: 44px; height: 32px; translate: -50% -50%; }
-.chart-plot .nb-note.chart-note { position: absolute; font-size: 1.125rem; white-space: nowrap; transform-origin: center; transform: translate(16px, calc(-100% - 12px)) rotate(var(--note-rot, -2deg)); }
-.chart-plot .nb-note.chart-note[data-side="left"] { transform: translate(calc(-100% - 16px), calc(-100% - 12px)) rotate(var(--note-rot, -2deg)); }
-.chart-plot .nb-note.chart-note[data-low] { transform: translate(-100%, calc(-100% - 10px)) rotate(var(--note-rot, -2deg)); }
-
-.badge-grid { list-style: none; margin: 16px 0 0; padding: 0; display: grid; column-gap: 40px; }
-.badge-grid li { display: flex; gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--rule-strong); }
-@media (min-width: 768px) { .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.dash-data p { margin-top: 8px; max-width: 40.2em; color: var(--graphite); }
 .data-actions { display: flex; flex-wrap: wrap; gap: 14px 12px; margin-top: 16px; padding-bottom: 4px; }
-.dash-data .data-msg { margin-top: 12px; font-weight: 700; color: var(--ink); }
 @media (max-width: 479px) { .data-actions .btn { flex: 1 1 100%; } }
 
 /* ============================== Review and practice: a stack of index cards ============================== */
 /* At least a screen tall, so the footer starts below the fold and nothing visible moves when progress loads. */
 .review-page { min-height: calc(100svh - var(--nav-h)); padding-bottom: 96px; }
-.deck { max-width: 640px; }
-/* Beside the card on a wide screen (below it on a phone): a tinted panel that says how this mode
-   works and where else to go, so the page is never one small card in an empty field. */
-.deck-side { max-width: 640px; margin-top: 32px; }
-.deck-side h2 { font: 700 1.1875rem/1.3 var(--font-text); letter-spacing: 0; }
-.deck-side ol, .deck-side ul { margin: 10px 0 0; padding: 0; list-style: none; }
-.deck-side li { padding: 10px 0; border-top: 1px solid var(--rule-strong); line-height: 1.5; }
-.deck-side li:first-child { border-top: 0; padding-top: 0; }
-.deck-side li strong { display: block; }
-.deck-side .link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.deck-side-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--rule-strong); }
-@media (min-width: 1024px) {
-  .deck-row { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 48px; align-items: start; }
-  .deck-side { margin-top: 0; }
-}
-.index-card { min-height: 316px; margin: 0 10px 10px 0; padding: 24px 16px 32px calc(var(--sheet-margin) + 14px); }
-.index-card h2 { font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem); line-height: 1.15; }
-.index-card .deck-h { margin-top: 24px; font-size: 1.25rem; }
-.deck-sub { margin-top: 10px; font-size: 1.0625rem; line-height: 1.5; max-width: 28.5em; }
-.deck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 22px; padding: 0 64px 4px 0; }
-.deck-link { display: inline-flex; align-items: center; min-height: 44px; }
-.nb-note.deck-earned { margin-bottom: 12px; font-size: 1.25rem; font-weight: 600; }
-.pip-sticker.deck-pip { position: absolute; right: -12px; bottom: -14px; z-index: 1; }
-.deck-more { margin-top: 12px; }
-.practice-result { margin-bottom: 4px; }
-.mastery-changes { list-style: none; padding: 0; margin: 10px 0 0; }
-.mastery-changes li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-top: 1px solid var(--rule-strong); font-size: 1rem; }
-.mastery-changes [data-up="true"] { color: var(--ok-deep); font-weight: 700; }
-.mastery-changes [data-up="false"] { color: var(--pip-deep); font-weight: 700; }
-.mastery-changes .muted { font-size: 0.9375rem; }
-.review-week { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--v6-line-2); }
-.review-week h2 { margin-bottom: 24px; font-size: 1.5rem; }
-@media (min-width: 768px) {
-  .index-card { min-height: 264px; padding: 32px 32px 40px calc(var(--sheet-margin) + 24px); }
-}
 
 /* ============================== About & prose ============================== */
 .about { padding-bottom: 96px; }
 .about-hero { display: grid; gap: 40px 48px; align-items: center; padding-block: 40px 48px; }
 .about-hero h1 { font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem); line-height: 1.05; }
 .about-hero .lede { margin-top: 16px; }
-/* Two classes: the width must beat .taped's fit-content, or the frame grows when the photo loads. */
-.taped.about-photo { width: min(100% - 56px, 460px); margin: 8px 24px 0 32px; }
-.about-section { padding-block: 44px; }
-.about-section > h2 { font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem); line-height: 1.1; }
-.about-intro { margin-top: 12px; color: var(--graphite); max-width: 44.1em; }
-/* Heading on the left, text on the right, a thin rule between rows. */
-.about-cols { margin-top: 22px; border-bottom: 1px solid var(--rule-strong); }
-.about-row { display: grid; gap: 6px 24px; padding: 18px 0 20px; border-top: 1px solid var(--rule-strong); }
-.about-row h3 { font-size: 1.25rem; }
-.about-row p { max-width: 38.9em; }
-.about-row .src-list { margin: 0; }
-.brand-row { display: grid; gap: 24px 32px; align-items: center; margin-top: 22px; }
-.brand-tile { display: grid; place-items: center; width: 144px; height: 144px; border: 1.5px solid var(--edge-ink); border-radius: var(--r-sheet); background: var(--sheet); color: var(--ink); }
-.brand-row p { font-size: 1.125rem; max-width: 38.9em; }
-.credit-grid { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
-.credit-grid li { display: flex; gap: 12px; align-items: center; font-size: 0.8125rem; line-height: 1.4; color: var(--graphite); }
-.credit-grid img { width: 76px; height: 57px; object-fit: cover; border-radius: var(--r-sheet); flex: none; }
-/* Two links per credit, one above the other: each gets a 25px-tall target (WCAG 2.5.8). */
-.credit-grid a { display: inline-block; padding-block: 4px; }
 .prose { max-width: calc(46rem + 2 * var(--pad)); padding-block: 48px 96px; }
 .prose h1 { font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem); line-height: 1.05; }
 .prose h2 { font-size: 1.5rem; margin: 40px 0 8px; }
 .prose .lede { margin-top: 14px; }
-@media (min-width: 768px) {
-  .about-row { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
-  .brand-row { grid-template-columns: auto minmax(0, 1fr) auto; }
-}
 @media (min-width: 1024px) { .about-hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 
 /* ============================== Ask Pip ============================== */
@@ -460,12 +305,6 @@
 .doc h3 { font-size: 1.25rem; margin: 28px 0 6px; }
 .doc p, .doc li { max-width: 44.1em; line-height: 1.6; }
 .doc-why { margin-top: 6px; color: var(--graphite); }
-.doc-table-wrap { overflow-x: auto; margin-top: 16px; border-top: 1px solid var(--v6-line-2); border-bottom: 1px solid var(--rule-strong); }
-.doc-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; }
-.doc-table th, .doc-table td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--rule-strong); }
-.doc-table thead th { font: 700 0.9375rem/1.4 var(--font-text); border-bottom: 1px solid var(--v6-line-2); }
-.doc-table tbody tr:last-child td { border-bottom: 0; }
-.doc-table td a { overflow-wrap: anywhere; }
 .doc-gap { color: var(--graphite); font-style: italic; }
 .doc-checks { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 10px; }
 .doc-checks li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; }
@@ -479,18 +318,10 @@
   .doc-dl dt { padding-bottom: 0; }
   .doc-dl dd { padding-top: 4px; border-top: 0; }
   /* Tables become stacked rows on phones. */
-  .doc-table thead { display: none; }
-  .doc-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--rule-strong); }
-  .doc-table td { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; padding: 4px 0; border: 0; }
-  .doc-table td::before { content: attr(data-label); font-weight: 700; color: var(--graphite); }
 }
 @media print {
   .skip, .hd, .site-header, footer.ft, .page-end, .doc-actions, .route-bar { display: none !important; }
   .doc { padding: 0; }
-  .doc-table-wrap { overflow: visible; border: 0; }
-  .doc-table { font-size: 10.5px; }
-  .doc-table th, .doc-table td { padding: 6px 8px; }
-  .doc-table tr { break-inside: avoid; }
   a { color: inherit; }
 }
 .lesson-sources { padding-block: 24px 48px; font-size: 0.875rem; color: var(--graphite); }
@@ -498,7 +329,6 @@
 body:has(.runner-foot) .lesson-sources { display: none; }
 
 /* Links inside running text are underlined, never told apart by colour alone (WCAG 1.4.1). */
-.doc p a, .doc li a, .doc td a, .doc dd a, .pa-meta a, .lesson-sources a, .prose p a, .prose li a,
-.about-intro a, .tutor-note a, .deck-more a, .src-list a, .sources a, .credit-grid a, .consent-note a, .taped-credit a {
+.doc p a, .doc li a, .doc td a, .doc dd a, .pa-meta a, .lesson-sources a, .prose p a, .prose li a, .tutor-note a, .src-list a, .sources a, .consent-note a, .taped-credit a {
   text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px;
 }

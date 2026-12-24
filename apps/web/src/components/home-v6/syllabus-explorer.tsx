@@ -2,10 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { isLessonUnlocked, nextLesson } from "@neuronaut/core";
+import { isLessonUnlocked, nextLesson, type ArtKey } from "@neuronaut/core";
+import { LessonArt } from "../lesson-art";
 import { useProgress } from "../progress";
 
-export type SyllabusLesson = { id: string; n: string; title: string; minutes: number; about: string; specimen: string };
+export type SyllabusLesson = {
+  id: ArtKey;
+  n: string;
+  title: string;
+  minutes: number;
+  about: string;
+  /** The titles of its idea cards. */
+  ideas: string[];
+  questions: number;
+};
 export type SyllabusUnit = { n: string; title: string; minutes: number; lessons: SyllabusLesson[] };
 type Status = "done" | "open" | "locked";
 
@@ -16,7 +26,7 @@ const ICON: Record<Status, ReactNode> = {
       <path d="M4.5 10.5l3.5 3.5 7.5-8" />
     </svg>
   ),
-  open: <span className="sy-dot" aria-hidden="true" />,
+  open: <span className="cx-dot" aria-hidden="true" />,
   locked: (
     <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
       <rect x="5" y="9" width="10" height="7.5" rx="1.5" />
@@ -44,7 +54,7 @@ const HOVER_MS = 90;
  * The server draws a first visit (lesson 1.1). Saved progress arrives after hydration as a
  * transition (useProgress), into the same boxes, and then the visitor's next lesson is the one shown.
  */
-export function SyllabusExplorer({ units, specimens }: { units: SyllabusUnit[]; specimens: Record<string, ReactNode> }) {
+export function SyllabusExplorer({ units }: { units: SyllabusUnit[] }) {
   const { state, ready } = useProgress();
   const [picked, setPicked] = useState<string | null>(null);
   const [said, setSaid] = useState("");
@@ -110,18 +120,18 @@ export function SyllabusExplorer({ units, specimens }: { units: SyllabusUnit[]; 
   });
 
   return (
-    <div className="sy-grid">
-      <div className="sy-toc" role="toolbar" aria-orientation="vertical" aria-label="Course contents" aria-describedby="sy-how">
-        <span id="sy-how" className="visually-hidden">
+    <div className="cx-grid">
+      <div className="cx-toc" role="toolbar" aria-orientation="vertical" aria-label="Course contents" aria-describedby="cx-how">
+        <span id="cx-how" className="visually-hidden">
           Up and down arrows move through the units and lessons. Enter shows a lesson in the preview.
         </span>
         {units.map((u) => (
-          <div key={u.n} className="sy-unit" role="group" aria-labelledby={`sy-u${u.n}`}>
+          <div key={u.n} className="cx-unit" role="group" aria-labelledby={`cx-u${u.n}`}>
             <button
               ref={bind(`u${u.n}`)}
               type="button"
-              id={`sy-u${u.n}`}
-              className="sy-uh"
+              id={`cx-u${u.n}`}
+              className="cx-uh"
               tabIndex={tabStop === `u${u.n}` ? 0 : -1}
               onClick={() => select(u.lessons[0], 0, true)}
               onFocus={() => {
@@ -131,15 +141,15 @@ export function SyllabusExplorer({ units, specimens }: { units: SyllabusUnit[]; 
               onKeyDown={(e) => onKey(e, `u${u.n}`)}
               {...hover(u.lessons[0].id)}
             >
-              <span className="sy-uh-n">
+              <span className="cx-uh-n">
                 Unit <span className="num">{u.n}</span>
               </span>
-              <span className="sy-uh-t">{u.title}</span>
-              <span className="sy-uh-m">
+              <span className="cx-uh-t">{u.title}</span>
+              <span className="cx-uh-m">
                 <span className="num">{u.lessons.length}</span> lessons · <span className="num">{u.minutes}</span> min
               </span>
             </button>
-            <ol className="sy-list">
+            <ol className="cx-list">
               {u.lessons.map((l, i) => {
                 const st = statusOf(l, i);
                 return (
@@ -147,7 +157,7 @@ export function SyllabusExplorer({ units, specimens }: { units: SyllabusUnit[]; 
                     <button
                       ref={bind(l.id)}
                       type="button"
-                      className="sy-row"
+                      className="cx-row"
                       data-status={st}
                       aria-current={l.id === activeId ? "true" : undefined}
                       tabIndex={tabStop === l.id ? 0 : -1}
@@ -159,12 +169,12 @@ export function SyllabusExplorer({ units, specimens }: { units: SyllabusUnit[]; 
                       onKeyDown={(e) => onKey(e, l.id)}
                       {...hover(l.id)}
                     >
-                      <span className="sy-row-n num">{l.n}</span>
-                      <span className="sy-row-t">{l.title}</span>
-                      <span className="sy-row-m">
+                      <span className="cx-row-n num">{l.n}</span>
+                      <span className="cx-row-t">{l.title}</span>
+                      <span className="cx-row-m">
                         <span className="num">{l.minutes}</span> min
                       </span>
-                      <span className="sy-row-s" title={WORDS[st]}>
+                      <span className="cx-row-s" title={WORDS[st]}>
                         {ICON[st]}
                         <span className="visually-hidden">{WORDS[st]}</span>
                       </span>
@@ -177,20 +187,21 @@ export function SyllabusExplorer({ units, specimens }: { units: SyllabusUnit[]; 
         ))}
       </div>
 
-      <div className="sy-pane" ref={pane}>
-        <div className="sy-pane-in">
-          <p className="sy-top">
-            <span className="sy-tag">
-              Unit <span className="num">{unit.n}</span> · Lesson <span className="num">{lesson.n}</span> · <span className="num">{lesson.minutes}</span> min
+      <div className="cx-pane" ref={pane}>
+        <div className="cx-pane-in">
+          {/* Keyed, so a new lesson never shows the last one's picture while its own is loading. */}
+          <LessonArt key={lesson.id} name={lesson.id} sizes="(min-width: 1024px) 55vw, 100vw" className="cx-art" />
+          <p className="cx-top">
+            <span className="cx-tag">
+              Lesson <span className="num">{lesson.n}</span> · <span className="num">{lesson.minutes}</span> min
             </span>
-            <span className="sy-badge" data-status={status}>
+            <span className="cx-badge" data-status={status}>
               {badge}
             </span>
           </p>
-          {specimens[lesson.specimen]}
-          <h3 className="sy-title">{lesson.title}</h3>
-          <p className="sy-about">{lesson.about}</p>
-          <p className="sy-cta">
+          <h3 className="cx-title">{lesson.title}</h3>
+          <p className="cx-about">{lesson.about}</p>
+          <p className="cx-cta">
             {status === "locked" ? (
               <Link href={door ? `/lesson/${door.id}` : "/learn"} className="btn btn-quiet">
                 {door ? (
@@ -208,6 +219,12 @@ export function SyllabusExplorer({ units, specimens }: { units: SyllabusUnit[]; 
                 </span>
               </Link>
             )}
+          </p>
+          <p className="cx-ideas">
+            <strong>What you&rsquo;ll read:</strong> {lesson.ideas.join("; ")}. Then <span className="num">{lesson.questions}</span> questions.
+          </p>
+          <p className="cx-cred">
+            Picture made with AI. <Link href="/sources#src-assets">How we made it</Link>
           </p>
         </div>
         <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">

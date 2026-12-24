@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { matchRound, seededShuffle } from "@neuronaut/core";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { MATCH_SIZE, matchRound, seededShuffle } from "@neuronaut/core";
+import { StudyArt } from "./study-art";
 import "../app/study.css";
 
 interface Tile {
@@ -20,6 +21,17 @@ const BEST_KEY = "neuronaut.matchBest";
 /** Read the clock (only ever called from event handlers and effects). */
 const clock = () => performance.now();
 
+/** The running time. Its own component, so ten ticks a second redraw one line and not the board. */
+function Clock({ start, running, finalMs }: { start: RefObject<number | null>; running: boolean; finalMs: number | null }) {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (!running) return;
+    const t = setInterval(() => setNow(clock() - (start.current ?? clock())), 100);
+    return () => clearInterval(t);
+  }, [running, start]);
+  return <>{fmt(finalMs ?? (running ? now : 0))}</>;
+}
+
 /**
  * The Match game in the Quizlet pattern: tap a term, then its meaning. Matched pairs clear.
  * The clock is optional and there is no penalty for a wrong pair, so it rewards knowing, not rushing.
@@ -35,13 +47,13 @@ export function MatchGame() {
   const tiles = useMemo<Tile[]>(() => {
     if (!seed) return [];
     // Two columns, each shuffled on its own: terms on the left, meanings on the right.
-    const pairs = matchRound(seed);
+    const round = matchRound(seed);
     const terms = seededShuffle(
-      pairs.map((p) => ({ key: `${p.id}:t`, pair: p.id, text: p.left, side: "term" as const })),
+      round.map((p) => ({ key: `${p.id}:t`, pair: p.id, text: p.left, side: "term" as const })),
       `${seed}:t`,
     );
     const meanings = seededShuffle(
-      pairs.map((p) => ({ key: `${p.id}:m`, pair: p.id, text: p.right, side: "meaning" as const })),
+      round.map((p) => ({ key: `${p.id}:m`, pair: p.id, text: p.right, side: "meaning" as const })),
       `${seed}:m`,
     );
     return [...terms, ...meanings];
@@ -49,13 +61,16 @@ export function MatchGame() {
 
   const [picked, setPicked] = useState<string | null>(null);
   const [cleared, setCleared] = useState<Set<string>>(new Set());
-  const [miss, setMiss] = useState<string[]>([]);
-  const [hit, setHit] = useState<string[]>([]);
+  const [flash, setFlash] = useState<{ kind: "hit" | "miss"; keys: string[] } | null>(null);
+  const [said, setSaid] = useState("");
+  const [misses, setMisses] = useState(0);
   const [showClock, setShowClock] = useState(true);
-  const [now, setNow] = useState(0);
+  const [running, setRunning] = useState(false);
   const [best, setBest] = useState<number | null>(null);
+  const [record, setRecord] = useState(false);
   const start = useRef<number | null>(null);
   const [finalMs, setFinalMs] = useState<number | null>(null);
+  const wonH = useRef<HTMLHeadingElement>(null);
   const pairs = tiles.length / 2;
   const won = pairs > 0 && cleared.size === pairs;
 
@@ -67,116 +82,152 @@ export function MatchGame() {
     return () => cancelAnimationFrame(id);
   }, []);
 
+  // The green flash or the shake ends by itself; a new pair, a new round or leaving the page cancels it.
   useEffect(() => {
-    if (won || start.current === null) return;
-    const t = setInterval(() => setNow(clock() - (start.current ?? 0)), 100);
-    return () => clearInterval(t);
-  }, [won, picked, cleared]);
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(null), 500);
+    return () => clearTimeout(t);
+  }, [flash]);
+
+  useEffect(() => {
+    if (won) wonH.current?.focus();
+  }, [won]);
 
   const tap = (t: Tile) => {
     if (cleared.has(t.pair)) return;
-    if (start.current === null) start.current = clock();
+    if (start.current === null) {
+      start.current = clock();
+      setRunning(true);
+    }
     if (!picked) return setPicked(t.key);
     if (picked === t.key) return setPicked(null);
     const a = tiles.find((x) => x.key === picked)!;
     if (a.side === t.side) return setPicked(t.key);
-    if (a.pair === t.pair) {
-      const next = new Set(cleared).add(t.pair);
-      setCleared(next);
-      setPicked(null);
-      // A green flash on the pair as it settles.
-      setHit([a.key, t.key]);
-      setTimeout(() => setHit((h) => (h.includes(t.key) ? [] : h)), 500);
-      if (next.size === pairs) {
-        const ms = clock() - (start.current ?? 0);
-        setFinalMs(ms);
-        if (!best || ms < best) {
+    setPicked(null);
+    if (a.pair !== t.pair) {
+      setFlash({ kind: "miss", keys: [a.key, t.key] });
+      setMisses((n) => n + 1);
+      setSaid("Not a pair. Try again.");
+      return;
+    }
+    const next = new Set(cleared).add(t.pair);
+    setCleared(next);
+    setFlash({ kind: "hit", keys: [a.key, t.key] });
+    setSaid(`Matched. ${next.size} of ${pairs}.`);
+    if (next.size === pairs) {
+      const ms = clock() - (start.current ?? 0);
+      setFinalMs(ms);
+      setRunning(false);
+      if (!best || ms < best) {
+        try {
           localStorage.setItem(BEST_KEY, String(Math.round(ms)));
-          setBest(ms);
+        } catch {
+          /* storage blocked: the best time lasts for this visit */
         }
+        setRecord(best !== null);
+        setBest(ms);
       }
-    } else {
-      setMiss([a.key, t.key]);
-      setPicked(null);
-      setTimeout(() => setMiss([]), 450);
     }
   };
 
   const reset = () => {
     setGame((g) => g + 1);
+    setSeed(null);
     setPicked(null);
     setCleared(new Set());
-    setMiss([]);
-    setHit([]);
-    setNow(0);
+    setFlash(null);
+    setSaid("");
+    setMisses(0);
+    setRunning(false);
+    setRecord(false);
     setFinalMs(null);
     start.current = null;
   };
 
+  const marked = (key: string, kind: "hit" | "miss") => (flash?.kind === kind && flash.keys.includes(key)) || undefined;
+
   return (
-    <div className="wrap study study-wide">
+    <div className="wrap study study-wrap mg-page">
       <header className="study-head">
-        <Link href="/learn" className="back-link">
-          Back to the course
-        </Link>
         <h1>Match</h1>
-        <p className="lede">Tap a term on the left, then its meaning on the right. Beat your best time.</p>
-        <div className="match-bar">
-          <label className="check-row">
-            <input type="checkbox" checked={showClock} onChange={(e) => setShowClock(e.target.checked)} /> Show the clock
-          </label>
-          {showClock ? (
-            <span className="match-clock num" aria-hidden>
-              Time {fmt(finalMs ?? now)}
-            </span>
-          ) : null}
-        </div>
+        <p className="lede">Tap a term, then its meaning. A wrong pair costs nothing.</p>
       </header>
 
+      <div className="mg-bar">
+        <p className="num">
+          <strong>
+            {cleared.size} of {pairs || MATCH_SIZE}
+          </strong>{" "}
+          matched
+        </p>
+        {showClock ? (
+          <p className="mg-clock num" aria-hidden>
+            Time <Clock start={start} running={running} finalMs={finalMs} />
+          </p>
+        ) : null}
+        {showClock && best !== null ? <p className="mg-best num">Best {fmt(best)}</p> : null}
+        <label className="mg-switch">
+          <input type="checkbox" role="switch" checked={showClock} onChange={(e) => setShowClock(e.target.checked)} />
+          <span className="mg-track" aria-hidden="true" />
+          Show the clock
+        </label>
+      </div>
+
       {won ? (
-        <section className="study-done" role="status">
-          <h2>All {pairs} pairs matched</h2>
-          {showClock && finalMs !== null ? (
+        <section className="study-done">
+          <div>
+            <h2 ref={wonH} tabIndex={-1}>
+              All {pairs} pairs matched
+            </h2>
             <p className="num">
-              Time: {fmt(finalMs)}
-              {best !== null ? `. Your best: ${fmt(best)}` : ""}
+              {showClock && finalMs !== null ? `${fmt(finalMs)}${record ? ", a new best" : ""}. ` : ""}
+              {misses ? `${misses} wrong ${misses === 1 ? "try" : "tries"} on the way.` : "Not one wrong try."}
             </p>
-          ) : null}
-          <div className="study-actions">
-            <button type="button" className="btn btn-primary btn-lg" onClick={reset}>
-              New round
-            </button>
-            <Link className="btn-secondary" href="/practice/flashcards">
-              Flashcards
-            </Link>
-            <Link className="btn-secondary" href="/learn">
-              Back to the course
-            </Link>
+            <div className="study-actions">
+              <button type="button" className="btn btn-primary btn-lg" onClick={reset}>
+                New round
+              </button>
+              <Link className="btn-secondary" href="/practice/flashcards">
+                Flashcards
+              </Link>
+            </div>
+            <h3>The pairs</h3>
+            <dl className="mg-recap">
+              {tiles
+                .filter((t) => t.side === "term")
+                .map((t) => (
+                  <div key={t.key}>
+                    <dt>{t.text}</dt>
+                    <dd>{tiles.find((x) => x.pair === t.pair && x.side === "meaning")?.text}</dd>
+                  </div>
+                ))}
+            </dl>
           </div>
+          <StudyArt name="practice" sizes="(min-width: 1024px) 480px, 100vw" />
         </section>
       ) : (
-        <>
-          <div className="match-cols">
-            {(["term", "meaning"] as const).map((side) => (
-              <ul key={side} className="match-col" aria-label={side === "term" ? "Terms" : "Meanings"} data-side={side}>
+        <div className="mg-board">
+          {(["term", "meaning"] as const).map((side) => (
+            <div key={side} className="mg-col">
+              <h2 id={`mg-${side}`}>{side === "term" ? "Terms" : "Meanings"}</h2>
+              <ul aria-labelledby={`mg-${side}`} data-side={side}>
                 {tiles
                   .filter((t) => t.side === side)
                   .map((t) => {
                     const gone = cleared.has(t.pair);
                     return (
                       <li key={t.key}>
+                        {/* aria-disabled, not disabled: a matched tile keeps keyboard focus, so Tab carries on from it. */}
                         <button
                           type="button"
-                          className="match-card"
-                          data-side={t.side}
-                          data-gone={(gone && !hit.includes(t.key)) || undefined}
-                          data-hit={hit.includes(t.key) || undefined}
-                          data-miss={miss.includes(t.key) || undefined}
+                          className="mg-tile"
+                          data-gone={(gone && !marked(t.key, "hit")) || undefined}
+                          data-hit={marked(t.key, "hit")}
+                          data-miss={marked(t.key, "miss")}
                           aria-pressed={picked === t.key}
-                          disabled={gone}
+                          aria-disabled={gone || undefined}
                           onClick={() => tap(t)}
                         >
-                          <span className="visually-hidden">{t.side === "term" ? "Term: " : "Meaning: "}</span>
                           {t.text}
                           {gone ? <span className="visually-hidden"> (matched)</span> : null}
                         </button>
@@ -184,13 +235,13 @@ export function MatchGame() {
                     );
                   })}
               </ul>
-            ))}
-          </div>
-          <p className="study-keys" aria-live="polite">
-            {cleared.size} of {pairs} matched
-          </p>
-        </>
+            </div>
+          ))}
+        </div>
       )}
+      <p className="visually-hidden" aria-live="polite">
+        {said}
+      </p>
     </div>
   );
 }

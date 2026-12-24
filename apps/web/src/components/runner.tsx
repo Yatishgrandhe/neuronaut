@@ -42,6 +42,20 @@ export interface RunFlow {
   exitLabel: string;
   /** Drawn at the right of the top bar (the Ask Pip button). */
   aside?: ReactNode;
+  /** The lesson's picture: beside the title on a phone, filling the left panel on a wide screen. */
+  art?: ReactNode;
+}
+
+/** The lesson as a short list for the side panel: each idea by name, and each run of questions between them. */
+function outline(items: Step[]): { label: string; keys: string[] }[] {
+  const out: { label: string; keys: string[]; q: boolean }[] = [];
+  for (const it of items) {
+    const last = out[out.length - 1];
+    if (isRead(it)) out.push({ label: it.card.title, keys: [it.key], q: false });
+    else if (last?.q) last.keys.push(it.key);
+    else out.push({ label: "", keys: [it.key], q: true });
+  }
+  return out.map(({ label, keys, q }) => ({ keys, label: q ? (keys.length === 1 ? "One question" : `${keys.length} questions`) : label }));
 }
 
 type Verdict = "right" | "wrong";
@@ -106,12 +120,23 @@ export function Runner({
   const started = useRef(0);
   const feedback = useRef<HTMLDivElement>(null);
   const current = useRef<HTMLDivElement>(null);
+  const foot = useRef<HTMLDivElement>(null);
   useEffect(() => {
     started.current = performance.now();
   }, []);
   // The marking is written on the sheet; on a small screen, bring it into view above the action bar.
+  // Measured against the bar itself, whose height changes with the screen and its safe area.
   useEffect(() => {
-    if (verdict) feedback.current?.scrollIntoView({ block: "nearest" });
+    if (!verdict) return;
+    const id = requestAnimationFrame(() => {
+      const box = feedback.current?.getBoundingClientRect();
+      const bar = foot.current?.getBoundingClientRect();
+      if (!box || !bar) return;
+      const hidden = box.bottom + 16 - Math.min(bar.top, window.innerHeight);
+      // Never so far that the start of the marking goes off the top.
+      if (hidden > 0) window.scrollBy(0, Math.min(hidden, Math.max(0, box.top - 72)));
+    });
+    return () => cancelAnimationFrame(id);
   }, [verdict]);
   // Lesson mode: the next step appears under the last one. Bring it to the top and move focus to its heading.
   useEffect(() => {
@@ -176,7 +201,9 @@ export function Runner({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat) return;
-      if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) return;
+      // A control keeps its own Enter, except an answer that is already picked: there, Enter checks it.
+      const picked = e.target instanceof HTMLElement && e.target.matches('[role="radio"][aria-checked="true"]');
+      if (!picked && (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement)) return;
       // Not while typing, and not inside the Ask Pip drawer.
       if (e.target instanceof HTMLElement && e.target.closest("dialog, textarea, input")) return;
       e.preventDefault();
@@ -192,7 +219,7 @@ export function Runner({
   const cardsRead = queue.slice(0, i).filter(isRead).length;
   const total = items.length;
   const doneSteps = solved + cardsRead;
-  const progress = doneSteps / total;
+  const readKeys = new Set(queue.slice(0, i).filter(isRead).map((s) => s.key));
   const isRepeat = i >= items.length;
   const place = reading ? 0 : questions.findIndex((it) => it.key === item.key) + 1;
   const left = Math.min(2, queue.length - i - 1 + (verdict === "wrong" && comesBack ? 1 : 0));
@@ -274,25 +301,52 @@ export function Runner({
             {flow?.aside}
           </div>
           <div
-            className="inkbar"
+            className={flow ? "flow-segs" : "inkbar"}
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={flow ? total : questions.length}
             aria-valuenow={flow ? doneSteps : solved}
             aria-label={flow ? `${doneSteps} of ${total} steps done` : `${solved} of ${questions.length} questions done`}
           >
-            <span style={{ width: `${(flow ? progress : solved / questions.length) * 100}%` }} />
+            {flow ? (
+              items.map((it, n) => <span key={it.key} data-on={n < doneSteps || undefined} />)
+            ) : (
+              <span style={{ width: `${(solved / questions.length) * 100}%` }} />
+            )}
           </div>
         </div>
       </div>
 
       <div className="runner-main">
         {flow ? (
-          <header className="wrap-read flow-head">
-            <p className="t6-meta">{flow.meta}</p>
-            <h1>{flow.title}</h1>
+          <header className="flow-head">
+            {flow.art ? <div className="flow-art">{flow.art}</div> : null}
+            <div className="flow-title">
+              <p className="t6-meta">{flow.meta}</p>
+              <h1>{flow.title}</h1>
+            </div>
+            <ol className="flow-map" aria-label="In this lesson">
+              {outline(items).map((g) => {
+                const now = g.keys.includes(item.key);
+                const finished = !now && g.keys.every((k) => readKeys.has(k) || done[k]);
+                return (
+                  <li key={g.keys[0]} data-state={now ? "now" : finished ? "done" : undefined} aria-current={now ? "step" : undefined}>
+                    <span className="flow-map-dot" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" focusable="false">
+                        <path d="M3.5 8.5l3 3 6-7" />
+                      </svg>
+                    </span>
+                    <span>
+                      {g.label}
+                      {finished ? <span className="visually-hidden">, done</span> : null}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
           </header>
         ) : null}
+        <div className={flow ? "flow-stack" : "runner-stack"}>
         {shown.map(({ step, idx }) => {
           const live = idx === i;
           return (
@@ -317,9 +371,10 @@ export function Runner({
           );
         })}
         {reading ? null : <p className="runner-keys wrap-read">{keyHint(item.exercise)} Enter checks your answer, then continues.</p>}
+        </div>
       </div>
 
-      <div className={`runner-foot ${verdict ? `is-${verdict}` : ""}`}>
+      <div ref={foot} className={`runner-foot ${verdict ? `is-${verdict}` : ""}`}>
         <div className="wrap-read runner-foot-row">
           <div className="visually-hidden" aria-live="assertive">
             {reading ? "" : verdict === "right" ? `Correct. ${item.exercise.explain}` : verdict === "wrong" ? `Incorrect. ${answerText(item.exercise)}. ${item.exercise.explain}` : ""}
@@ -398,8 +453,8 @@ function keyHint(ex: Exercise): string {
     case "truefalse":
       return "Keys T and F (or 1 and 2) pick an answer.";
     case "order":
-      return "Tap the tiles in order. Tap a placed tile to take it back.";
+      return "Pick the tiles in order. Pick a placed tile to take it back.";
     case "match":
-      return "Pick an item on the left, then its match on the right.";
+      return "Tab moves between tiles, Space picks one.";
   }
 }

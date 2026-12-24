@@ -12,6 +12,7 @@ import { useProgress } from "./progress";
 const NAV = [
   { href: "/learn", label: "Learn" },
   { href: "/practice", label: "Practice" },
+  { href: "/train", label: "Train" },
   { href: "/review", label: "Review" },
   { href: "/ask", label: "Ask Pip" },
   { href: "/dashboard", label: "Progress" },
@@ -38,7 +39,7 @@ const isV6 = (path: string) => path.length > 0;
 
 /**
  * The site header (v6): a sticky, full-width 68px bar. As the page scrolls it morphs into a floating
- * capsule (nav.css, driven by --hd-p). Left, the logo (the Pip sticker and "neuronaut"); centre, six
+ * capsule (nav.css, driven by --hd-p). Left, the logo (the Pip sticker and "neuronaut"); centre, seven
  * links; right, a quiet "Build my plan" link (from 1200px; it is in the phone menu below that) and the
  * one filled button ("Start lesson 1", or "Continue 2.3" for a returning visitor). Its height is fixed
  * from the server HTML on, so nothing shifts.
@@ -70,6 +71,7 @@ export function Header() {
       const y = Math.max(0, window.scrollY);
       const p = still.matches ? (y > 24 ? 1 : 0) : Math.min(1, y / RAMP);
       header.style.setProperty("--hd-p", p.toFixed(3));
+      header.toggleAttribute("data-moved", p >= 0.5);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);

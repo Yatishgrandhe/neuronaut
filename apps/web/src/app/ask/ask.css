@@ -1,0 +1,221 @@
+/* Ask Pip (DESIGN.md v7): the consent screen, the chat on /ask, and the same chat in the lesson
+   drawer. Everything here is .pip-*, plus a few overrides of the drawer's .pd shell. */
+
+/* ---------- Consent ---------- */
+.tutor-consent.pip-consent { min-height: 0; padding: 0 max(var(--pad), env(safe-area-inset-right)) 72px max(var(--pad), env(safe-area-inset-left)); gap: 0; }
+.pip-consent .page-head { width: 100%; margin-bottom: 20px; padding-block: clamp(20px, 4vw, 48px) clamp(20px, 4vw, 40px); }
+.pip-consent .page-head h1 { font-size: clamp(2rem, 1.5rem + 2.4vw, 3.5rem); }
+.pip-consent .page-head .lede { margin-top: 10px; max-width: 34em; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.45; }
+.pip-consent-art { display: none; }
+.pip-consent .consent-list { margin: 0; padding-block: 4px 24px; border: 0; max-width: 42em; }
+.pip-consent .consent-note { margin-top: 8px; }
+.pip-consent .consent-note a, .pip-aside a, .pip-meta a, .pip-text a, .pip-quiz-note a { display: inline-block; padding-block: 2px; }
+@media (min-width: 860px) {
+  .pip-consent .page-head { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 26vw, 460px); gap: clamp(32px, 5vw, 96px); align-items: center; }
+  .pip-consent-art { display: grid; gap: 6px; margin: 0; }
+  .pip-consent-art .lesson-art, .pip-aside-art .lesson-art { border-radius: 14px; overflow: hidden; }
+}
+@media (min-width: 1280px) {
+  .pip-consent .consent-list { max-width: none; width: 100%; display: block; columns: 2; column-gap: clamp(56px, 6vw, 112px); }
+  .pip-consent .consent-list li { break-inside: avoid; margin-bottom: 12px; max-width: 36em; }
+}
+/* A phone on its side: the picture would push the button off the screen. */
+@media (max-height: 500px) {
+  .pip-consent .page-head { grid-template-columns: minmax(0, 1fr); padding-block: 14px 16px; margin-bottom: 12px; }
+  .pip-consent-art { display: none; }
+}
+:is(.pip-consent-art, .pip-aside-art) .lesson-art { display: block; aspect-ratio: 3 / 2; background: var(--v6-dark); }
+:is(.pip-consent-art, .pip-aside-art) .lesson-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pip-consent-art figcaption, .pip-aside-art figcaption { font-size: 0.8125rem; line-height: 1.4; color: var(--v6-muted); }
+
+/* ---------- Layout ---------- */
+.pip-chat { color: var(--v6-ink); font: 400 1.0625rem/1.6 var(--v6-sans); }
+.pip-chat-page {
+  display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); width: min(760px, 100% - 32px); margin-inline: auto;
+  min-height: calc(100dvh - var(--nav-h));
+}
+.pip-aside { display: none; }
+@media (min-width: 1200px) and (min-height: 501px) {
+  .pip-chat-page { grid-template-columns: minmax(0, 780px) minmax(300px, 1fr); column-gap: clamp(56px, 6vw, 120px); width: min(1240px, 100% - 96px); }
+  .pip-chat-page > .pip-bar { grid-column: 1; }
+  .pip-aside { display: block; grid-column: 2; grid-row: 1 / 3; align-self: start; position: sticky; top: calc(var(--nav-h) + 32px); max-height: calc(100dvh - var(--nav-h) - 56px); overflow-y: auto; margin-top: 40px; }
+}
+@media (min-width: 1800px) {
+  .pip-chat-page { grid-template-columns: minmax(0, 860px) minmax(300px, 500px); width: min(1500px, 100% - 160px); }
+}
+.pip-chat-drawer { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-height: 0; grid-row: 2 / 4; font-size: 1rem; }
+
+.pip-log { display: grid; align-content: start; gap: 28px; min-width: 0; padding: 32px 0 24px; }
+.pip-chat-drawer .pip-log { overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px; gap: 24px; }
+.pip-chat-drawer .pip-log:focus-visible { outline: 3px solid var(--v6-accent); outline-offset: -3px; }
+.pip-end { height: 1px; }
+
+/* ---------- Before the first question ---------- */
+.pip-chat-page[data-empty] .pip-log { align-content: center; }
+.pip-empty { display: grid; gap: 10px; }
+.pip-empty h1 { font: 500 clamp(2rem, 1.5rem + 2vw, 3.25rem)/1.08 var(--v6-serif); letter-spacing: -0.02em; }
+.pip-empty-h { font: 500 1.5rem/1.2 var(--v6-serif); }
+.pip-sub { max-width: 34em; color: var(--v6-muted); font-size: 1.125rem; line-height: 1.5; }
+.pip-sub strong { color: var(--v6-ink); font-weight: 600; }
+.pip-starters { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--v6-line); }
+.pip-starters li { border-bottom: 1px solid var(--v6-line); }
+.pip-starters button {
+  display: block; width: 100%; min-height: 52px; padding: 12px 0; border: 0; background: none; cursor: pointer; text-align: left;
+  font: 500 1rem/1.4 var(--v6-sans); color: var(--v6-ink); text-decoration: underline; text-decoration-color: rgb(20 23 28 / 0.25); text-underline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) { .pip-starters button:hover { text-decoration-color: var(--v6-btn); } }
+
+/* ---------- Messages ---------- */
+.pip-msg { min-width: 0; }
+.pip-msg-you { justify-self: end; max-width: min(85%, 34em); }
+.pip-msg-you p { padding: 10px 16px; border-radius: 18px 18px 4px 18px; background: var(--v6-sand); line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.pip-msg-pip { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; }
+.pip-chat-drawer .pip-msg-pip { grid-template-columns: minmax(0, 1fr); }
+.pip-chat-drawer .pip-avatar { display: none; }
+.pip-avatar { width: 32px; height: 32px; line-height: 0; }
+.pip-msg-body { min-width: 0; padding-top: 2px; }
+.pip-answer { display: grid; gap: 12px; justify-items: start; }
+.pip-text { display: grid; gap: 10px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.pip-text p { white-space: pre-line; }
+.pip-text strong { font-weight: 600; }
+.pip-text :is(ul, ol) { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.pip-text ul { list-style: disc; }
+.pip-text ol { list-style: decimal; }
+.pip-text code { padding: 1px 5px; border-radius: 5px; background: var(--v6-sand); font: 0.9em/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pip-text pre { max-width: 100%; overflow-x: auto; margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--v6-sand); }
+.pip-text pre code { padding: 0; background: none; white-space: pre-wrap; }
+.pip-wait { display: flex; align-items: center; min-height: 28px; }
+
+.pip-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; width: 100%; font-size: 0.875rem; line-height: 1.5; color: var(--v6-muted); }
+.pip-meta a, .pip-quiz-note a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.pip-tools { display: flex; gap: 4px; margin-inline: -10px; }
+.pip-tools button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; cursor: pointer; font: 500 0.875rem var(--v6-sans); color: var(--v6-muted); }
+.pip-cut { color: var(--v6-muted); font-size: 0.9375rem; line-height: 1.5; }
+.pip-link { min-height: 44px; margin: -10px 0 -10px 4px; padding: 0 6px; border: 0; background: none; cursor: pointer; font: 600 0.9375rem var(--v6-sans); color: var(--v6-ink); text-decoration: underline; text-underline-offset: 3px; }
+.pip-clear { justify-self: start; margin: 0 0 0 40px; font-weight: 500; color: var(--v6-muted); }
+.pip-chat-drawer .pip-clear { margin-left: -6px; }
+
+/* Asking next: pills, like every other action */
+.pip-next { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pip-next button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--v6-line-2); border-radius: 999px; background: #fff; cursor: pointer; font: 500 0.9375rem/1.3 var(--v6-sans); color: var(--v6-ink); text-align: left; transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+.pip-next button:active:not(:disabled) { transform: scale(0.98); }
+:is(.pip-next, .pip-tools) button:disabled, .pip-link:disabled { opacity: 0.5; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .pip-next button:hover:not(:disabled) { border-color: rgb(20 23 28 / 0.32); background: var(--v6-tint); }
+  .pip-tools button:hover:not(:disabled) { background: var(--v6-sand); color: var(--v6-ink); }
+}
+
+/* ---------- Lesson text when the AI is unavailable ---------- */
+.pip-from { font-weight: 600; font-size: 0.9375rem; line-height: 1.4; }
+.pip-passage { margin: 0; padding-left: 16px; border-left: 3px solid var(--v6-btn); display: grid; gap: 4px; }
+.pip-passage-h { font: 500 1.25rem/1.25 var(--v6-serif); }
+.pip-passage footer { font-size: 0.9375rem; }
+.pip-passage footer::before { content: "From "; color: var(--v6-muted); }
+
+/* ---------- Quiz question ---------- */
+.pip-quiz { justify-items: stretch; }
+.pip-quiz-q { white-space: pre-line; font: 500 clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem)/1.3 var(--v6-serif); }
+.pip-options { display: grid; gap: 8px; }
+.pip-options button { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 52px; padding: 10px 14px; border: 1px solid var(--v6-edge); border-radius: 14px; background: #fff; cursor: pointer; font: 400 1rem/1.4 var(--v6-sans); color: var(--v6-ink); text-align: left; overflow-wrap: anywhere; transition: border-color 150ms ease, background-color 150ms ease; }
+.pip-options button[aria-disabled] { cursor: default; }
+.pip-options button[data-state="other"] { border-color: var(--v6-line); color: var(--v6-muted); }
+.pip-options button[data-state="right"] { border: 2px solid var(--v6-accent); padding: 9px 13px; }
+.pip-options button[data-state="wrong"] { border: 2px solid var(--v6-red); padding: 9px 13px; background: var(--v6-red-tint); }
+.pip-key { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--v6-sand); font: 600 0.8125rem var(--v6-sans); }
+[data-state="right"] .pip-key { background: var(--v6-accent); color: #fff; }
+[data-state="wrong"] .pip-key { background: var(--v6-red); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .pip-options button:hover:not([aria-disabled]) { border-color: var(--v6-ink); } }
+.pip-feedback:empty { display: none; }
+.pip-feedback strong { font-weight: 600; }
+.pip-quiz-note { font-size: 0.875rem; line-height: 1.5; color: var(--v6-muted); }
+
+/* ---------- The box at the bottom ---------- */
+.pip-bar { position: sticky; bottom: var(--pip-kb, 0px); z-index: 40; display: grid; gap: 6px; min-width: 0; padding: 10px 0 max(12px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--v6-line); }
+.pip-chat-page[data-empty] .pip-bar { border-top-color: transparent; }
+.pip-chat-drawer .pip-bar { position: relative; bottom: auto; padding-inline: 24px; }
+.pip-bar-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.pip-modes { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.pip-modes label { position: relative; display: grid; cursor: pointer; }
+.pip-modes input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pip-modes span { display: grid; place-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid transparent; border-radius: 999px; font: 500 0.9375rem/1.2 var(--v6-sans); color: var(--v6-muted); white-space: nowrap; transition: background-color 150ms ease, color 150ms ease; }
+.pip-modes input:checked + span { border-color: var(--v6-btn); background: var(--v6-tint); color: var(--v6-ink); font-weight: 600; }
+.pip-modes input:focus-visible + span { outline: 3px solid var(--v6-accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .pip-modes input:not(:checked):hover + span { background: var(--v6-sand); color: var(--v6-ink); } }
+.pip-mode-hint { font-size: 0.9375rem; line-height: 1.4; color: var(--v6-muted); }
+.pip-lesson { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; font-size: 0.9375rem; font-weight: 500; }
+.pip-lesson select { width: 100%; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--v6-edge); border-radius: 12px; background: #fff; color: var(--v6-ink); font: 400 1rem var(--v6-sans); text-overflow: ellipsis; }
+.pip-quiz-go { justify-self: start; }
+.pip-input { display: flex; align-items: flex-end; gap: 8px; min-width: 0; padding: 5px 5px 5px 16px; border: 1px solid var(--v6-edge); border-radius: 26px; background: #fff; }
+.pip-input:focus-within { border-color: var(--v6-accent); box-shadow: 0 0 0 2px var(--v6-accent); }
+.pip-input textarea { flex: 1; min-width: 0; min-height: 44px; max-height: min(180px, 30dvh); padding: 10px 0; resize: none; border: 0; outline: none; background: none; font: 400 1.0625rem/1.4 var(--v6-sans); color: var(--v6-ink); field-sizing: content; }
+.pip-chat .pip-input textarea:focus-visible { outline: none; } /* the whole box shows the focus ring */
+.pip-input textarea::placeholder { color: var(--v6-muted); opacity: 1; }
+.pip-send { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer; background: var(--v6-btn); color: var(--v6-ink); transition: background-color 150ms ease, transform 120ms ease; }
+.pip-send:active:not([aria-disabled]) { transform: scale(0.94); }
+.pip-send[aria-disabled] { background: var(--v6-sand); color: var(--v6-muted); cursor: default; }
+.pip-note { font-size: 0.8125rem; line-height: 1.4; color: var(--v6-muted); }
+.pip-note a { text-decoration: underline; text-underline-offset: 3px; }
+.pip-error { padding-left: 12px; border-left: 3px solid var(--v6-red); color: var(--v6-red); font-weight: 600; font-size: 0.9375rem; line-height: 1.4; }
+.pip-jump { position: absolute; right: 0; bottom: calc(100% + 12px); display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid var(--v6-line-2); border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgb(18 22 51 / 0.1); cursor: pointer; font: 500 0.9375rem var(--v6-sans); color: var(--v6-ink); }
+.pip-chat-drawer .pip-jump { right: 24px; }
+.pip-chat :is(button, select):focus-visible { outline: 3px solid var(--v6-accent); outline-offset: 2px; }
+
+@media (min-width: 600px) {
+  .pip-chat-page .pip-bar-in:has(.pip-quiz-go) { grid-template-columns: minmax(0, 1fr) auto; }
+  .pip-chat-page .pip-bar-in:has(.pip-quiz-go) > :is(.pip-modes, .pip-mode-hint) { grid-column: 1 / -1; }
+}
+@media (max-width: 479px) {
+  .pip-modes { grid-template-columns: repeat(4, minmax(0, auto)); justify-content: stretch; gap: 0; }
+  .pip-modes span { padding: 0 6px; }
+}
+.pip-chat-drawer .pip-modes { justify-content: stretch; gap: 0; }
+.pip-chat-drawer .pip-modes span { padding: 0 8px; }
+@media (max-width: 767px) {
+  .pip-bar { padding-top: 6px; }
+  .pip-note { font-size: 0.75rem; }
+  .pip-chat-page:not([data-empty]) .pip-mode-hint { display: none; }
+}
+
+/* A phone on its side, or a phone keyboard open: one row, and the small print slides under the edge
+   until the reader reaches the end, so the box never covers the conversation. */
+@media (max-height: 500px) {
+  .pip-log { padding-top: 16px; }
+  .pip-chat-page[data-empty] .pip-log { align-content: start; }
+  .pip-mode-hint { display: none; }
+  .pip-chat-page > .pip-bar { bottom: calc(var(--pip-kb, 0px) - 38px); padding: 4px 0 6px; }
+  .pip-chat-page .pip-note { min-height: 32px; }
+  .pip-chat-page { width: min(1000px, 100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+}
+@media (max-height: 500px) and (min-width: 640px) {
+  .pip-chat-page .pip-bar-in { grid-template-columns: auto minmax(0, 1fr); align-items: end; }
+  .pip-chat-page .pip-modes span { padding: 0 10px; }
+  .pip-chat-page .pip-lesson { grid-column: 1 / -1; grid-row: 1; }
+  .pip-chat-page .pip-bar-in:has(.pip-quiz-go) { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .pip-chat-page .pip-bar-in:has(.pip-quiz-go) > :is(.pip-modes, .pip-lesson) { grid-column: auto; grid-row: 1; }
+  .pip-chat-page .pip-bar-in:has(.pip-quiz-go) .pip-lesson > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pip-chat-page .pip-starters { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+}
+
+/* ---------- Beside the chat (wide screens) ---------- */
+.pip-aside-art { display: grid; gap: 6px; margin: 0; }
+.pip-aside h2 { font: 600 1rem/1.4 var(--v6-sans); margin-bottom: 12px; }
+.pip-aside ul { list-style: none; margin: 16px 0 0; padding: 0; }
+.pip-aside li { padding: 12px 0; border-top: 1px solid var(--v6-line); }
+.pip-aside li a { font: 500 1.1875rem/1.3 var(--v6-serif); text-decoration: underline; text-decoration-color: rgb(20 23 28 / 0.25); text-underline-offset: 4px; }
+.pip-aside li p { margin-top: 2px; font-size: 0.9375rem; line-height: 1.5; color: var(--v6-muted); }
+
+/* ---------- The lesson drawer's shell ---------- */
+.pd { width: min(480px, 100%); height: calc(100dvh - var(--pip-kb, 0px)); }
+.pd .pd-head { padding-right: max(16px, env(safe-area-inset-right)); padding-top: max(16px, env(safe-area-inset-top)); }
+@media (min-width: 1800px) { .pd { width: 560px; } }
+@media (max-height: 500px) {
+  .pd { width: min(620px, 100%); }
+  .pd .pd-head { padding-block: 4px; align-items: center; }
+  .pd .pd-head > div { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  .pip-chat-drawer .pip-bar { padding-block: 4px 6px; gap: 2px; }
+  .pip-chat-drawer .pip-log { padding-block: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pip-chat *, .pip-chat *::before { transition: none !important; }
+}

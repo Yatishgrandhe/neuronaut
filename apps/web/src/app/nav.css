@@ -8,38 +8,46 @@
 /* ---------- Bar ---------- */
 .hd {
   --hd-p: 0;
-  height: 68px;
+  height: var(--nav-h);
   background: transparent;
   border-bottom: 0;
   box-shadow: none;
+  container-type: inline-size; /* 100cqw below is the bar's own width, scroll bar left out */
   isolation: isolate; /* the capsule (z-index -1) paints above the bar's own background and below its content */
 }
-/* The row. Its box is the capsule's width once the bar has settled (920px, so the row never reaches past
-   the capsule), and its content stays 24 to 32px inside it. v6.css gives .w6 a max-width and padding
+/* The row keeps its full width at every scroll position. As the capsule forms, the logo and the right
+   group are carried in to its ends by --in (translate only: moving them by layout would count as a
+   layout shift on every scroll). v6.css gives .w6 a max-width and padding
    through a :not(:has(.v6-flag)) selector (specificity 0,3,1) on the notebook pages; the body prefix
    matches that, and this file loads later, so it wins. All row properties are set here, in one rule. */
 body .hd .hd-row.w6 {
   grid-template-columns: auto 1fr auto;
   gap: 16px;
-  max-width: calc(1240px - var(--hd-p) * 320px);
+  --bar: calc(var(--site-w) + 48px); /* lines up with the page column (24px of padding a side) */
+  --in: calc(var(--hd-p) * ((min(100cqw, var(--bar)) - 1000px) / 2 + 8px));
+  max-width: var(--bar);
   margin-inline: auto;
-  padding-inline: max(calc(24px + var(--hd-p) * 8px), env(safe-area-inset-left)) max(calc(24px + var(--hd-p) * 8px), env(safe-area-inset-right));
+  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
 }
 
 /* ---------- Capsule: the layer behind the bar ----------
    Inset, radius, fill, blur, border and shadow all follow --hd-p. It is absolutely placed, so moving it
    repaints the header only. At --hd-p 0 it is invisible and the bar is a plain transparent strip. */
 .hd .hd-shell {
+  --x: calc(var(--hd-p) * max(12px, (100cqw - 1000px) / 2));
+  --y: calc(var(--hd-p) * 8px);
   position: absolute;
   z-index: -1;
-  top: calc(var(--hd-p) * 8px);
-  bottom: calc(var(--hd-p) * 8px);
-  left: calc(var(--hd-p) * max(12px, (100% - 920px) / 2));
-  right: calc(var(--hd-p) * max(12px, (100% - 920px) / 2));
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--x));
+  height: calc(100% - 2 * var(--y));
+  translate: var(--x) var(--y);
   border-radius: calc(var(--hd-p) * 999px);
   background: rgb(255 255 255 / calc(0.78 * var(--hd-p)));
-  -webkit-backdrop-filter: saturate(180%) blur(calc(var(--hd-p) * 18px));
-  backdrop-filter: saturate(180%) blur(calc(var(--hd-p) * 18px));
+  -webkit-backdrop-filter: saturate(calc(100% + var(--hd-p) * 80%)) blur(calc(var(--hd-p) * 18px));
+  backdrop-filter: saturate(calc(100% + var(--hd-p) * 80%)) blur(calc(var(--hd-p) * 18px));
   border: 1px solid rgb(20 23 28 / calc(0.08 * var(--hd-p)));
   box-shadow: 0 8px 32px rgb(18 22 51 / calc(0.10 * var(--hd-p)));
   pointer-events: none;
@@ -47,6 +55,7 @@ body .hd .hd-row.w6 {
 
 /* The logo eases down by 8% as the bar becomes a capsule. */
 .hd .hd-brand {
+  translate: var(--in) 0;
   transform: scale(calc(1 - 0.08 * var(--hd-p)));
   transform-origin: left center;
 }
@@ -55,7 +64,7 @@ body .hd .hd-row.w6 {
 .hd .hd-nav {
   display: inline-flex;
   justify-self: center;
-  gap: calc(4px - var(--hd-p) * 2px);
+  gap: 2px;
   padding: 0;
   background: none;
   border: 0;
@@ -70,7 +79,7 @@ body .hd .hd-row.w6 {
   box-sizing: border-box;
   height: 36px;
   min-height: 36px;
-  padding: 0 calc(12px - var(--hd-p) * 2px);
+  padding: 0 11px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
@@ -127,6 +136,7 @@ body .hd .hd-row.w6 {
   display: flex;
   align-items: center;
   gap: 8px;
+  translate: calc(-1 * var(--in)) 0;
 }
 
 /* "Build my plan": a quiet text link in the bar. */
@@ -193,12 +203,6 @@ body .hd .hd-row.w6 {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(18 22 51 / 0.12);
 }
 
-/* In the capsule the CTA tightens a step (its pill stays concentric with the capsule's). */
-.hd .hd-cta {
-  padding-inline: calc(16px - var(--hd-p) * 2px);
-  font-size: calc(0.875rem - var(--hd-p) * 0.0625rem);
-}
-
 /* Menu button: only shown below 1200px. */
 .hd .hd-menu {
   display: none;
@@ -206,10 +210,11 @@ body .hd .hd-row.w6 {
 
 /* ---------- Breakpoint: below 1200px ---------- */
 @media (max-width: 1199px) {
-  /* Below the desktop bar the row fills the capsule instead of sitting in a 920px box. */
+  /* Below the desktop bar the row fills the capsule instead of sitting in a 1000px box. */
   body .hd .hd-row.w6 {
     grid-template-columns: auto 1fr auto;
     max-width: none;
+    --in: calc(var(--hd-p) * 8px);
   }
   .hd .hd-nav,
   .hd .hd-plan {
@@ -225,16 +230,12 @@ body .hd .hd-row.w6 {
   }
   /* Same capsule on a phone and a tablet, with a narrower inset. */
   .hd .hd-shell {
-    left: calc(var(--hd-p) * 10px);
-    right: calc(var(--hd-p) * 10px);
+    --x: calc(var(--hd-p) * 10px);
   }
 }
 
 /* ---------- Below 480px ---------- */
 @media (max-width: 479px) {
-  .hd {
-    height: 60px;
-  }
   body .hd .hd-row.w6 {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
@@ -251,21 +252,35 @@ body .hd .hd-row.w6 {
   .hd .hd-menu {
     margin-right: -6px;
   }
-  .hd-sheet {
-    inset: 60px 0 0 0;
-  }
 }
+
+/* The narrowest phones: the logo and the menu button only. "Start lesson 1" is the first thing in the
+   menu's foot, and most pages repeat it. */
+@media (max-width: 359px) {
+  .hd .hd-right .hd-cta { display: none; }
+}
+
+/* Touch screens: the pills keep their look and get a 44px hit area. */
+@media (pointer: coarse) {
+  .hd .hd-cta { position: relative; }
+  .hd .hd-cta::before { content: ""; position: absolute; inset: -4px 0; }
+}
+
+/* Home, at the top: the hero holds the one orange button, so the bar's copy waits as an outline until
+   the page has moved (header.tsx sets data-moved). */
+body:has(.h6-hero) .hd:not([data-moved]) .hd-cta { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); }
+body:has(.h6-hero) .hd:not([data-moved]) .hd-cta:hover { background: rgb(255 255 255 / 0.1); }
 
 /* ---------- Mobile sheet ---------- */
 .hd-sheet {
-  inset: 68px 0 0 0;
+  inset: var(--nav-h) 0 0 0;
   background: #fff; /* solid: --page-bg is see-through paper on the notebook pages */
 }
 .hd-sheet .hd-sheet-link {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 56px;
+  min-height: 52px;
   font: 500 1.25rem/1.2 var(--v6-sans);
   color: var(--v6-ink);
   text-decoration: none;
@@ -279,7 +294,7 @@ body .hd .hd-row.w6 {
 .hd-sheet .hd-sheet-foot {
   display: grid;
   gap: 12px;
-  padding: 24px 0;
+  padding-block: 24px;
 }
 
 /* In the sheet, "Build my plan" is a full-width outlined button. */
@@ -340,7 +355,7 @@ body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-
   color: var(--v6-on-dark);
 }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-shell {
-  background: rgb(29 34 80 / calc(0.8 * var(--hd-p)));
+  background: rgb(29 34 80 / calc(0.94 * var(--hd-p)));
   border-color: rgb(255 255 255 / calc(0.12 * var(--hd-p)));
   box-shadow: 0 8px 32px rgb(0 0 0 / calc(0.35 * var(--hd-p)));
 }
@@ -356,3 +371,9 @@ body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd :focus-visible,
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link:focus-visible,
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-plan:focus-visible { outline-color: var(--v6-accent-on-dark); }
+
+/* Inner pages open with a band that starts at the midnight gradient's lighter end, so the bar starts
+   there too and the two read as one surface. The home hero is flat midnight and keeps the rule above. */
+body:has(:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero)):not(:has(.h6-hero)) .hd {
+  background: rgb(29 34 77 / calc(1 - var(--hd-p)));
+}
