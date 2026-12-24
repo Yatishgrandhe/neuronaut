@@ -154,9 +154,15 @@ export function usePipChat() {
     });
     return () => {
       cancelAnimationFrame(id);
-      abort.current?.abort(); // leaving the page: don't pay for an answer nobody reads
+      if (!abort.current) return;
+      // Leaving mid-answer: save what has arrived now, before the next page reads it, and stop
+      // paying for an answer nobody reads.
+      const last = latest.current.at(-1);
+      if (last?.content) latest.current = [...latest.current.slice(0, -1), { ...last, done: true, cut: "stopped" }];
+      save();
+      abort.current.abort();
     };
-  }, [update]);
+  }, [save, update]);
 
   /** Runs one request. False when it was stopped before anything arrived, so the question can go back in the box. */
   const run = useCallback(

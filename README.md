@@ -34,10 +34,10 @@ Ask Pip needs `ANTHROPIC_API_KEY` in `apps/web/.env.local` (see `.env.example`).
 ## Test it
 
 ```bash
-pnpm --filter @neuronaut/core test
+pnpm test
 ```
 
-The engine has 44 tests. They cover the Bayes formula against hand-worked numbers, the lesson search that grounds Ask Pip (it must find the right lesson for every idea card and for real student questions), property checks over thousands of random cases, the review schedule, streak freezes, damaged and old save files, and merging two saves.
+`pnpm test` runs everything: 72 engine tests and 22 for Ask Pip's server code (against a fake Claude, so no key is needed). The engine tests cover the Bayes formula against hand-worked numbers, the lesson search that grounds Ask Pip (it must find the right lesson for every idea card and for questions written the way students ask), property checks over thousands of random cases, the review schedule, streak freezes, damaged and old save files, and merging two saves.
 
 ## How it fits together
 
@@ -46,9 +46,22 @@ The engine has 44 tests. They cover the Bayes formula against hand-worked number
 | `packages/core` | Pure TypeScript, no browser code. Lessons (`content.ts`), answer checking (`check.ts`), XP, streaks, badges and the Leitner review scheduler (`engine.ts`), the mastery model (`mastery.ts`), and demo data built by running the real engine (`sample.ts`). |
 | `apps/web` | Next.js 16 site. Progress is saved in the browser (localStorage); there are no accounts. |
 | `apps/web/src/lib/tutor.ts` | Ask Pip: BM25 search over the lesson text, then Claude Haiku 5.5 answers from the passages it finds. |
-| `apps/web/src/components/home-v4` | The home page ("Show your work" design, spec in `DESIGN.md`): a playable lesson-1 question on a notebook sheet in the hero, the honor code, a pinned lesson walkthrough, the syllabus, Ask Pip, the review planner and the FAQ. Shared notebook pieces (sheet, highlighter, red pen, taped photo, Pip sticker) are in `components/notebook`. Styles in `src/app/home.css`. |
+| `apps/web/src/components/home-v6` | The home page: the prompt check, a playable lesson question, the syllabus with a picture per lesson, the honor code, the review week and the FAQ. Design rules are in `DESIGN.md` (v7 is newest). |
 | `apps/web/src/components/home-sky` | The previous dark home page. `content.ts` (home copy built from the course) and `home-question.tsx` (the answer card) are reused by the home page; the rest, including the React Bits Particles background by David Haz (MIT + Commons Clause), is only used by the design lab. |
+| `apps/web/src/app/train`, `packages/core/src/draw-net.ts` | The Train page: a small image model, written in TypeScript, that learns from the visitor's drawings in a Web Worker. |
 | `apps/web/planet` | The earlier "word planet" hero: Rust compiled to WebAssembly and drawn with WebGL2. It no longer appears on the home page; the code is kept in the repo. |
+
+## Lesson pictures
+
+`apps/web/scripts/art` makes the pictures with Z-Image Turbo running on a Mac. It checks free memory first and makes one picture at a time (about 3 GB at its peak). See the README there.
+
+## Check every screen size
+
+Start the site, then run this from `apps/web`. It uses one browser and reports sideways scrolling, small touch targets and console errors.
+
+```bash
+node scripts/audit-screens.mjs --base http://localhost:3220
+```
 
 ## The learning engine in one paragraph
 

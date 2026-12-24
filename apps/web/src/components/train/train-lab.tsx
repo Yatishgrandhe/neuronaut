@@ -108,7 +108,16 @@ export function TrainLab() {
       return { name: namesMatch ? l.name : NAMES[c], examples: [...own, ...fresh] };
     }));
     setUndo(null);
-    changed();
+    if (namesMatch) changed();
+    else {
+      // The labels change meaning, so a model trained on the old ones must go.
+      run.current?.cancel();
+      run.current = null;
+      setModel(null);
+      setRounds([]);
+      setBusy(false);
+      setStale(false);
+    }
     setSay(`Sample drawings are in: ${labels.map((_, c) => NAMES[c]).join(", ")}.`);
   }
   function setCount(n: number) {

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, IBM_Plex_Sans, Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
+import { IBM_Plex_Sans, Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
 import { Suspense } from "react";
 import { Header } from "@/components/header";
 import { ProgressProvider } from "@/components/progress";
@@ -17,8 +17,7 @@ import "./v6.css";
 import "./nav.css";
 import "./inner.css";
 
-// v6 (home, lessons, /styleguide, and the header and footer on every page): Source Serif 4 for the
-// wordmark and h1/h2, IBM Plex Sans for everything else. Both are variable in weight only (one small
+// Every page: Source Serif 4 for h1/h2, IBM Plex Sans for everything else. Both are variable in weight only (one small
 // file each; the serif's optical-size axis would triple its file). Their fallbacks are
 // metric-matched per weight in v6.css.
 const sourceSerif = Source_Serif_4({
@@ -36,28 +35,14 @@ const plex = IBM_Plex_Sans({
   fallback: ["Plex Sans Fallback", "Arial", "sans-serif"],
 });
 
-// The v4 notebook pages (learn, practice, review, ask, progress, about ...) keep their four faces,
-// only the weights DESIGN.md lists.
-// Schibsted Grotesk: headings. Atkinson Hyperlegible Next: everything you read or press.
-// Fallbacks: each face names a metric-matched local fallback declared in globals.css ("... Fallback").
-// next/font has no metrics for the two Atkinson faces, and its one-size fallback for Schibsted and
-// Shantell is measured at regular weight, so we size them ourselves per weight (no layout shift on swap).
+// Schibsted Grotesk 800: the wordmark only. Its metric-matched fallback is declared in globals.css.
 const schibsted = Schibsted_Grotesk({
   subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: ["800"],
   variable: "--font-schibsted",
   display: "swap",
   adjustFontFallback: false,
   fallback: ["Schibsted Fallback"],
-});
-const atkinson = Atkinson_Hyperlegible_Next({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-atkinson",
-  display: "swap",
-  adjustFontFallback: false,
-  fallback: ["Atkinson Next Fallback"],
 });
 
 // Runs before anything paints: skip the first-load screen after the first page of a visit, and mark a
@@ -82,7 +67,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sourceSerif.variable} ${plex.variable} ${schibsted.variable} ${atkinson.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sourceSerif.variable} ${plex.variable} ${schibsted.variable}`} suppressHydrationWarning>
       {/* Extensions sometimes add attributes to <body>; don't treat that as a mismatch. */}
       <body suppressHydrationWarning>
         {/* First page of a visit: the N loader on midnight for a moment, then it fades (CSS timing).

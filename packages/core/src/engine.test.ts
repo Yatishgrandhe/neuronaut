@@ -208,3 +208,10 @@ test("mastery seals: finishing their lesson earns them", () => {
   assert.ok(r.state.badges["coach-mode"]);
   assert.equal(r.state.badges["token-explorer"], undefined);
 });
+
+test("match: tiles with the same words are interchangeable, tiles with different words are not", () => {
+  const ex = allLessons.flatMap((l) => l.exercises).find((e) => e.kind === "match" && e.pairs[0][1] === e.pairs[2]?.[1]);
+  assert.ok(ex && ex.kind === "match");
+  assert.ok(checkAnswer(ex, { kind: "match", pairs: [[0, 2], [1, 1], [2, 0], [3, 3]] }));
+  assert.ok(!checkAnswer(ex, { kind: "match", pairs: [[0, 1], [1, 0], [2, 2], [3, 3]] }));
+});

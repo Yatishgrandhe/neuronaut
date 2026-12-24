@@ -10,9 +10,6 @@
    nothing reflows when the swap happens. Measured per weight in Chromium against the shipped
    files, on the course's own lesson text: width ratio of the web font to Arial (or Arial Bold, Courier New) for size-adjust; ascent
    and descent per em divided by that ratio for the overrides. layout.tsx names these families. */
-@font-face { font-family: "Atkinson Next Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"); size-adjust: 99.6%; ascent-override: 98.80%; descent-override: 31.73%; line-gap-override: 0%; }
-@font-face { font-family: "Atkinson Next Fallback"; font-weight: 500; src: local("Arial"), local("ArialMT"); size-adjust: 102.46%; ascent-override: 96.04%; descent-override: 30.84%; line-gap-override: 0%; }
-@font-face { font-family: "Atkinson Next Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 99.27%; ascent-override: 99.12%; descent-override: 31.83%; line-gap-override: 0%; }
 @font-face { font-family: "Schibsted Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 101%; ascent-override: 96.73%; descent-override: 25.54%; line-gap-override: 0%; }
 @font-face { font-family: "Schibsted Fallback"; font-weight: 800; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 102.97%; ascent-override: 94.88%; descent-override: 25.06%; line-gap-override: 0%; }
 
@@ -130,12 +127,11 @@
   --hair: 1px;
 
   /* ---- Type ----
-     Headings only: Schibsted Grotesk. Everything you read or press: Atkinson Hyperlegible Next.
-     Handwriting (notes, captions, Pip's name): Shantell Sans. Numbers: Atkinson Hyperlegible Mono.
+     Headings only: Schibsted Grotesk. Everything you read or press: IBM Plex Sans.
      --font-display is the old name app screens use for buttons, chips and labels; those are UI,
      so it points at the text face. Headings get --font-head from the h1-h4 rule below. */
   --font-head: var(--font-schibsted), sans-serif;
-  --font-text: var(--font-atkinson), sans-serif;
+  --font-text: var(--font-plex), sans-serif;
   --font-note: var(--font-text);
   --font-mono: var(--font-text);
   --font-display: var(--font-text);

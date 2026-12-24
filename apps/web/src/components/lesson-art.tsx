@@ -20,7 +20,6 @@ export function LessonArt({
   return (
     <picture className={`lesson-art ${className}`}>
       <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- already resized and encoded by scripts/art; no server work needed. */}
       <img
         src={`/art/${p.id}-960.webp`}
         srcSet={set("webp")}

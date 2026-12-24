@@ -1,4 +1,4 @@
-import type { Exercise } from "./types.ts";
+import type { Exercise, MatchExercise } from "./types.ts";
 
 /** Learner's response to an exercise, in a platform-neutral shape. */
 export type Answer =
@@ -6,6 +6,11 @@ export type Answer =
   | { kind: "truefalse"; value: boolean }
   | { kind: "order"; sequence: number[] }
   | { kind: "match"; pairs: [left: number, right: number][] };
+
+/** Is right-hand tile `r` a correct partner for left-hand tile `l`? Two tiles with the same words are interchangeable. */
+export function pairMatches(ex: MatchExercise, l: number, r: number): boolean {
+  return ex.pairs[l] !== undefined && ex.pairs[l][1] === ex.pairs[r]?.[1];
+}
 
 export function checkAnswer(ex: Exercise, a: Answer): boolean {
   switch (ex.kind) {
@@ -23,7 +28,7 @@ export function checkAnswer(ex: Exercise, a: Answer): boolean {
       return (
         a.kind === "match" &&
         a.pairs.length === ex.pairs.length &&
-        a.pairs.every(([l, r]) => l === r)
+        a.pairs.every(([l, r]) => pairMatches(ex, l, r))
       );
   }
 }

@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { seededShuffle, type Answer, type Exercise } from "@neuronaut/core";
+import { pairMatches, seededShuffle, type Answer, type Exercise } from "@neuronaut/core";
 import { RedPen } from "./notebook";
 import "../app/exercise.css";
 
-/** A key press that should pick an answer: no modifier held, and not typed into a field. */
+/** A key press that should pick an answer: no modifier held, and not typed into a field or the Ask Pip drawer. */
 const plainKey = (e: KeyboardEvent) =>
-  !(e.metaKey || e.ctrlKey || e.altKey) && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement);
+  !(e.metaKey || e.ctrlKey || e.altKey) && !(e.target instanceof Element && e.target.closest("input, textarea, select, dialog"));
 
 /** Arrow keys inside a radio group: move focus to the next answer and pick it, as native radios do. */
 function arrowPick(e: ReactKeyboardEvent<HTMLElement>) {
@@ -316,7 +316,7 @@ function Match({ ex, locked, onChange, seed }: { ex: Extract<Exercise, { kind: "
             >
               <PairNo n={pi} />
               <span className="match-text">{ex.pairs[idx][side]}</span>
-              {locked && pi >= 0 ? <TileMark right={pairs[pi][0] === pairs[pi][1]} words={[", right pair", ", wrong pair"]} /> : null}
+              {locked && pi >= 0 ? <TileMark right={pairMatches(ex, pairs[pi][0], pairs[pi][1])} words={[", right pair", ", wrong pair"]} /> : null}
             </button>
           </li>
         );

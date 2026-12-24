@@ -333,8 +333,10 @@ export function Dashboard() {
               if (!f) return;
               const text = await f.text();
               // A backup belongs to the visitor's own progress, never to the sample.
-              if (demo.on) demo.disable();
-              setMsg(importJson(text) ? "Backup imported." : "That file isn't a Neuronaut backup.");
+              const leaveSample = () => {
+                if (demo.on) demo.disable();
+              };
+              setMsg(importJson(text, leaveSample) ? "Backup imported." : "That file isn't a Neuronaut backup.");
               input.value = "";
             }}
           />

@@ -928,3 +928,5 @@ Palette, type, logo and the copy rules are unchanged. v7 wins where it differs f
 - **Touch.** Every control is at least 44px tall on a touch device (the visible shape may be smaller).
 - **Memory and battery.** Any canvas stops when it is off screen or the tab is hidden, caps its pixel
   ratio at 2, and frees its buffers and listeners on unmount. Heavy code loads only when used.
+- **Home hero.** Two columns: the promise and one orange action on the left, the prompt check on the right.
+  No goal chips. The header is `--nav-h` tall: 68px, 60px on phones.

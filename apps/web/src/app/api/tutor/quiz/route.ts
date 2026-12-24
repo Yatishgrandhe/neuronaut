@@ -1,7 +1,7 @@
 import { getLesson } from "@neuronaut/core";
 import { z } from "zod";
 import { readBody } from "../../../../lib/pip-body.ts";
-import { pipAllowed } from "../../../../lib/rate-limit.ts";
+import { pipAllowed, siteAllowed } from "../../../../lib/rate-limit.ts";
 import { tutorConfigured, tutorError, tutorQuiz } from "../../../../lib/tutor.ts";
 
 export const maxDuration = 60;
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const body = await readBody(req, Body);
   if (!body) return Response.json({ error: "That quiz request couldn't be read." }, { status: 400 });
   try {
-    const quiz = await tutorQuiz(body.lessonId, body.asked, req.signal);
+    const quiz = await tutorQuiz(body.lessonId, body.asked, req.signal, siteAllowed);
     if (!quiz) return Response.json({ error: "Pip couldn't write a good question this time." }, { status: 502 });
     return Response.json(quiz, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {

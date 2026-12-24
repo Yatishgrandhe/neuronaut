@@ -17,7 +17,7 @@ export function tutorConfigured(): boolean {
 /** One client per server instance, built on the first question. */
 let client: Anthropic | null = null;
 function getClient(): Anthropic {
-  return (client ??= new Anthropic({ maxRetries: 1, timeout: 30_000 }));
+  return (client ??= new Anthropic({ maxRetries: 1, timeout: 20_000 }));
 }
 
 /* ------------------------------------------------------------------ */
@@ -77,7 +77,7 @@ Leave out the ${NEXT_MARK} line in this mode.`,
 };
 
 /** Student text and lesson text can't close the tag they sit in. */
-const inert = (s: string) => s.replace(/<(?=\/?\s*(lesson_excerpts|student_message|excerpt)\b)/gi, "‹");
+const inert = (s: string) => s.replace(/<(?=\/?\s*(lesson_excerpts|student_message|excerpt|already_asked|lesson)\b)/gi, "‹");
 
 function userMessage(question: string, passages: readonly ScoredPassage[]): string {
   const excerpts = passages.length
@@ -298,16 +298,24 @@ export function checkQuiz(raw: unknown, random: () => number = Math.random): Pic
   return { question, options, answer: options.indexOf(correct), explanation };
 }
 
-/** One checked question on a lesson, or null when Claude couldn't write a valid one in two tries. */
-export async function tutorQuiz(lessonId: string, asked: readonly string[], signal: AbortSignal): Promise<PipQuiz | null> {
+/** Both tries together must finish well inside the route's 60 s limit. */
+const QUIZ_MS = 45_000;
+
+/**
+ * One checked question on a lesson, or null when Claude couldn't write a valid one in two tries.
+ * `mayRetry` is asked before the second try, so it counts against the spending cap like the first.
+ */
+export async function tutorQuiz(lessonId: string, asked: readonly string[], caller: AbortSignal, mayRetry: () => boolean = () => true): Promise<PipQuiz | null> {
   const lesson = getLesson(lessonId);
   if (!lesson) return null;
   const text = [
     ...lesson.cards.map((c) => `${c.title}. ${c.body}`),
     ...lesson.exercises.map((e) => `Practice: ${e.kind === "truefalse" ? `True or false: ${e.statement}` : e.prompt} ${e.explain}`),
   ].join("\n");
-  const content = `<lesson title="${lesson.title}">\n${text}\n</lesson>\n\n<already_asked>\n${asked.map((q) => `- ${inert(q)}`).join("\n") || "(none)"}\n</already_asked>`;
+  const content = `<lesson title="${lesson.title}">\n${text}\n</lesson>\n\n<already_asked>\n${asked.map((q) => `- ${inert(q.replace(/\s+/g, " "))}`).join("\n") || "(none)"}\n</already_asked>`;
+  const signal = AbortSignal.any([caller, AbortSignal.timeout(QUIZ_MS)]);
   for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0 && !mayRetry()) return null;
     const msg = await getClient().messages.create(
       {
         model: TUTOR_MODEL,

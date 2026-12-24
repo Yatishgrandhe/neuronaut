@@ -9,7 +9,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ?
 const BASE = arg("base", "http://localhost:3220");
 const OUT = path.resolve(arg("out", "screenshots/audit"));
 const FULL = process.argv.includes("--full");
-const ROUTES = arg("routes", "/,/start,/learn,/learn/foundations,/lesson/f1-what-is-ai,/practice,/practice/flashcards,/practice/match,/review,/dashboard,/ask,/about,/how-we-built-it,/design-decisions,/sources,/privacy,/copyright-checklist,/work-log,/test-out/foundations").split(",");
+const ROUTES = arg("routes", "/,/start,/learn,/learn/foundations,/lesson/f1-what-is-ai,/practice,/practice/flashcards,/practice/match,/review,/dashboard,/ask,/train,/about,/how-we-built-it,/design-decisions,/sources,/privacy,/copyright-checklist,/work-log,/test-out/foundations").split(",");
 const SIZES = arg("sizes", "320x568,360x740,390x844,844x390,768x1024,1024x768,1280x720,1440x900,1920x1080,2560x1440").split(",").map((s) => s.split("x").map(Number));
 
 await mkdir(OUT, { recursive: true });

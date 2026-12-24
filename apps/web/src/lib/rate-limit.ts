@@ -46,5 +46,10 @@ export function clientKey(req: Request): string {
  * caller uses, the site makes at most 300 calls an hour per instance.
  */
 export function pipAllowed(req: Request): boolean {
-  return rateLimit(`tutor:${clientKey(req)}`, 20, 10 * 60_000) && rateLimit("tutor:all", 300, 60 * 60_000);
+  return rateLimit(`tutor:${clientKey(req)}`, 20, 10 * 60_000) && siteAllowed();
+}
+
+/** One more call from the site-wide budget. A quiz question that must be written again takes its own slot. */
+export function siteAllowed(): boolean {
+  return rateLimit("tutor:all", 300, 60 * 60_000);
 }

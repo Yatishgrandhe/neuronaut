@@ -21,7 +21,7 @@ const PARTS: { part: string; student: string | null; ai: string | null }[] = [
   { part: "Design review", student: null, ai: "AI role-play (not real judges): Haiku agents acted as five reviewers." },
 ];
 
-const TESTS = 71;
+const TESTS = 72;
 
 export default function HowWeBuiltItPage() {
   const hasStudents = PARTS.some((p) => p.student);
@@ -72,8 +72,13 @@ export default function HowWeBuiltItPage() {
         <dd>Next.js site. It shows lessons and the dashboard and saves progress in this browser (no account).</dd>
         <dt>Ask Pip</dt>
         <dd>
-          The only part that uses a language model. A small search ranks our own lesson passages (BM25), and Claude answers from
+          The only part that sends anything to a language model. A small search ranks our own lesson passages (BM25), and Claude answers from
           them. It is told to explain, not to write graded work.
+        </dd>
+        <dt>Train</dt>
+        <dd>
+          <Link href="/train">Train</Link> runs a small image model we wrote ourselves. It learns from your drawings inside your
+          browser, in a background worker, and forgets them when you leave the page.
         </dd>
       </dl>
 
@@ -144,7 +149,7 @@ export default function HowWeBuiltItPage() {
           right answer never lowers mastery, and more days never raise it. They also cover streak freezes, review timing,
           importing damaged or old save files, merging two saves, the flashcard deck and Match rounds (every tile has
           exactly one partner), and Ask Pip&rsquo;s lesson search. Each idea card&rsquo;s
-          title must find its own lesson, and real student questions such as &ldquo;why do chatbots make up fake
+          title must find its own lesson, and questions written the way students ask, such as &ldquo;why do chatbots make up fake
           sources&rdquo; must reach the right one. That test caught a real gap: the search didn&rsquo;t know
           &ldquo;sources&rdquo; and &ldquo;source&rdquo; were the same word, so we added stemming.
         </li>
@@ -198,9 +203,9 @@ export default function HowWeBuiltItPage() {
 
       <h2 id="content">Is the content checked?</h2>
       <p>
-        Every lesson and practice question is fixed text, the same for everyone, and the team reviews all{" "}
-        {allLessons.length} lessons before submission. The only text an AI writes live is Ask Pip&rsquo;s answers. Each one is
-        labelled as AI-written, and it can be wrong.
+        Every lesson and its questions are fixed text, the same for everyone, and the team reviews all{" "}
+        {allLessons.length} lessons before submission. An AI writes live in one place only, Ask Pip: its answers and its
+        &ldquo;Quiz me&rdquo; questions. Both are labelled as AI-written, can be wrong, and never count toward progress.
       </p>
 
       <p>
