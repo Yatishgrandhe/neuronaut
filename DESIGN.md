@@ -904,3 +904,27 @@ the brief's royal-blue "selected" is now Pip orange on the warm tint.
 - Loader: the N mark with a travelling orange signal. First page of a visit shows it on midnight for one full pass (~1.9s); this costs Speed Index (home 98/97) and was chosen by the owner.
 - Setup (/start) is three steps: goal, daily pace, plan. The intro, AI-use question, reflection and warm-up quiz were removed. White page, one progress line, heading on the page with a small Pip byline, hairline cards.
 - No scrapbook props anywhere: highlighter swipes, handwritten notes, tilted stamps and taped photos, peeking Pip stickers, uppercase eyebrows, code-style type and zero-padded numbers ("01") are gone. The handwriting and mono fonts are no longer loaded. Only the nav wordmark keeps its tilted Pip.
+
+## v7: paper models, and room to use them (owner request 2026-12-24)
+
+Palette, type, logo and the copy rules are unchanged. v7 wins where it differs from v6.x.
+
+- **One picture system.** Every lesson has its own artwork: a small cut-paper model photographed on a
+  midnight table, made with an image model that runs locally on our own Mac. Midnight `#121633` ground,
+  Pip orange as the one loud colour, mist and white paper, a little gold. No people, no text in the
+  picture, no robots with faces, no glowing brains, no purple. The object is a metaphor for the lesson,
+  so it teaches something. Always drawn through `<LessonArt>` (`components/lesson-art.tsx`), 3:2.
+- **Pictures are labelled honestly.** They are AI-made, and this site teaches disclosure: `/sources` and
+  the copyright checklist name the model, its licence and the prompts, and any page that shows a large
+  one carries a short "Picture made with AI" credit.
+- **No empty rectangles.** A grey block standing in for a picture is a bug. An empty state says what
+  will be there and gives one action.
+- **Fewer boxes.** Separate with space and hairlines before reaching for another bordered card. Never a
+  card inside a card.
+- **Bands earn their height.** The midnight page header is at most about a third of a phone screen.
+- **Every screen size.** 320, 360, 390, 768, 1024, 1280, 1440, 1920 and 2560 wide, plus a phone on its side
+  (844x390). On a wide screen use the width (a second column, larger art), do not just centre a
+  phone column. Text measure stays 65ch at most. On short screens nothing sticky covers the content.
+- **Touch.** Every control is at least 44px tall on a touch device (the visible shape may be smaller).
+- **Memory and battery.** Any canvas stops when it is off screen or the tab is hidden, caps its pixel
+  ratio at 2, and frees its buffers and listeners on unmount. Heavy code loads only when used.

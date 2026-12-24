@@ -356,3 +356,7 @@ html, body { overflow-x: clip; }
 * { scrollbar-color: rgb(20 23 28 / 0.28) transparent; scrollbar-width: thin; }
 
 input, textarea, select { font-family: var(--font-text); }
+
+/* Lesson artwork (components/lesson-art.tsx): the 3:2 box is held, on midnight, before the file arrives. */
+.lesson-art { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: #121633; }
+.lesson-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
