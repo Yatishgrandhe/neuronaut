@@ -1,3 +1,4 @@
+import { preview } from "@/lib/preview";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loader } from "@/components/loader";
@@ -13,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/lesson/[lessonId]">): Promise<Metadata> {
   const l = getLesson((await params).lessonId);
-  return l ? { title: l.title, description: l.summary } : {};
+  return l ? { title: l.title, description: l.summary, ...preview(l.id, `${l.title}, a free Neuronaut lesson`) } : {};
 }
 
 export default function LessonPage({ params }: PageProps<"/lesson/[lessonId]">) {

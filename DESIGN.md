@@ -948,8 +948,9 @@ rules are unchanged. v8 wins where it differs from v7 and earlier.
   pause button. Reduced motion and Save-Data: still, and the button plays it on request.
 - **Home hero.** The paper network fills the hero. The words sit in the dark left third; below 900px they come
   first and the network stands under them. One orange button. The h1 is server text and never animates.
-  The h1 paints first; the still picture is the largest paint (measured 1.5 s on a 4x-slower phone with slow 4G,
-  0.3 s on a desktop), so it is small (under 60 KB) and fetched first.
+  The h1 paints first (0.5 s); the still picture is the largest paint (measured 0.9 s on a 4x-slower phone with
+  slow 4G, 0.25 s on a desktop). It is preloaded from `<head>` (React does not do that inside `<picture>`), and a
+  phone gets the 960 file (18 KB). The first-load screen (v6.5, owner's choice) still covers the first page of a visit.
 - **The scroll film** (`home-v6/film.tsx`, `film-engine.ts`). The one place where scrolling plays something. It
   moves only as fast as the visitor scrolls and never takes the scroll over. Five captions, Back / Next, a
   skip link. The server HTML is five pictures with words, and stays that way without JavaScript, under
@@ -960,3 +961,27 @@ rules are unchanged. v8 wins where it differs from v7 and earlier.
 - **Sections rise into view** by 36px with a fade, in CSS scroll timelines. Never the hero, never under reduced motion.
 - **Allowed by this section**, though earlier lists ban them: looping motion, scroll-linked motion and mask
   fades at the edge of a render. Everything else in BANNED stands, including gradients as decoration.
+
+## v8.1: finishing pass (owner request 2026-12-27)
+
+Same look as v8. These rules replace every earlier number for the same thing.
+
+- **One column.** `--site-w` (1200, then 80vw up to 1840 past a 1500px screen) with `--v6-gutter` (24 / 48) is the
+  only page width. Header, page and footer share both edges at every size. No page sets its own max-width.
+- **Type: four text sizes and a page title.** `--v6-small` 15, `--v6-body` 17 to 18, `--v6-h3` 20 to 24, `--v6-h2`
+  26 to 36, and one `--v6-h1` 36 to 64 per page. The home page scales the same names up. Nothing on the site is
+  under 15px. Exceptions: the wordmark, a lesson's h1 (fits its split pane), the type specimens on About.
+- **Space: 8px grid, 4px half step.** Steps that open up with the screen are `--sp-s` to `--sp-2xl`. Off the grid on
+  purpose: 1 to 3px optical nudges, and the few gaps sized to the height of the screen (`svh`).
+- **One loud thing.** The h1 is the largest text on its page. At the top of a page the header's button is an outline;
+  the page's own button is the one orange one.
+- **One lamp.** Up and to the left, as in the renders. Shadows are `--v6-shade-1` (a control) and `--v6-shade-2` (a
+  loose sheet): down and right, midnight-tinted, never black. No glows.
+- **Layered paper, never glass.** The header capsule is solid. Page bands end in the edges of two sheets; a card deck
+  uses `--v6-ply`. Nowhere else: it marks a real stack or the page itself, it is not decoration.
+- **Greys.** Ink and `--v6-muted` on white; `--v6-on-dark`, `-2` and `-muted` on midnight. No others for text.
+- **Edges of a render** fade at the top and the bottom, so no picture on midnight shows its frame.
+- **Quotes** that start a line hang their opening mark. **Code** uses the device's code face, whose zero is marked.
+- **Link previews.** Every page has a title and a description; the picture comes from `lib/preview.ts`, drawn by
+  `scripts/make-og.mjs` (run it again when a lesson's title or picture changes).
+- **Errors** say what went wrong and what to do next.

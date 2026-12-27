@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "You're asking fast! Take a short break and try again in a few minutes." }, { status: 429 });
   }
   const body = await readBody(req, Body);
-  if (!body) return Response.json({ error: "That quiz request couldn't be read." }, { status: 400 });
+  if (!body) return Response.json({ error: "Pip couldn't tell which lesson to quiz you on. Pick a lesson and try again." }, { status: 400 });
   try {
     const quiz = await tutorQuiz(body.lessonId, body.asked, req.signal, siteAllowed);
     if (!quiz) return Response.json({ error: "Pip couldn't write a good question this time." }, { status: 502 });

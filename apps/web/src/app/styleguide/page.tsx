@@ -107,7 +107,7 @@ export default function StyleGuide() {
 
       <section className="w6 sg-sec" aria-labelledby="sg-space">
         <h2 id="sg-space">Spacing</h2>
-        <p className="t6-lead">An 8px base and only these steps. Sections: 128 desktop, 80 tablet, 64 phone. Page width 1200, gutters 48 / 24.</p>
+        <p className="t6-lead">An 8px base and only these steps. Sections: 128 desktop, 80 tablet, 64 phone. Page width 1200, growing past a 1500px screen, gutters 48 / 24.</p>
         <ul className="sg-space">
           {SPACE.map((s) => (
             <li key={s}>
@@ -123,7 +123,7 @@ export default function StyleGuide() {
         <ul className="sg-shapes">
           <li className="card6">
             <strong>Card</strong>
-            <span className="t6-small">Radius 16, a 1px hairline, about 20px of padding. Try space and a hairline before a card, and never put a card inside a card.</span>
+            <span className="t6-small">Radius 16, a 1px hairline, 16 to 24px of padding. Try space and a hairline before a card, and never put a card inside a card.</span>
           </li>
           <li className="card6 sg-elevation">
             <strong>Elevation</strong>

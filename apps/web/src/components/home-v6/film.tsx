@@ -184,7 +184,7 @@ export function Film() {
       <div className="w6 fm-end">
         <p className="fm-point">It predicts likely text. On its own, it doesn&rsquo;t check whether that text is true.</p>
         <Link href="/lesson/f3-how-llms-work" className="hc7-cta">
-          Read the lesson: how chatbots work
+          Read how chatbots work
         </Link>
         <p className="ai-cred">
           3D film we built in Blender, with AI-assisted scene code. <Link href="/sources#src-assets">How we made it</Link>

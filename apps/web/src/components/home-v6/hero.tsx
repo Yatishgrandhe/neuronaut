@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { preload } from "react-dom";
 import { countWord, courseStats } from "../home-sky/content";
 import { LoopVideo } from "../loop-video";
 import { StartCta } from "../onboarding/start-cta";
 import { HeroLead } from "./hero-lead";
 
 const set = (ext: string) => [960, 1440, 1920].map((w) => `/hero/network-${w}.${ext} ${w}w`).join(", ");
+
+// On a phone the scene is cropped and soft-lit: the 960 file is sharp enough and lands sooner.
+const SIZES = "(max-width: 899px) 340px, 100vw";
 
 /**
  * The hero (DESIGN.md v8): a promise, one orange button, and a small image model built out of card. A
@@ -14,15 +18,17 @@ const set = (ext: string) => [960, 1440, 1920].map((w) => `/hero/network-${w}.${
  * headline is plain server text and nothing about it animates.
  */
 export function Hero() {
+  // React does not preload a picture inside <picture>, so it is asked for here, ahead of the styles.
+  preload("/hero/network-1440.avif", { as: "image", type: "image/avif", imageSrcSet: set("avif"), imageSizes: SIZES, fetchPriority: "high" });
   return (
     <section className="h6-hero" aria-labelledby="hero-h">
       <div className="h6-shot">
         <picture>
-          <source type="image/avif" srcSet={set("avif")} sizes="(max-width: 899px) 480px, 100vw" />
+          <source type="image/avif" srcSet={set("avif")} sizes={SIZES} />
           <img
             src="/hero/network-1440.webp"
             srcSet={set("webp")}
-            sizes="(max-width: 899px) 480px, 100vw"
+            sizes={SIZES}
             width={1920}
             height={1080}
             alt="A small neural network made of paper: a card with an orange leaf on the left, twelve white discs joined by strips, and three answer cards on the right."

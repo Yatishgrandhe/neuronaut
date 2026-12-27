@@ -334,4 +334,12 @@ export const WORK_LOG: LogEntry[] = [
     minutes: null,
     ai: "AI-assisted (Claude Code): scenes, page code and captions written, rendered and tested by Claude agents from the owner's request.",
   },
+  {
+    date: "2026-12-27",
+    task: "Finishing pass: one column, one type scale, one light",
+    detail: "Every page, the header and the footer now share the same left and right edge; before, the header and the page were up to 240 pixels apart on wide screens. Text uses four main sizes plus the page title, and spacing sits on an 8-pixel grid with a 4-pixel half step. One orange button at the top of a page: the header's copy waits as an outline until you scroll. Shadows fall down and to the right, tinted midnight, like the light in the 3D pictures. The frosted-glass header became solid paper, and page bands show the edges of stacked sheets. Link previews drawn for the home page, the units and the lessons. Error messages say what went wrong. The home picture is asked for earlier and is smaller on a phone: on a slowed-down test phone it appears after about 0.9 seconds, from 1.5.",
+    who: null,
+    minutes: null,
+    ai: "AI-assisted (Claude Code): audited, changed and tested by a Claude agent from the owner's request.",
+  },
 ];

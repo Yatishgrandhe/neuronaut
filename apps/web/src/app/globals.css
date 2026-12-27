@@ -97,7 +97,7 @@
   --night: var(--ink);
   --night-2: #1f242c;
   --on-night: var(--paper);
-  --on-night-2: #c3c9d2;     /* 10.8:1 on ink */
+  --on-night-2: var(--v6-on-dark-2);
 
   --link: var(--ballpoint);
   --blue: var(--accent);
@@ -141,7 +141,7 @@
   /* Spacing: 4px base */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
   --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px;
-  --pad: clamp(20px, 5vw, 40px);
+  --pad: var(--v6-gutter);
   --sec-pad: clamp(64px, 9vw, 128px);
   --head-gap: clamp(28px, 4vw, 48px);
   --nav-h: 64px;
@@ -201,7 +201,7 @@ body {
   background-size: 100% var(--ruled-gap);
   color: var(--ink);
   font-family: var(--font-text);
-  font-size: clamp(16px, 0.2vw + 15.3px, 17px);
+  font-size: var(--v6-body);
   line-height: 1.6;
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
@@ -237,11 +237,13 @@ p { margin: 0; text-wrap: pretty; }
 button { font: inherit; color: inherit; letter-spacing: inherit; }
 /* Numbers: tabular figures in the text face. The mono face is for single keys and codes (.mono). */
 .num { font-variant-numeric: tabular-nums; }
+/* Code is set in the device's own code face: its zero has a slash or a dot, so it is never read as an O. */
+code, kbd, samp { font-family: var(--v6-mono); font-size: 0.9375em; }
 .mono { font-family: var(--font-mono); }
 html, body { overflow-x: clip; }
 #main { overflow-x: clip; }
 
-.wrap { width: 100%; max-width: calc(1240px + 2 * var(--pad)); margin-inline: auto; padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); }
+.wrap { width: 100%; max-width: calc(var(--site-w) + 2 * var(--pad)); margin-inline: auto; padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); }
 .wrap-narrow { width: min(680px, 100% - 40px); margin-inline: auto; }
 .skip { position: absolute; left: 16px; top: -64px; z-index: 300; background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: var(--r-btn); font: 700 16px var(--font-text); }
 .skip:focus { top: 12px; }
@@ -250,15 +252,15 @@ html, body { overflow-x: clip; }
 /* Type scale (DESIGN.md). Measures are in em, not ch: 1ch is the width of "0" in whichever font is
    showing, so a ch measure changes (and text rewraps) when the web font replaces the fallback.
    One ch of Atkinson is 0.648em, so 68ch = 44.1em and 60ch = 38.9em. */
-.t-display { font-family: var(--font-head); font-size: clamp(2.75rem, 1.6rem + 5vw, 5.5rem); font-weight: 800; letter-spacing: -0.02em; line-height: 0.98; }
-.t-h2, .section-h { font-family: var(--font-head); font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem); font-weight: 800; letter-spacing: -0.015em; line-height: 1.05; max-width: 14.1em; }
-.t-h3 { font-family: var(--font-head); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
-.t-lead, .lede, .section-sub { font-size: 1.25rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; color: var(--graphite); max-width: 38.9em; }
-.t-body { font-size: 1.125rem; line-height: 1.6; max-width: 44.1em; }
-.t-small { font-size: 0.9375rem; line-height: 1.5; }
-.t-caption { font-size: 0.9375rem; font-weight: 500; line-height: 1.5; color: var(--graphite); }
+.t-display { font-family: var(--font-head); font-size: var(--v6-h1); font-weight: 800; letter-spacing: -0.02em; line-height: 0.98; }
+.t-h2, .section-h { font-family: var(--font-head); font-size: var(--v6-h2); font-weight: 800; letter-spacing: -0.015em; line-height: 1.05; max-width: 14.1em; }
+.t-h3 { font-family: var(--font-head); font-size: var(--v6-h3); font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.t-lead, .lede, .section-sub { font-size: var(--v6-h3); font-weight: 400; line-height: 1.5; letter-spacing: 0; color: var(--graphite); max-width: 38.9em; }
+.t-body { font-size: var(--v6-body); line-height: 1.6; max-width: 44.1em; }
+.t-small { font-size: var(--v6-small); line-height: 1.5; }
+.t-caption { font-size: var(--v6-small); font-weight: 500; line-height: 1.5; color: var(--graphite); }
 /* Handwriting: notes, captions, Pip's name. Never body copy, never buttons. */
-.note { font-family: var(--font-note); font-weight: 500; font-size: 1.125rem; line-height: 1.25; color: var(--redpen); }
+.note { font-family: var(--font-note); font-weight: 500; font-size: var(--v6-body); line-height: 1.25; color: var(--redpen); }
 
 /* ----- Sheet -----
    White notebook paper: 24px quad rule and a red margin line. Only for the few surfaces the spec
@@ -303,10 +305,10 @@ html, body { overflow-x: clip; }
 .btn {
   --b: var(--pip); --f: var(--ink); --e: var(--ink); --lip: 4px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 48px; padding: 12px 22px;
+  min-height: 48px; padding: 12px 24px;
   border: 2px solid var(--ink); border-radius: var(--r-btn);
   background: var(--b); color: var(--f);
-  font: 700 1.0625rem/1.2 var(--font-text); letter-spacing: 0;
+  font: 700 var(--v6-body)/1.2 var(--font-text); letter-spacing: 0;
   text-decoration: none; white-space: nowrap; cursor: pointer;
   box-shadow: 0 var(--lip) 0 var(--e);
   transition: transform var(--dur-1) ease-out, box-shadow var(--dur-1) ease-out, background-color var(--dur-2) ease-out;
@@ -332,8 +334,8 @@ html, body { overflow-x: clip; }
   border-color: var(--line-strong);
   cursor: not-allowed; opacity: 1; transform: none; box-shadow: 0 var(--lip) 0 var(--e);
 }
-.btn-sm { min-height: 44px; padding: 8px 16px; font-size: 1rem; --lip: 3px; }
-.btn-lg { min-height: 54px; padding: 14px 22px; }
+.btn-sm { min-height: 44px; padding: 8px 16px; font-size: var(--v6-body); --lip: 3px; }
+.btn-lg { min-height: 54px; padding: 16px 24px; }
 .btn-block { width: 100%; }
 /* Text link styled as an action: ballpoint, underlined, no trailing arrow. */
 .btn-secondary, .chev-link {
@@ -367,4 +369,4 @@ input, textarea, select { font-family: var(--font-text); }
 .loop-b:focus-visible { outline: 3px solid #8fa0ff; outline-offset: -3px; border-radius: 50%; }
 .loop-b svg { position: relative; width: 18px; height: 18px; fill: currentColor; }
 /* Thumbnail-sized on a phone: a moving picture would be mostly pause button, so it stays still. */
-@media (max-width: 599px) { :is(.lnext-art, .flow-art) :is(.loop-v, .loop-b) { display: none; } }
+@media (max-width: 599px), (max-height: 480px) { :is(.lnext-art, .flow-art) :is(.loop-v, .loop-b) { display: none; } }

@@ -19,7 +19,7 @@
 .runner-body[data-verdict] .order-bank li:has([data-used="true"]) { display: none; }
 /* Narrow phones: the pair number and the mark sit above the words, so no word is squeezed into a column of letters. */
 @media (max-width: 479px) {
-  .match-tile.tile { flex-wrap: wrap; align-content: center; justify-content: space-between; gap: 6px; }
+  .match-tile.tile { flex-wrap: wrap; align-content: center; justify-content: space-between; gap: 8px; }
   .match-text { flex: 1 0 100%; order: 3; }
 }
 @media (hover: none) { .tile, .option { min-height: 52px; } }

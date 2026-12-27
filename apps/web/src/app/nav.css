@@ -23,18 +23,18 @@
 body .hd .hd-row.w6 {
   grid-template-columns: auto 1fr auto;
   gap: 16px;
-  --bar: calc(var(--site-w) + 48px); /* lines up with the page column (24px of padding a side) */
-  --in: calc(var(--hd-p) * ((min(100cqw, var(--bar)) - 1000px) / 2 + 8px));
+  --bar: calc(var(--site-w) + 2 * var(--v6-gutter)); /* lines up with the page column */
+  --in: calc(var(--hd-p) * ((min(100cqw, var(--bar)) - 1120px) / 2 + 8px));
   max-width: var(--bar);
   margin-inline: auto;
-  padding-inline: max(24px, env(safe-area-inset-left)) max(24px, env(safe-area-inset-right));
+  padding-inline: max(var(--v6-gutter), env(safe-area-inset-left)) max(var(--v6-gutter), env(safe-area-inset-right));
 }
 
 /* ---------- Capsule: the layer behind the bar ----------
-   Inset, radius, fill, blur, border and shadow all follow --hd-p. It is absolutely placed, so moving it
+   Inset, radius, fill, border and shadow all follow --hd-p. It is absolutely placed, so moving it
    repaints the header only. At --hd-p 0 it is invisible and the bar is a plain transparent strip. */
 .hd .hd-shell {
-  --x: calc(var(--hd-p) * max(12px, (100cqw - 1000px) / 2));
+  --x: calc(var(--hd-p) * max(12px, (100cqw - 1120px) / 2));
   --y: calc(var(--hd-p) * 8px);
   position: absolute;
   z-index: -1;
@@ -45,11 +45,9 @@ body .hd .hd-row.w6 {
   height: calc(100% - 2 * var(--y));
   translate: var(--x) var(--y);
   border-radius: calc(var(--hd-p) * 999px);
-  background: rgb(255 255 255 / calc(0.78 * var(--hd-p)));
-  -webkit-backdrop-filter: saturate(calc(100% + var(--hd-p) * 80%)) blur(calc(var(--hd-p) * 18px));
-  backdrop-filter: saturate(calc(100% + var(--hd-p) * 80%)) blur(calc(var(--hd-p) * 18px));
+  background: rgb(255 255 255 / var(--hd-p)); /* a strip of paper, not frosted glass */
   border: 1px solid rgb(20 23 28 / calc(0.08 * var(--hd-p)));
-  box-shadow: 0 8px 32px rgb(18 22 51 / calc(0.10 * var(--hd-p)));
+  box-shadow: 4px 8px 24px -4px rgb(18 22 51 / calc(0.18 * var(--hd-p)));
   pointer-events: none;
 }
 
@@ -75,15 +73,15 @@ body .hd .hd-row.w6 {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   box-sizing: border-box;
   height: 36px;
   min-height: 36px;
-  padding: 0 11px;
+  padding: 0 8px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
-  font: 500 0.875rem/1 var(--v6-sans);
+  font: 500 var(--v6-small)/1 var(--v6-sans);
   color: var(--v6-muted);
   text-decoration: none;
   transition: color var(--v6-dur) ease-out, background-color var(--v6-dur) ease-out;
@@ -146,11 +144,11 @@ body .hd .hd-row.w6 {
   justify-content: center;
   box-sizing: border-box;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 12px;
   border: 0;
   background: none;
   color: var(--v6-muted);
-  font: 500 0.875rem/1 var(--v6-sans);
+  font: 500 var(--v6-small)/1 var(--v6-sans);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -182,12 +180,12 @@ body .hd .hd-row.w6 {
   padding: 0 16px;
   border: 0;
   border-radius: 999px;
-  background: #ff5a1f;
+  background: var(--v6-pip);
   color: #14171c;
-  font: 600 0.875rem/1 var(--v6-sans);
+  font: 600 var(--v6-small)/1 var(--v6-sans);
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 1px 2px rgb(18 22 51 / 0.12);
+  box-shadow: var(--v6-shade-1);
   transition: background 150ms, transform 150ms;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
@@ -198,9 +196,9 @@ body .hd .hd-row.w6 {
 }
 .hd .hd-cta:not([aria-disabled="true"]):active,
 .hd-sheet .hd-cta:not([aria-disabled="true"]):active {
-  background: #ff5a1f;
+  background: var(--v6-pip);
   transform: scale(0.97);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(18 22 51 / 0.12);
+  box-shadow: var(--v6-shade-1);
 }
 
 /* Menu button: only shown below 1200px. */
@@ -210,7 +208,7 @@ body .hd .hd-row.w6 {
 
 /* ---------- Breakpoint: below 1200px ---------- */
 @media (max-width: 1199px) {
-  /* Below the desktop bar the row fills the capsule instead of sitting in a 1000px box. */
+  /* Below the desktop bar the row fills the capsule instead of sitting in a 1120px box. */
   body .hd .hd-row.w6 {
     grid-template-columns: auto 1fr auto;
     max-width: none;
@@ -247,10 +245,10 @@ body .hd .hd-row.w6 {
   .hd .hd-cta {
     min-width: 0;
     padding: 0 12px;
-    font-size: 0.8125rem;
+    font-size: var(--v6-small);
   }
   .hd .hd-menu {
-    margin-right: -6px;
+    margin-right: -8px;
   }
 }
 
@@ -266,10 +264,10 @@ body .hd .hd-row.w6 {
   .hd .hd-cta::before { content: ""; position: absolute; inset: -4px 0; }
 }
 
-/* Home, at the top: the hero holds the one orange button, so the bar's copy waits as an outline until
+/* At the top of a page: the page holds the one orange button, so the bar's copy waits as an outline until
    the page has moved (header.tsx sets data-moved). */
-body:has(.h6-hero) .hd:not([data-moved]) .hd-cta { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); }
-body:has(.h6-hero) .hd:not([data-moved]) .hd-cta:hover { background: rgb(255 255 255 / 0.1); }
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd:not([data-moved]) .hd-cta { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); }
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd:not([data-moved]) .hd-cta:hover { background: rgb(255 255 255 / 0.1); }
 
 /* ---------- Mobile sheet ---------- */
 .hd-sheet {
@@ -279,9 +277,9 @@ body:has(.h6-hero) .hd:not([data-moved]) .hd-cta:hover { background: rgb(255 255
 .hd-sheet .hd-sheet-link {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 52px;
-  font: 500 1.25rem/1.2 var(--v6-sans);
+  font: 500 var(--v6-h3)/1.2 var(--v6-sans);
   color: var(--v6-ink);
   text-decoration: none;
 }
@@ -310,7 +308,7 @@ body:has(.h6-hero) .hd:not([data-moved]) .hd-cta:hover { background: rgb(255 255
   border-radius: 999px;
   background: #fff;
   color: var(--v6-ink);
-  font: 600 0.9375rem/1 var(--v6-sans);
+  font: 600 var(--v6-small)/1 var(--v6-sans);
   text-decoration: none;
   cursor: pointer;
 }
@@ -329,7 +327,7 @@ body:has(.h6-hero) .hd:not([data-moved]) .hd-cta:hover { background: rgb(255 255
   min-height: 52px;
   justify-content: center;
   border-radius: 999px;
-  font-size: 1rem;
+  font-size: var(--v6-body);
 }
 
 /* ---------- Reduced motion ----------
@@ -348,20 +346,20 @@ body:has(.h6-hero) .hd:not([data-moved]) .hd-cta:hover { background: rgb(255 255
 
 /* ---------- Over a dark band: the home hero and every page's header band (v6.2, v6.3) ----------
    The home hero is a midnight scene that runs up under the bar, so on that page the bar is midnight at
-   the top (fading out as it becomes a capsule), its text is light, and the capsule is dark frosted glass.
+   the top (fading out as it becomes a capsule), its text is light, and the capsule is midnight paper.
    The mobile sheet is unchanged (solid white, ink text). */
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd {
   background: rgb(18 22 51 / calc(1 - var(--hd-p)));
   color: var(--v6-on-dark);
 }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-shell {
-  background: rgb(29 34 80 / calc(0.94 * var(--hd-p)));
+  background: rgb(29 34 80 / var(--hd-p));
   border-color: rgb(255 255 255 / calc(0.12 * var(--hd-p)));
-  box-shadow: 0 8px 32px rgb(0 0 0 / calc(0.35 * var(--hd-p)));
+  box-shadow: 4px 8px 24px -4px rgb(10 14 38 / calc(0.6 * var(--hd-p)));
 }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-brand .wordmark-text { color: #fff; }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link,
-body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-plan { color: rgb(244 246 250 / 0.74); }
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-plan { color: var(--v6-on-dark-2); }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link[aria-current="page"] { color: #fff; }
 @media (hover: hover) {
   body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link:hover { color: #fff; background: rgb(255 255 255 / 0.08); }
@@ -372,8 +370,3 @@ body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link:focus-visible,
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-plan:focus-visible { outline-color: var(--v6-accent-on-dark); }
 
-/* Inner pages open with a band that starts at the midnight gradient's lighter end, so the bar starts
-   there too and the two read as one surface. The home hero is flat midnight and keeps the rule above. */
-body:has(:is(.page-head, .doc-head, .about-hero, .study-head, .module-hero)):not(:has(.h6-hero)) .hd {
-  background: rgb(29 34 77 / calc(1 - var(--hd-p)));
-}

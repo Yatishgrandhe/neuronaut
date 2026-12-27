@@ -2,6 +2,8 @@ import Link from "next/link";
 import { StudyArt } from "@/components/study-art";
 import "./study.css";
 
+export const metadata = { title: "Page not found" };
+
 /** Any address that is not a page: a bridge that stops halfway, and the ways back in. */
 export default function NotFound() {
   return (

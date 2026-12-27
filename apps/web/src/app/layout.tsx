@@ -8,6 +8,7 @@ import { Loader } from "@/components/loader";
 import { FooterGate } from "@/components/footer-gate";
 import { PageEnd } from "@/components/page-end";
 import { SiteFooter } from "@/components/site-footer";
+import { preview } from "@/lib/preview";
 import "./globals.css";
 import "./site.css";
 import "./chrome.css";
@@ -49,6 +50,7 @@ const schibsted = Schibsted_Grotesk({
 const BOOT_SCRIPT = `try{var d=document.documentElement;sessionStorage.getItem("neuronaut.boot")?d.setAttribute("data-boot","skip"):sessionStorage.setItem("neuronaut.boot","1");localStorage.getItem("neuronaut.ai-consent")==="yes"&&d.setAttribute("data-pip-ok","")}catch(e){}`;
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://neuronaut-six.vercel.app"),
   title: {
     default: "Neuronaut: use AI well, and stay honest about it",
     template: "%s · Neuronaut",
@@ -56,10 +58,11 @@ export const metadata: Metadata = {
   description:
     "Free five-minute lessons for high schoolers: how AI works, how to prompt it, and how to use it for school without cheating. No account needed.",
   applicationName: "Neuronaut",
+  ...preview("home", "Neuronaut: how AI works, and how to use it without cheating. Beside it, a small neural network made of paper."),
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f7fa",
+  themeColor: "#121633",
   colorScheme: "light",
   viewportFit: "cover",
 };

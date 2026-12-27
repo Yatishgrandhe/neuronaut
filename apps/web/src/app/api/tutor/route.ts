@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "You're asking fast! Take a short break and try again in a few minutes." }, { status: 429 });
   }
   const body = await readBody(req, Body);
-  if (!body) return Response.json({ error: "That message couldn't be read." }, { status: 400 });
+  if (!body) return Response.json({ error: "That message was too long or arrived damaged. Shorten it and send it again." }, { status: 400 });
 
   // Aborted when the visitor disconnects (req.signal) or their browser stops reading (cancel).
   const gone = new AbortController();

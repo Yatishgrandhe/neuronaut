@@ -4,8 +4,8 @@
 
 .ob, body:has(.ob) { background: #fff; }
 .ob { min-height: calc(100svh - var(--nav-h)); }
-.ob-wrap { width: min(100% - 40px, 46rem); margin-inline: auto; }
-.setup-header .setup-skip { font-size: 1rem; font-weight: 600; }
+.ob-wrap { width: min(100% - 2 * var(--pad), 46rem); margin-inline: auto; }
+.setup-header .setup-skip { color: var(--v6-ink); text-decoration-color: var(--v6-edge); font-size: var(--v6-body); font-weight: 600; }
 
 /* Before hydration the server HTML holds both screens; the inline script in the page has already
    marked a returning visitor, so the right one is the only one ever painted. */
@@ -18,28 +18,28 @@ html:not([data-ob="done"]) .ob[data-pre] .ob-set { display: none; }
 
 /* ----- Progress ----- */
 .ob-top { padding-top: 12px; }
-.ob-prog-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font: 500 0.875rem/1.3 var(--v6-sans); color: var(--v6-muted); }
+.ob-prog-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font: 500 var(--v6-small)/1.3 var(--v6-sans); color: var(--v6-muted); }
 .ob-prog-step { color: var(--v6-ink); font-weight: 600; }
 .ob-prog { height: 4px; border-radius: 999px; background: var(--v6-sand); overflow: hidden; }
 .ob-prog > span { display: block; height: 100%; border-radius: inherit; background: var(--v6-pip); transform-origin: left; transition: transform 360ms var(--ease); }
 
 /* ----- The step ----- */
-.ob-body { padding: clamp(18px, 3.4svh, 48px) 0 24px; }
+.ob-body { padding: clamp(16px, 3.4svh, 48px) 0 24px; }
 /* Later steps slide up 8px as they arrive. Step 1 is server HTML and never animates, so the
    heading paints at once. */
 @keyframes ob-in { from { opacity: 0.4; transform: translateY(8px); } }
 .ob-body[data-step]:not([data-step="0"]) { animation: ob-in 220ms var(--ease) backwards; }
 .ob-head { display: grid; gap: 8px; }
-.ob-h { font: 500 clamp(1.625rem, 1.1rem + 2.4vw, 3.25rem)/1.1 var(--v6-serif); letter-spacing: -0.02em; color: var(--v6-ink); scroll-margin-top: calc(var(--nav-h) + 16px); }
+.ob-h { font: 500 var(--v6-h1)/1.1 var(--v6-serif); letter-spacing: -0.02em; color: var(--v6-ink); scroll-margin-top: calc(var(--nav-h) + 16px); }
 .ob-h:focus { outline: none; }
 .ob-h:focus-visible { outline: 3px solid var(--v5-cobalt); outline-offset: 6px; border-radius: 6px; }
-.ob-say { display: flex; align-items: center; gap: 10px; margin: 0; font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem); line-height: 1.4; color: var(--v6-muted); }
+.ob-say { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--v6-body); line-height: 1.4; color: var(--v6-muted); }
 .ob-say-pip { flex: none; display: grid; place-items: center; width: 32px; height: 32px; line-height: 0; }
 
 /* ----- Answers: icon, short label, a line of detail, over native radios. Chosen = ink edge, tint and a tick ----- */
 .ob-choices { display: grid; gap: 8px; margin-top: 16px; }
 .ob-choice {
-  position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 44px 8px 10px;
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 44px 8px 12px;
   border-radius: 14px; background: #fff; cursor: pointer; box-shadow: inset 0 0 0 1px var(--v6-edge);
   transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
   -webkit-tap-highlight-color: transparent;
@@ -50,8 +50,8 @@ html:not([data-ob="done"]) .ob[data-pre] .ob-set { display: none; }
 @media (hover: hover) and (pointer: fine) { .ob-choice:not([data-on]):hover { box-shadow: inset 0 0 0 1px var(--v6-ink); background: rgb(20 23 28 / 0.02); } }
 .ob-choice[data-on] { background: var(--v6-tint); box-shadow: inset 0 0 0 2px var(--v6-ink); }
 .ob-choice-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; }
-.ob-choice-label { display: block; font: 600 1.0625rem/1.25 var(--v6-sans); }
-.ob-choice-detail { display: block; margin-top: 2px; font-size: 0.9375rem; line-height: 1.35; color: var(--v6-muted); }
+.ob-choice-label { display: block; font: 600 var(--v6-body)/1.25 var(--v6-sans); }
+.ob-choice-detail { display: block; margin-top: 2px; font-size: var(--v6-small); line-height: 1.35; color: var(--v6-muted); }
 /* An empty ring until it is chosen, then a filled tick: it reads as "pick one" before any tap. */
 .ob-choice-check { position: absolute; top: 50%; right: 12px; width: 22px; height: 22px; translate: 0 -50%; }
 .ob-choice-check circle { fill: #fff; stroke: var(--v6-edge); stroke-width: 1.5; r: 11px; }
@@ -61,66 +61,66 @@ html:not([data-ob="done"]) .ob[data-pre] .ob-set { display: none; }
 @media (min-width: 640px) { .ob-choices[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 640px) and (min-height: 600px) {
   .ob-choices { gap: 12px; margin-top: 28px; }
-  .ob-choice { min-height: 84px; padding: 16px 52px 16px 18px; gap: 16px; }
+  .ob-choice { min-height: 84px; padding: 16px 52px 16px 16px; gap: 16px; }
   .ob-choice-check { right: 18px; }
 }
 @media (min-width: 640px) and (min-height: 700px) {
-  .ob-choices[data-n="4"] .ob-choice { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: clamp(148px, 22svh, 240px); padding: 18px; }
+  .ob-choices[data-n="4"] .ob-choice { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: clamp(148px, 22svh, 240px); padding: 16px; }
   .ob-choices[data-n="4"] .ob-choice-check { top: 20px; right: 18px; translate: none; }
   .ob-choices[data-n="4"] .ob-choice-icon svg { width: 40px; height: 40px; }
 }
 
 /* ----- The plan ----- */
-.ob-summary { margin-top: 16px; max-width: 36em; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem); line-height: 1.5; color: var(--v6-ink); }
+.ob-summary { margin-top: 16px; max-width: 36em; font-size: var(--v6-body); line-height: 1.5; color: var(--v6-ink); }
 .ob-recs { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--v6-line-2); }
-.ob-rec { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--v6-line-2); }
+.ob-rec { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--v6-line-2); }
 .ob-rec-art .lesson-art { border-radius: 6px; }
-.ob-rec-t { font: 600 1.0625rem/1.3 var(--v6-sans); color: var(--v6-ink); }
-.ob-rec-min { font-size: 0.9375rem; color: var(--v6-muted); white-space: nowrap; }
-.ob-aside { max-width: 38em; margin-top: 12px; font-size: 1rem; line-height: 1.5; color: var(--v6-muted); }
+.ob-rec-t { font: 600 var(--v6-body)/1.3 var(--v6-sans); color: var(--v6-ink); }
+.ob-rec-min { font-size: var(--v6-small); color: var(--v6-muted); white-space: nowrap; }
+.ob-aside { max-width: 38em; margin-top: 12px; font-size: var(--v6-body); line-height: 1.5; color: var(--v6-muted); }
 .ob-all { display: inline-flex; align-items: center; min-height: 44px; }
 @media (min-width: 640px) and (min-height: 700px) { .ob-rec { grid-template-columns: 112px minmax(0, 1fr) auto; gap: 20px; } }
 
 /* ----- Action bar: Back as a text link, one primary button ----- */
-.ob-foot { position: sticky; bottom: 0; z-index: 40; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--v6-line-2); }
+.ob-foot { position: sticky; bottom: 0; z-index: 40; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--v6-line-2); }
 .ob-foot-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
 .ob-back { grid-column: 1; min-width: 44px; min-height: 44px; font-weight: 600; }
-.ob-hint { grid-column: 2; text-align: right; font-size: 0.9375rem; line-height: 1.4; color: var(--v6-muted); }
-.v5 .ob-cta { grid-column: 3; min-width: 10rem; min-height: 52px; padding-block: 10px; }
+.ob-hint { grid-column: 2; text-align: right; font-size: var(--v6-small); line-height: 1.4; color: var(--v6-muted); }
+.v5 .ob-cta { grid-column: 3; min-width: 10rem; min-height: 52px; padding-block: 12px; }
 @media (max-width: 479px) {
   .ob-foot-row { gap: 12px; }
-  .ob-hint { text-align: left; font-size: 0.875rem; }
-  .v5 .ob-cta { padding-inline: 20px; font-size: 1.0625rem; }
+  .ob-hint { text-align: left; font-size: var(--v6-small); }
+  .v5 .ob-cta { padding-inline: 20px; font-size: var(--v6-body); }
 }
 @media (max-width: 479px) { .ob-foot-row:has(.ob-back) .ob-hint { display: none; } }
 /* A phone on its side: everything a step tighter, so the answers are on the first screen. */
 @media (max-height: 480px) {
   .ob-top { padding-top: 4px; }
-  .ob-body { padding: 10px 0 16px; }
+  .ob-body { padding: 12px 0 16px; }
   .ob-head { gap: 2px; }
-  .ob-h { font-size: 1.5rem; }
-  .ob-choices { margin-top: 10px; }
-  .ob-foot { padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }
-  .v5 .ob-cta { min-height: 44px; padding-block: 6px; }
+  .ob-h { font-size: var(--v6-h3); }
+  .ob-choices { margin-top: 12px; }
+  .ob-foot { padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
+  .v5 .ob-cta { min-height: 44px; padding-block: 8px; }
 }
 @media (max-height: 300px) { .ob-foot { position: static; } }
 
 /* ----- Returning visitor ----- */
 .ob-set { align-content: start; }
-.ob-prose { display: grid; gap: 12px; max-width: 34em; margin-top: 24px; font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem); line-height: 1.55; color: var(--v6-ink); }
+.ob-prose { display: grid; gap: 12px; max-width: 34em; margin-top: 24px; font-size: var(--v6-body); line-height: 1.55; color: var(--v6-ink); }
 /* Two lines of copy are filled in from this browser after load; their height is held. */
 .ob-set-copy { min-height: 7em; align-content: start; }
 .ob-set-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 16px; }
 .ob-set-actions .btn-secondary { min-height: 44px; }
 @media (max-width: 479px) { .ob-set-copy { min-height: 9em; } }
 
-@media (max-width: 359px) { .ob-say-pip { display: none; } .ob-choice { gap: 8px; padding-right: 38px; } .ob-choice-check { right: 10px; } }
+@media (max-width: 359px) { .ob-say-pip { display: none; } .ob-choice { gap: 8px; padding-right: 40px; } .ob-choice-check { right: 10px; } }
 
 /* ----- The midnight panel (wide screens) ----- */
 .ob-stage { display: none; }
 @media (min-width: 1024px) and (min-height: 560px) {
-  .ob { --ob-w: 1240px; }
-  .ob-flow, .ob-set { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(40px, 5vw, 96px); width: min(100% - 2 * var(--pad), var(--ob-w)); margin-inline: auto; }
+  .ob { --ob-w: var(--site-w); }
+  .ob-flow, .ob-set { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--sp-xl); width: min(100% - 2 * var(--pad), var(--ob-w)); margin-inline: auto; }
   .ob-flow > .ob-wrap, .ob-set > .ob-wrap, .ob-foot { grid-column: 2; }
   .ob-wrap { width: 100%; }
   .ob-stage {
@@ -132,12 +132,11 @@ html:not([data-ob="done"]) .ob[data-pre] .ob-set { display: none; }
   .ob-set > .ob-body { align-self: center; }
   .ob-stage-art { position: relative; flex: 1 1 0; min-height: 0; }
   .ob-stage-art .lesson-art { height: 100%; aspect-ratio: auto; }
-  .ob-stage-art .art-credit { position: absolute; right: 20px; bottom: 10px; }
-  .ob-stage-units { list-style: none; margin: 0; padding: 12px clamp(24px, 2.4vw, 48px) clamp(16px, 2vw, 32px); }
-  .ob-stage-units li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: clamp(10px, 1.6svh, 18px) 0; border-top: 1px solid var(--v6-line-dark); font-size: 1rem; line-height: 1.35; }
+  .ob-stage-art .art-credit { position: absolute; left: 32px; top: 24px; }
+  .ob-stage-units { list-style: none; margin: 0; padding: 12px var(--sp-s) var(--sp-s); }
+  .ob-stage-units li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: clamp(12px, 1.6svh, 16px) 0; border-top: 1px solid var(--v6-line-dark); font-size: var(--v6-body); line-height: 1.35; }
   .ob-stage-units li:first-child { border-top: 0; }
-  .ob-stage-t { font: 500 clamp(1.125rem, 0.9rem + 0.6vw, 1.625rem)/1.2 var(--v6-serif); color: var(--v6-on-dark); }
+  .ob-stage-t { font: 500 var(--v6-h3)/1.2 var(--v6-serif); color: var(--v6-on-dark); }
   .ob-stage-units li[data-focus] .ob-stage-m { color: #ff8a5c; font-weight: 600; }
 }
-/* The pill above lines up with the two columns at every width. */
-@media (min-width: 1700px) { .ob { --ob-w: 1560px; } .v5-setup.site-header .header-row { max-width: 1560px; } }
+

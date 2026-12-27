@@ -218,14 +218,14 @@ export async function tutorAnswer(input: TutorInput, signal: AbortSignal): Promi
       if (reason === "refusal") {
         yield { type: "error", message: "Pip can't help with that one. Try asking it another way, or ask about a lesson." };
       } else if (!ended || !any) {
-        yield { type: "error", message: "Pip's answer was cut off." };
+        yield { type: "error", message: "The connection to Pip dropped before the answer was finished. Try again." };
       } else {
         yield { type: "done", followUps, ...(reason === "max_tokens" ? { long: true } : {}) };
       }
     } catch (err) {
       if (signal.aborted) return;
       console.error("tutor stream error", err instanceof Error ? err.message : err);
-      yield { type: "error", message: "Pip's answer was cut off." };
+      yield { type: "error", message: "The connection to Pip dropped before the answer was finished. Try again." };
     } finally {
       clearTimeout(idle);
       signal.removeEventListener("abort", stop);
@@ -347,12 +347,12 @@ export async function tutorQuiz(lessonId: string, asked: readonly string[], call
 /** What to tell the student when Claude couldn't be asked at all. */
 export function tutorError(err: unknown): Response {
   if (err instanceof Anthropic.RateLimitError || (err instanceof Anthropic.APIError && err.status === 529)) {
-    return Response.json({ error: "Pip is busy right now. Try again in a minute." }, { status: 429 });
+    return Response.json({ error: "Too many people are asking Pip at once. Try again in a minute." }, { status: 429 });
   }
   if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
     console.error("tutor error: the API key was not accepted", err.status);
     return Response.json({ error: "Ask Pip isn't set up on this server yet." }, { status: 503 });
   }
   console.error("tutor error", err instanceof Error ? err.message : err);
-  return Response.json({ error: "Pip couldn't answer right now. Try again soon." }, { status: 502 });
+  return Response.json({ error: "The AI service behind Pip had a problem, so there is no answer. Your question is fine. Try again in a minute." }, { status: 502 });
 }

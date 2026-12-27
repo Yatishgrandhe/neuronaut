@@ -7,6 +7,7 @@ import { getModule, hasArt, modules } from "@neuronaut/core";
 import { LessonArt } from "@/components/lesson-art";
 import { ArtCredit, TRAIN_LESSONS, TrainExtra } from "@/components/path-bits";
 import { LessonStatus } from "@/components/lesson-status";
+import { preview } from "@/lib/preview";
 import "../../syllabus.css";
 
 export function generateStaticParams() {
@@ -15,7 +16,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/learn/[moduleId]">): Promise<Metadata> {
   const m = getModule((await params).moduleId);
-  return m ? { title: m.title, description: m.description } : {};
+  return m ? { title: m.title, description: m.description, ...preview(m.id, `${m.title}, a free Neuronaut unit`) } : {};
 }
 
 export default function ModulePage({ params }: PageProps<"/learn/[moduleId]">) {
