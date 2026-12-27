@@ -6,3 +6,8 @@ graphify-out
 **/node_modules
 .env*
 .vercel
+apps/web/scripts/render/out
+apps/web/graphify-out
+screenshots
+**/__pycache__
+.hallmark
