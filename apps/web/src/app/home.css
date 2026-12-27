@@ -16,17 +16,14 @@
 .h6-head { display: grid; gap: var(--v6-s16); justify-items: start; }
 
 /* ---------- Hero ----------
-   One midnight scene: the paper network fills it, with its subject in the right two thirds, and the
-   words sit in the dark left third. On a phone the words come first and the network stands under them.
-   Sized in CSS alone. */
-.h6-hero { position: relative; isolation: isolate; overflow: clip; display: grid; background: var(--v6-dark); color: var(--v6-on-dark); }
+   One midnight scene. Wide screens: the headline runs across the top in two lines, the paper network stands
+   under it in the right two thirds, the other words sit in the bare left third, and the cards to show it lie
+   on the table in front. Phones: headline, words, button, then a square picture of its own with the cards
+   under it. Sized in CSS alone. */
+.h6-hero { position: relative; isolation: isolate; overflow: clip; background: var(--v6-dark); color: var(--v6-on-dark); }
 .v6 .h6-hero :focus-visible { outline-color: var(--v6-accent-on-dark); }
-.h6-shot { position: absolute; z-index: -1; right: -3vw; bottom: 0; height: clamp(300px, 92vw, 560px); aspect-ratio: 16 / 9; }
-.h6-shot :is(img, .loop-v) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 86%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 86%, transparent); }
-.h6-shot .loop-b { right: calc(3vw + 12px); bottom: 14px; }
-.h6-in { position: relative; padding-top: clamp(20px, 5svh, 40px); padding-bottom: clamp(236px, 74vw, 450px); pointer-events: none; }
-.h6-in > * { pointer-events: auto; }
-.v6 .h6-h1 { font-size: clamp(2rem, 10vw, 3.25rem); max-width: 12em; color: #fff; }
+.h6-in { position: relative; z-index: 1; padding-top: clamp(16px, 4svh, 40px); }
+.v6 .h6-h1 { font-size: clamp(2rem, 10.4vw, 4rem); line-height: 1.02; max-width: 11em; color: #fff; }
 /* The hand-drawn underline. */
 .h6-under {
   padding-bottom: 0.06em;
@@ -38,24 +35,59 @@
 .v6 .h6-act .start-cta { min-width: 9.75rem; padding-inline: 20px; }
 .v6 .h6-all { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 500; font-size: var(--v6-body); text-decoration-color: rgb(255 255 255 / 0.45); }
 .v6 .h6-all:hover { text-decoration-color: #fff; }
+
+/* The picture. Its own midnight is a little darker than the page's, so every edge fades. */
+.h6-shot { position: relative; aspect-ratio: 1; margin: -15% 0 -20%; }
+.h6-shot :is(img, .loop-v) {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  --fade-y: linear-gradient(to bottom, transparent 4%, #000 26%, #000 76%, transparent 96%);
+  --fade-x: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-image: var(--fade-y), var(--fade-x); -webkit-mask-composite: source-in;
+  mask-image: var(--fade-y), var(--fade-x); mask-composite: intersect;
+}
+
+/* The cards to show it: one sheet of paper on the table. */
+.h6-dock { position: relative; z-index: 1; padding-bottom: var(--v6-s24); }
+.h6-try { display: grid; gap: var(--v6-s12); max-width: 552px; margin-inline: auto; padding: 16px; border-radius: 14px; background: #fff; color: var(--v6-ink); box-shadow: 4px 4px 0 0 var(--v6-line-solid); }
+.v6 .h6-ask { font: 600 var(--v6-body)/1.35 var(--v6-sans); }
+.v6 .h6-says { min-height: 2.8em; font: 400 var(--v6-small)/1.4 var(--v6-sans); color: var(--v6-muted); text-wrap: pretty; }
+.h6-cards { display: grid; grid-template-columns: repeat(4, 1fr) 44px; gap: 6px; }
+.v6 .h6-cards button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 64px; padding: 6px 0; border: 1px solid var(--v6-line-solid); border-radius: 10px; background: #fff; color: var(--v6-ink); font: 500 var(--v6-small)/1.2 var(--v6-sans); cursor: pointer; transition: background-color 150ms ease-out, transform 120ms ease-out; -webkit-tap-highlight-color: transparent; }
+.h6-cards svg { width: 26px; height: 26px; fill: currentColor; }
+.v6 .h6-cards button[aria-pressed="true"] { background: var(--v6-dark); border-color: var(--v6-dark); color: #fff; }
+.v6 .h6-cards .h6-stop { border-color: transparent; }
+.v6 .h6-try :focus-visible { outline-color: var(--v6-accent); }
+@media (hover: hover) and (pointer: fine) { .v6 .h6-cards button:not([aria-pressed="true"]):hover { background: var(--v6-sand); } }
+@media (prefers-reduced-motion: no-preference) { .v6 .h6-cards button:active { transform: scale(0.96); } }
+@media (scripting: none) { .h6-dock { display: none; } }
+
 @media (max-width: 479px) { .v6 .h6-all { font-size: var(--v6-small); } .h6-act { column-gap: 16px; } }
 @media (min-width: 480px) { .v6 .h6-lead { min-height: 3em; } }
 @media (min-width: 900px) {
-  .h6-hero { min-height: calc(min(100svh, 72vw) - var(--nav-h)); }
-  /* The picture stands a little low: its bare table runs off the bottom edge, and the words get the dark above it. */
-  .h6-shot { inset: 0; height: auto; aspect-ratio: auto; }
-  .h6-shot :is(img, .loop-v) { inset: 12% 0 -12%; object-position: 100% 45%; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 34%, #000 70%, transparent 88%); mask-image: linear-gradient(to bottom, transparent, #000 34%, #000 70%, transparent 88%); }
-  .h6-shot .loop-b { right: max(var(--v6-gutter), (100vw - var(--site-w)) / 2); bottom: 24px; }
-  .h6-in { display: flex; flex-direction: column; padding-block: clamp(12px, 5svh, 72px) 24px; }
-  .v6 .h6-h1 { font-size: clamp(2.25rem, min(max(3rem, 4.6vw), 8.6svh), 6.25rem); max-width: 9.6em; }
-  .h6-say { max-width: min(27em, 25vw + 40px); }
-  .v6 .h6-lead { margin-top: clamp(16px, 2.6svh, 28px); font-size: var(--v6-body); min-height: 4.5em; }
-  .h6-act { margin-top: clamp(12px, 2.6svh, 28px); }
+  .h6-hero { display: flex; min-height: calc(min(100svh, 66vw) - var(--nav-h)); }
+  .h6-stage { position: absolute; inset: 0; }
+  .h6-shot { position: absolute; inset: 0; width: auto; aspect-ratio: auto; margin: 0; }
+  /* As large as leaves the headline clear: the scene's top quarter is empty, and the headline ends about a
+     quarter of the way down the screen. It stands on the bottom right corner. */
+  .h6-shot :is(img, .loop-v) {
+    inset: auto 0 0 auto; width: min(100%, max(720px, (101svh - 86px) * 16 / 9)); height: auto; aspect-ratio: 16 / 9;
+    --fade-y: linear-gradient(to bottom, transparent, #000 24%, #000 90%, transparent);
+    --fade-x: linear-gradient(to right, transparent, #000 26%);
+  }
+  .h6-in { display: flex; flex-direction: column; padding-block: clamp(12px, 3.4svh, 56px) 32px; pointer-events: none; }
+  .h6-in > * { pointer-events: auto; }
+  .v6 .h6-h1 { font-size: clamp(2.5rem, min(5.5vw, 9.4svh), 9rem); max-width: 15em; }
+  .h6-say { width: min(27em, 23.5vw); margin-block: auto; }
+  .v6 .h6-lead { margin-top: 0; min-height: 6em; }
+  .h6-act { flex-direction: column; align-items: flex-start; margin-top: clamp(12px, 2.6svh, 28px); }
+  .h6-dock { position: absolute; inset: auto 0 0; display: flex; justify-content: flex-end; padding-bottom: clamp(16px, 3svh, 32px); pointer-events: none; }
+  .h6-try { grid-template-columns: 1fr auto; align-items: center; column-gap: var(--v6-s24); width: min(64%, 720px); max-width: none; margin: 0; padding: 12px 12px 12px 20px; pointer-events: auto; }
+  .h6-cards { grid-template-columns: repeat(4, clamp(58px, 5vw, 68px)) 44px; }
 }
-
 @media (min-width: 1800px) {
   .v6 .h6-act .start-cta { min-height: 64px; padding-inline: 32px; font-size: var(--v6-h3); }
   .v6 .h6-all { font-size: var(--v6-h3); }
+  .h6-try { width: 800px; }
 }
 
 /* ---------- The film ----------

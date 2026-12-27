@@ -5,7 +5,7 @@
  * Reads ./out, writes public/art, public/hero and public/film. Needs ffmpeg and cwebp. One file at a time.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, symlinkSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,13 +37,13 @@ async function picture(src, dest, widths, avif, webp) {
 }
 
 /** One seamless loop as .webm (VP9) and .mp4 (H.264, for browsers without VP9). */
-function loop(dir, dest, width, vp9, h264) {
+function loop(dir, dest, width, vp9, h264, more = []) {
   const scale = `scale=${width}:-2:flags=lanczos`;
   const input = ["-y", "-loglevel", "error", "-threads", "4", "-framerate", "24", "-i", join(dir, "%04d.png"), "-an"];
   const color = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
   const vf = `${scale}:out_color_matrix=bt709,format=yuv420p`;
-  execFileSync("ffmpeg", [...input, "-vf", vf, ...color, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", String(vp9), "-row-mt", "1", "-deadline", "good", "-cpu-used", "1", `${dest}.webm`]);
-  execFileSync("ffmpeg", [...input, "-vf", vf, ...color, "-c:v", "libx264", "-preset", "slow", "-crf", String(h264), "-movflags", "+faststart", `${dest}.mp4`]);
+  execFileSync("ffmpeg", [...input, "-vf", vf, ...color, ...more, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", String(vp9), "-row-mt", "1", "-deadline", "good", "-cpu-used", "1", `${dest}.webm`]);
+  execFileSync("ffmpeg", [...input, "-vf", vf, ...color, ...more, "-c:v", "libx264", "-preset", "slow", "-crf", String(h264), "-movflags", "+faststart", `${dest}.mp4`]);
   console.log(dest.split("/").pop(), `${kb(`${dest}.webm`)}K webm, ${kb(`${dest}.mp4`)}K mp4`);
 }
 
@@ -51,12 +51,27 @@ for (const d of ["art/loop", "hero", "film/wide", "film/tall"]) mkdirSync(join(P
 
 if (doing("stills")) for (const id of readdirSync(join(OUT, "still"))) await picture(join(OUT, "still", id, "0000.png"), join(PUB, "art", id), [480, 960, 1440], 78, 90);
 
-if (doing("hero")) {
-  const dir = join(OUT, "hero");
-  await picture(join(dir, "0000.png"), join(PUB, "hero/network"), [960, 1440, 1920], 76, 88);
-  loop(dir, join(PUB, "hero/network"), 1920, 27, 20);
-  loop(dir, join(PUB, "hero/network-sm"), 1280, 28, 21);
-}
+// Four turns of 108 frames. Each turn's answer is up at frame 84; the clip starts on the first one, which is
+// also the still picture, and has a key frame wherever hero-stage.tsx may jump to.
+if (doing("hero"))
+  for (const [name, tall] of [["hero", ""], ["hero-tall", "-tall"]]) {
+    const dir = join(OUT, name);
+    const all = frames(dir);
+    if (all.length !== 432) throw new Error(`${name}: ${all.length} of 432 frames`);
+    const widths = tall ? [600, 900] : [960, 1440, 1920];
+    for (let i = 0; i < 4; i++) await picture(join(dir, all[i * 108 + 84]), join(PUB, `hero/turn${i}${tall}`), i ? [tall ? 900 : 1440] : widths, 76, 88);
+    const turned = join(OUT, `${name}-turned`);
+    rmSync(turned, { recursive: true, force: true });
+    mkdirSync(turned);
+    all.forEach((_, n) => symlinkSync(join(dir, all[(n + 84) % 432]), join(turned, `${String(n).padStart(4, "0")}.png`)));
+    const keys = ["-force_key_frames", "0,1,5.5,10,14.5"];
+    if (tall) loop(turned, join(PUB, "hero/turns-tall"), 900, 34, 24, keys);
+    else {
+      loop(turned, join(PUB, "hero/turns"), 1920, 32, 23, keys);
+      loop(turned, join(PUB, "hero/turns-sm"), 1280, 33, 24, keys);
+    }
+    rmSync(turned, { recursive: true });
+  }
 
 if (doing("film"))
   for (const set of ["wide", "tall"]) {

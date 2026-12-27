@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Once a visitor stops one picture, the ones they meet next start still too (until they reload). */
-let stoppedByVisitor = false;
+export const stopped = { byVisitor: false };
 
 /**
  * A short, silent, looping clip laid over the still picture it starts from (DESIGN.md v8).
@@ -26,7 +26,7 @@ export function LoopVideo({ src, small, label = "animation" }: { src: string; sm
     if (!el) return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
-    const prefer = () => setWant(!stoppedByVisitor && !calm.matches && conn?.saveData !== true);
+    const prefer = () => setWant(!stopped.byVisitor && !calm.matches && conn?.saveData !== true);
     let io: IntersectionObserver | undefined;
     const begin = () => {
       prefer();
@@ -37,6 +37,7 @@ export function LoopVideo({ src, small, label = "animation" }: { src: string; sm
     else window.addEventListener("load", begin, { once: true });
     calm.addEventListener("change", prefer);
     return () => {
+      el.pause(); // a page kept in the background must not go on playing
       io?.disconnect();
       window.removeEventListener("load", begin);
       calm.removeEventListener("change", prefer);
@@ -74,7 +75,7 @@ export function LoopVideo({ src, small, label = "animation" }: { src: string; sm
           className="loop-b"
           aria-label={`${want ? "Pause" : "Play"} ${label}`}
           onClick={() => {
-            stoppedByVisitor = want;
+            stopped.byVisitor = want;
             setWant(!want);
           }}
         >

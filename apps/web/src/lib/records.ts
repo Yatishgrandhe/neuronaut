@@ -28,7 +28,7 @@ export const ASSETS: Asset[] = [
     source: null,
     license: "Ours. Blender is free software (GNU GPL); what you make with it is yours",
     licenseUrl: "https://www.blender.org/about/license/",
-    howUsed: "One picture for each of the 12 lessons, plus Review, Practice and Ask Pip, each with a five-second loop; the paper network at the top of the home page; and the film that plays as you scroll. They are computer graphics, not photographs of real objects. Each model is described in Python code written with Claude Code, an AI assistant, then rendered on our own Mac. No image or video model was used. The code is in apps/web/scripts/render.",
+    howUsed: "One picture for each of the 12 lessons, plus Review, Practice and Ask Pip, each with a five-second loop; the paper network at the top of the home page, which the visitor can show one of four cards; and the film that plays as you scroll. They are computer graphics, not photographs of real objects. Each model is described in Python code written with Claude Code, an AI assistant, then rendered on our own Mac. No image or video model was used. The code is in apps/web/scripts/render.",
     permission: "Original work, AI-assisted. A short note says so wherever a large one appears.",
   },
   {
@@ -341,5 +341,13 @@ export const WORK_LOG: LogEntry[] = [
     who: null,
     minutes: null,
     ai: "AI-assisted (Claude Code): audited, changed and tested by a Claude agent from the owner's request.",
+  },
+  {
+    date: "2026-12-27",
+    task: "A home page hero you can try",
+    detail: "Rebuilt the top of the home page. The visitor picks one of four cards, maple, pine, oval or star, and the paper network shows signals passing from layer to layer until one of three answers lights up, with the answer in words beside the cards. It has only learned three leaves, so it calls the star a maple leaf, and the page says that is wrong. It is an animation we rendered ahead of time in Blender, not a live model. All four cards are in one clip, which stops at each answer so it can be read. On wide screens the headline runs across the top and the network fills the right two thirds; phones get a square picture of their own with the cards under it. With reduced motion, data saving or no autoplay the buttons change a still picture; without JavaScript there is only the picture.",
+    who: null,
+    minutes: null,
+    ai: "AI-assisted (Claude Code): scene, page code and words written and rendered by Claude agents from the owner's request.",
   },
 ];

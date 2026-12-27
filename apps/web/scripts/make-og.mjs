@@ -11,7 +11,7 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), "../public/og");
 mkdirSync(OUT, { recursive: true });
 
 const cards = [
-  { name: "home", title: "How AI works, and how to use it without cheating", note: "Twelve free lessons for high schoolers", img: "/hero/network-1440.webp", home: true },
+  { name: "home", title: "How AI works, and how to use it without cheating", note: "Twelve free lessons for high schoolers", img: "/hero/turn0-1440.webp", home: true },
   ...modules.map((m, i) => ({ name: m.id, title: m.title, note: `Unit ${i + 1}, ${m.lessons.length} free lessons`, img: `/art/${m.lessons[m.lessons.length - 1].id}-960.webp` })),
   ...allLessons.map((l) => ({ name: l.id, title: l.title, note: `Free lesson, ${l.minutes} minutes`, img: `/art/${l.id}-960.webp` })),
 ];
@@ -20,11 +20,12 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: "reduce" });
 await page.goto(BASE, { waitUntil: "load" });
 await page.evaluate(() => {
+  document.head.insertAdjacentHTML("beforeend", "<style>#og, #og * { transition: none !important; animation: none !important }</style>");
   document.body.innerHTML = `<div id="og" style="position:fixed;inset:0;z-index:9999;background:#121633;color:#fff;overflow:hidden">
     <img style="position:absolute;object-fit:cover">
     <div style="position:absolute;left:64px;top:56px;font:800 36px/1 var(--font-schibsted);letter-spacing:-.02em">neuronaut</div>
     <div style="position:absolute;left:64px;bottom:64px;width:560px">
-      <div id="t" style="font:500 72px/1.08 var(--v6-serif);letter-spacing:-.02em;text-wrap:balance"></div>
+      <div id="t" style="font-family:var(--v6-serif);font-weight:500;line-height:1.08;letter-spacing:-.02em;text-wrap:balance"></div>
       <div id="n" style="margin-top:24px;font:500 28px/1.3 var(--v6-sans);color:#c9cfdf"></div></div></div>`;
 });
 for (const c of cards) {
@@ -38,7 +39,8 @@ for (const c of cards) {
     img.src = c.img;
     const t = document.querySelector("#t");
     t.textContent = c.title;
-    t.style.fontSize = c.title.length > 28 ? "60px" : "72px";
+    t.style.fontSize = c.home ? "54px" : c.title.length > 28 ? "60px" : "72px";
+    t.parentElement.style.width = c.home ? "430px" : "560px";
     document.querySelector("#n").textContent = c.note;
     await img.decode();
     await document.fonts.ready;

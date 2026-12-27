@@ -946,11 +946,10 @@ rules are unchanged. v8 wins where it differs from v7 and earlier.
   screen, never on list thumbnails. The still picture is the first frame, so nothing jumps. Nothing is
   requested until the page has loaded and the picture is on screen; it pauses off screen. Always a 44px
   pause button. Reduced motion and Save-Data: still, and the button plays it on request.
-- **Home hero.** The paper network fills the hero. The words sit in the dark left third; below 900px they come
-  first and the network stands under them. One orange button. The h1 is server text and never animates.
-  The h1 paints first (0.5 s); the still picture is the largest paint (measured 0.9 s on a 4x-slower phone with
-  slow 4G, 0.25 s on a desktop). It is preloaded from `<head>` (React does not do that inside `<picture>`), and a
-  phone gets the 960 file (18 KB). The first-load screen (v6.5, owner's choice) still covers the first page of a visit.
+- **Home hero.** A paper network the visitor can show a card to; layout and behaviour are in v8.2. One orange
+  button. The h1 is server text and never animates. The still picture is server HTML too, preloaded from `<head>`
+  (React does not do that inside `<picture>`); a phone gets a square picture of its own. The first-load screen
+  (v6.5, owner's choice) still covers the first page of a visit.
 - **The scroll film** (`home-v6/film.tsx`, `film-engine.ts`). The one place where scrolling plays something. It
   moves only as fast as the visitor scrolls and never takes the scroll over. Five captions, Back / Next, a
   skip link. The server HTML is five pictures with words, and stays that way without JavaScript, under
@@ -985,3 +984,26 @@ Same look as v8. These rules replace every earlier number for the same thing.
 - **Link previews.** Every page has a title and a description; the picture comes from `lib/preview.ts`, drawn by
   `scripts/make-og.mjs` (run it again when a lesson's title or picture changes).
 - **Errors** say what went wrong and what to do next.
+
+## v8.2: the hero you can try (owner request 2026-12-27)
+
+Same look as v8.1. This section replaces every earlier layout of the home hero.
+
+- **Wide screens (900px and up).** The headline runs across the top in two lines. The network stands under it in the
+  right two thirds. The other words sit in the left third, which the render keeps bare for them. The cards to show
+  it lie in front, bottom right.
+- **Phones.** Headline, words, button, then the square picture, then the cards.
+- **Four cards: maple, pine, oval, star.** Pick one and signals pass from layer to layer until one of three answers
+  lights up. A line of text says the answer, so the picture is never the only way to know it.
+- **The star is the honest point. Keep it.** The network has only learned three leaves, so it calls the star a maple
+  leaf, and the text says that is wrong and why. Never add a star answer or a "not sure".
+- **One clip, four turns.** Every turn starts and ends on the same frame (input card edge-on, nothing lit). To change
+  card, the clip hurries to the end of its turn and carries on from the start of the next, so nothing cuts.
+- **It stops at each answer** so it can be read, longest on the star. Left alone it goes on to the next card; once
+  the visitor picks a card, its answer stays. It pauses off screen and has a 44px pause button.
+- **Reduced motion, Save-Data, or a browser that refuses to autoplay:** the buttons change the still picture.
+  **No JavaScript:** the picture only, no cards.
+- **One orange button**, the page's own. The selected card is midnight, never orange.
+- **The cards lie on a solid sheet of white paper**, never glass.
+- **Key times live in three files:** `scripts/render/big.py` (`hero()`), `scripts/render/encode.mjs` and
+  `components/home-v6/hero-stage.tsx`. Change them together, then render and encode again.
