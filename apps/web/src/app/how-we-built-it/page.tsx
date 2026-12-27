@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DocToc } from "@/components/doc-toc";
+import "../docs.css";
 import { BKT, GRACE_DAYS, HALF_LIFE_DAYS, MASTERED, PRACTICE_SIZE, XP, allLessons, modules, totalExercises } from "@neuronaut/core";
 
 export const metadata: Metadata = {
@@ -8,36 +10,50 @@ export const metadata: Metadata = {
     "The learning problem Neuronaut solves, how its mastery model, spaced review and adaptive practice work, how it is tested, and where AI helped.",
 };
 
-/** Who did what. `student: null` = the team must fill it in (TODO(team)). */
-const PARTS: { part: string; student: string | null; ai: string }[] = [
+/** Who did what. `null` = the team must fill it in (TODO(team)). */
+const PARTS: { part: string; student: string | null; ai: string | null }[] = [
   { part: "Research and event rules", student: null, ai: "Claude Code ran research passes and drafted the plan." },
-  { part: "Lesson text and questions", student: null, ai: "—" },
+  { part: "Lesson text and questions", student: null, ai: null },
   { part: "Learning engine (mastery, review, practice)", student: null, ai: "Written with Claude Code, with automated tests." },
-  { part: "Word planet renderer (Rust/WebAssembly), no longer on the home page", student: null, ai: "—" },
+  { part: "Word planet renderer (Rust/WebAssembly), no longer on the home page", student: null, ai: null },
   { part: "Site code and design", student: null, ai: "Built with Claude Code." },
+  { part: "3D pictures, loops and film", student: null, ai: "The Blender scenes are Python code written with Claude Code, then rendered on our own computer. No image or video model was used." },
   { part: "Design review", student: null, ai: "AI role-play (not real judges): Haiku agents acted as five reviewers." },
 ];
 
-const TESTS = 44;
+const TESTS = 72;
 
 export default function HowWeBuiltItPage() {
   const hasStudents = PARTS.some((p) => p.student);
   return (
-    <article className="wrap doc">
+    <article className="wrap doc doc7">
       <header className="doc-head">
         <h1>How we built it</h1>
         <p className="lede">
           Neuronaut teaches high schoolers how AI works, how to use it well, and how to use it honestly: {modules.length} modules,{" "}
-          {allLessons.length} lessons and {totalExercises()} practice questions. This page explains the problem we set out to
-          solve, how the learning engine decides what you see next, how we tested it, and where AI helped.
+          {allLessons.length} lessons and {totalExercises()} practice questions. Here is how it works, how we tested it, and where AI helped.
         </p>
+      </header>
+
+      <DocToc
+        items={[
+          { id: "problem", label: "The learning problem" },
+          { id: "pieces", label: "How the pieces fit" },
+          { id: "mastery", label: "How it decides what you see next" },
+          { id: "testing", label: "How we tested it" },
+          { id: "who", label: "Who did what" },
+          { id: "hero", label: "The home page hero" },
+          { id: "content", label: "Is the content checked?" },
+        ]}
+      />
+
+      <div className="doc-main">
         <p className="doc-note">
           <strong>Before submission:</strong> the team adds names, who did each part, and the AI-use reflection in their own
           words. Those sections fill in here automatically.
         </p>
-      </header>
 
-      <h2>The learning problem</h2>
+      <h2 id="problem">The learning problem</h2>
       <p>
         Students already use AI for school, but most have never been taught what it is doing or when it is wrong. A one-off
         assembly or worksheet doesn&rsquo;t stick: people forget most of a new idea within days unless they come back to it.
@@ -45,7 +61,7 @@ export default function HowWeBuiltItPage() {
         learner really knows it.
       </p>
 
-      <h2>How the pieces fit</h2>
+      <h2 id="pieces">How the pieces fit</h2>
       <dl className="doc-dl">
         <dt>packages/core</dt>
         <dd>
@@ -56,8 +72,13 @@ export default function HowWeBuiltItPage() {
         <dd>Next.js site. It shows lessons and the dashboard and saves progress in this browser (no account).</dd>
         <dt>Ask Pip</dt>
         <dd>
-          The only part that uses a language model. A small search ranks our own lesson passages (BM25), and Claude answers from
+          The only part that sends anything to a language model. A small search ranks our own lesson passages (BM25), and Claude answers from
           them. It is told to explain, not to write graded work.
+        </dd>
+        <dt>Train</dt>
+        <dd>
+          <Link href="/train">Train</Link> runs a small image model we wrote ourselves. It learns from your drawings inside your
+          browser, in a background worker, and forgets them when you leave the page.
         </dd>
       </dl>
 
@@ -120,7 +141,7 @@ export default function HowWeBuiltItPage() {
         automatically; you earn one every seven days in a row.
       </p>
 
-      <h2>How we tested it</h2>
+      <h2 id="testing">How we tested it</h2>
       <ul>
         <li>
           {TESTS} automated tests on the engine (<code>pnpm --filter @neuronaut/core test</code>). They check the Bayes formula
@@ -128,7 +149,7 @@ export default function HowWeBuiltItPage() {
           right answer never lowers mastery, and more days never raise it. They also cover streak freezes, review timing,
           importing damaged or old save files, merging two saves, the flashcard deck and Match rounds (every tile has
           exactly one partner), and Ask Pip&rsquo;s lesson search. Each idea card&rsquo;s
-          title must find its own lesson, and real student questions such as &ldquo;why do chatbots make up fake
+          title must find its own lesson, and questions written the way students ask, such as &ldquo;why do chatbots make up fake
           sources&rdquo; must reach the right one. That test caught a real gap: the search didn&rsquo;t know
           &ldquo;sources&rdquo; and &ldquo;source&rdquo; were the same word, so we added stemming.
         </li>
@@ -144,32 +165,34 @@ export default function HowWeBuiltItPage() {
         </li>
       </ul>
 
-      <h2>Who did what</h2>
-      <div className="doc-table-wrap">
-        <table className="doc-table">
-          <thead>
-            <tr>
-              <th scope="col">Part</th>
-              {hasStudents ? <th scope="col">What students did</th> : null}
-              <th scope="col">What AI did</th>
+      <h2 id="who">Who did what</h2>
+      {/* Roles are spelled out because phones lay the rows out as blocks, which drops table semantics. */}
+      <table className="rec rec-who" role="table" aria-labelledby="who">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Part</th>
+            {hasStudents ? <th scope="col" role="columnheader">What students did</th> : null}
+            <th scope="col" role="columnheader">What AI did</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {PARTS.map((p) => (
+            <tr key={p.part} role="row">
+              <th scope="row" role="rowheader">{p.part}</th>
+              {hasStudents ? <td role="cell" data-label="What students did">{p.student ?? "Not recorded yet"}</td> : null}
+              <td role="cell" data-label="What AI did">{p.ai ?? "Not recorded yet"}</td>
             </tr>
-          </thead>
-          <tbody>
-            {PARTS.map((p) => (
-              <tr key={p.part}>
-                <td data-label="Part">{p.part}</td>
-                {hasStudents ? <td data-label="Students">{p.student}</td> : null}
-                <td data-label="AI">{p.ai}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
 
-      <h2>Where the home page hero came from</h2>
+      <h2 id="hero">Where the home page hero came from</h2>
       <p>
-        The home page hero is now the product itself: Pip, and the first question of lesson 1, which you can answer right
-        there. Before that (until December 9, 2026) it was an animated particle field, the React Bits Particles background by
+        The home page now opens with a neural network made of paper: a leaf goes in, signals pass from layer to layer, and one of
+        three answers lights up. We built it in Blender, the free 3D program, and rendered it on our own computer. The film further down
+        the page, which shows how a chatbot finds its next word, was made the same way: 240 pictures that the page draws one by one as you
+        scroll. The version before that opened with the prompt check, which now has its own section, over a canvas that drew the twelve
+        lessons as a network. An earlier version showed Pip and the first question of lesson 1. Before that (until December 9, 2026) it was an animated particle field, the React Bits Particles background by
         David Haz, licensed MIT with the Commons Clause, drawn in raw WebGL2; it now lives only in the design lab. Before it, the hero was a NASA photograph of the
         Milky Way taken from the International Space Station; that photo is no longer on the home page and stays in the repo
         for the design lab. Earlier still, the hero was a word planet of our own: a small Rust
@@ -179,17 +202,18 @@ export default function HowWeBuiltItPage() {
         still in <code>apps/web/planet/src/lib.rs</code>.
       </p>
 
-      <h2>Is the content checked?</h2>
+      <h2 id="content">Is the content checked?</h2>
       <p>
-        Every lesson and practice question is fixed text, the same for everyone, and the team reviews all{" "}
-        {allLessons.length} lessons before submission. The only text an AI writes live is Ask Pip&rsquo;s answers. Each one is
-        labelled as AI-written, and it can be wrong.
+        Every lesson and its questions are fixed text, the same for everyone, and the team reviews all{" "}
+        {allLessons.length} lessons before submission. An AI writes live in one place only, Ask Pip: its answers and its
+        &ldquo;Quiz me&rdquo; questions. Both are labelled as AI-written, can be wrong, and never count toward progress.
       </p>
 
       <p>
         Design reasons are on <Link href="/design-decisions">Design decisions</Link>. Licences are on the{" "}
         <Link href="/copyright-checklist">copyright checklist</Link>.
       </p>
+      </div>
     </article>
   );
 }

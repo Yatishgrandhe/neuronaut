@@ -1,0 +1,167 @@
+/* The record pages (/how-we-built-it, /design-decisions, /sources, /copyright-checklist, /work-log)
+   and /about. A contents list beside the text on wide screens, 65-character lines, records that
+   become stacked blocks on a phone, and a plain printed page. Everything is scoped to .doc7 or .ab. */
+
+.wrap.doc7 { padding-bottom: 96px; }
+.doc7 > .doc-head { padding-top: var(--sp-l); padding-bottom: var(--sp-m); margin-bottom: var(--sp-m); }
+.doc7 > .doc-head h1 { font-size: var(--v6-h1); }
+.doc7 > .doc-head .lede { margin-top: 12px; font-size: var(--v6-body); }
+.doc7 .doc-actions { margin-top: 8px; gap: 0 24px; }
+@media (max-height: 480px) { .doc7 > .doc-head { padding-block: 16px; } .doc7 > .doc-head h1 { font-size: var(--v6-h3); } }
+
+.doc-main { min-width: 0; }
+.doc7 :is(p, li, dd) { max-width: 40em; }
+.doc7 h2 { font-size: var(--v6-h2); line-height: 1.15; margin: var(--sp-l) 0 12px; scroll-margin-top: calc(var(--nav-h) + 24px); }
+.doc-main > h2:first-child, .doc-main > section:first-child > h2, .doc-main > .doc-note:first-child + h2 { margin-top: 0; }
+.doc7 h3 { font-size: var(--v6-h3); line-height: 1.35; }
+.doc7 .doc-note { margin: 0 0 32px; }
+.doc7 code { font-size: 0.9375em; overflow-wrap: anywhere; }
+
+.doc-main p + p { margin-top: 16px; }
+.doc-main .doc-why, .rec p + p, .doc-refs p + p { margin-top: 8px; }
+
+/* ----- Contents list ----- */
+.doc-toc { display: none; }
+@media (min-width: 1100px) {
+  .doc7 { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: var(--sp-xl); }
+  .doc7 > .doc-head { grid-column: 1 / -1; }
+  .doc-toc { display: block; position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; max-height: calc(100svh - var(--nav-h) - 48px); overflow-y: auto; font-size: var(--v6-small); line-height: 1.4; }
+  .doc-toc p { padding-bottom: 8px; font-weight: 600; }
+  .doc-toc ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--v6-line-2); }
+  .doc-toc li { border-bottom: 1px solid var(--v6-line); }
+  .doc7 .doc-toc a { display: block; padding: 8px 0; text-decoration: none; }
+  .doc-toc li:has(span) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .doc-toc li:has(span) a { flex: 1; }
+  .doc7 .doc-toc a:hover { text-decoration: underline; text-decoration-color: var(--v6-pip); }
+  .doc-toc span { color: var(--v6-muted); font-size: var(--v6-small); }
+}
+@media (min-width: 1800px) { .doc7 { grid-template-columns: 17rem minmax(0, 1fr); } }
+
+/* ----- Records: a table with room, stacked blocks without ----- */
+.rec { width: 100%; margin-top: 8px; border-collapse: collapse; border-top: 1px solid var(--v6-line-2); font-size: var(--v6-small); line-height: 1.5; }
+.rec :is(th, td) { text-align: left; vertical-align: top; font-weight: 400; overflow-wrap: break-word; }
+.rec a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(20 23 28 / 0.4); }
+.rec-item, .rec-who tbody th { display: block; font-weight: 600; }
+.rec-by, .rec .doc-gap { display: block; margin-top: 2px; color: var(--v6-muted); }
+.rec-lic { display: block; font-weight: 500; }
+@media screen and (max-width: 899px) {
+  .rec, .rec tbody, .rec tr, .rec :is(th, td) { display: block; }
+  .rec thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rec tbody tr { padding: 16px 0; border-bottom: 1px solid var(--v6-line); }
+  .rec td { margin-top: 8px; }
+  .rec td::before { content: attr(data-label); display: block; font-size: var(--v6-small); color: var(--v6-muted); }
+}
+@media print, (min-width: 900px) {
+  .rec { table-layout: fixed; }
+  .rec :is(th, td) { padding: 12px 24px 16px 0; border-bottom: 1px solid var(--v6-line); }
+  .rec thead th { padding-bottom: 8px; font-size: var(--v6-small); color: var(--v6-muted); }
+  .rec :is(th, td):last-child { padding-right: 0; }
+  .rec-who tbody th { display: table-cell; }
+  .rec thead th:nth-child(2) { width: 38%; }
+  .rec-who thead th:nth-child(2) { width: auto; }
+}
+
+/* ----- Reference lists ----- */
+.doc-refs { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--v6-line-2); }
+.doc7 .doc-refs li { max-width: none; padding: 12px 0; border-bottom: 1px solid var(--v6-line); line-height: 1.5; }
+.doc-refs li > span { display: block; font-size: var(--v6-small); color: var(--v6-muted); }
+.doc-aside { margin-top: 12px; font-size: var(--v6-small); }
+.doc7 .doc-kind h3 { margin: 28px 0 0; }
+.doc7 .doc-kind:first-of-type h3 { margin-top: 12px; }
+@media (min-width: 700px) {
+  .doc7 .doc-refs li:has(> span) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: baseline; }
+}
+
+/* ----- Design decisions ----- */
+.dd + .dd { margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--v6-line); }
+.doc7 .dd h2 { margin: 0 0 8px; font-size: var(--v6-h3); }
+.dd .doc-why { margin-top: 12px; }
+@media (min-width: 700px) { .dd { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 32px; } }
+
+/* ----- Work log ----- */
+.log-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-bottom: 8px; }
+.doc7 .log-bar { max-width: none; color: var(--v6-muted); }
+.log-day ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--v6-line-2); }
+.doc7 .log-day li { max-width: none; padding: 16px 0 20px; border-bottom: 1px solid var(--v6-line); }
+.doc7 .log-day h3 { margin: 0 0 8px; }
+.doc7 .log-day h2 { margin-top: var(--sp-l); }
+.log-more summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 500; text-decoration: underline; text-decoration-color: rgb(20 23 28 / 0.35); text-underline-offset: 4px; }
+.log-more[open] summary { color: var(--v6-muted); }
+.log-more p { padding-bottom: 8px; }
+.log-facts { margin: 8px 0 0; font-size: var(--v6-small); line-height: 1.5; color: var(--v6-muted); }
+.log-facts div { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: 8px; }
+.log-facts dt { font-weight: 600; color: var(--v6-ink); }
+.log-facts dd { margin: 0; }
+@media (min-width: 900px) { .doc7 .log-day li { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 40px; } }
+
+/* ----- About ----- */
+.ab .about-hero { padding-top: var(--sp-l); padding-bottom: var(--sp-l); margin-bottom: 0; gap: 24px var(--sp-2xl); }
+.ab .about-hero h1 { font-size: var(--v6-h1); }
+.ab .about-hero .lede { margin-top: 12px; font-size: var(--v6-body); }
+.ab-photo { margin: 0; }
+.ab-photo img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 16px; }
+.ab-photo figcaption { margin-top: 8px; font-size: var(--v6-small); line-height: 1.5; }
+/* Stacked, the band stops under the words and the photo sits below it: these two layers are placed in
+   the header grid's first row, so "bottom" means the end of the text. */
+@media (max-width: 1023px) {
+  .ab .about-hero { grid-template-rows: auto auto; padding-bottom: 0; gap: 0; }
+  .ab .about-hero > div { padding-bottom: 24px; }
+  .ab .about-hero::before, .ab .about-hero::after { grid-row: 1 / 2; }
+  .ab .about-hero::before { top: calc(-1px - var(--sp-l)); }
+  .ab .ab-photo { padding-top: 24px; max-width: 720px; }
+  .ab .about-hero figcaption { color: var(--v6-muted); }
+  .ab .about-hero figcaption a:not(.btn) { color: var(--v6-ink); text-decoration-color: rgb(20 23 28 / 0.4); }
+}
+.ab-sec { display: grid; gap: 16px var(--sp-2xl); padding-top: var(--sp-xl); }
+.ab-sec > h2 { font-size: var(--v6-h2); line-height: 1.12; }
+.ab-sec > * { min-width: 0; }
+.ab-intro { max-width: 40em; color: var(--v6-muted); }
+.ab-rows { margin: 0; border-top: 1px solid var(--v6-line-2); }
+.ab-rows > div { padding: 16px 0 16px; border-bottom: 1px solid var(--v6-line); }
+.ab-rows dt { font-weight: 600; }
+.ab-rows dd { margin: 2px 0 0; max-width: 40em; }
+.ab-brand { display: grid; gap: 28px var(--sp-l); }
+.ab-brand figure { margin: 0; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 20px; align-items: center; }
+.ab-brand figure svg { width: 88px; height: 88px; }
+.ab-src { display: grid; gap: 28px var(--sp-l); margin-top: 24px; }
+.ab-src h3 { padding-bottom: 8px; border-bottom: 1px solid var(--v6-line-2); font-size: var(--v6-body); }
+.ab-src .src-list { margin-top: 4px; gap: 0; }
+.ab-src .src-list a { display: block; padding: 8px 0; line-height: 1.4; }
+.ab-docs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--v6-line-2); }
+.ab-docs li { display: flex; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--v6-line); }
+.ab-docs a { display: inline-flex; align-items: center; min-height: 48px; text-decoration: underline; text-decoration-color: rgb(20 23 28 / 0.35); text-underline-offset: 4px; }
+.ab-docs a + a { min-width: 44px; justify-content: flex-end; }
+.ab-credits { list-style: none; margin: 0; padding: 0; display: grid; gap: 32px var(--sp-m); }
+.ab-credits li { display: grid; gap: 12px; align-content: start; }
+.ab-credits :is(img, .lesson-art, .ab-type) { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; }
+.ab-credits .lesson-art img { border-radius: 0; }
+.ab-type { display: grid; place-items: center; background: var(--v6-tint); font: 500 5rem/1 var(--v6-serif); }
+.ab-credits h3 { font-size: var(--v6-body); line-height: 1.35; }
+.ab-credits p { margin-top: 4px; font-size: var(--v6-small); line-height: 1.55; color: var(--v6-muted); }
+.ab-credits a, .ab-intro a { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 600px) { .ab-credits { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ab-src, .ab-brand { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .ab-sec { grid-template-columns: 17rem minmax(0, 1fr); }
+  .ab .about-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); }
+  .ab-credits, .ab-src { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ab-all { grid-column: 2; }
+}
+
+/* ----- Print (also how the PDFs in /public/docs are made) ----- */
+@media print {
+  .doc7 { display: block; }
+  .doc-toc, .log-all { display: none !important; }
+  .doc7 > .doc-head { padding: 0 0 12px; margin: 0; color: #000; }
+  .doc7 > .doc-head::before, .doc7 > .doc-head::after { display: none; }
+  .doc7 > .doc-head :is(h1, p, a, a:not(.btn), strong) { color: #000; }
+  .doc7 :is(h1, h2, h3) { break-after: avoid; }
+  .doc7 h2 { margin: 20px 0 8px; font-size: 15pt; }
+  .doc7 { font-size: 10pt; line-height: 1.45; }
+  .rec { font-size: 8.5pt; }
+  .rec tr, .doc-refs li { break-inside: avoid; }
+  .rec :is(th, td) { padding: 8px 12px 8px 0; }
+  .doc7 .log-day li { display: block; padding: 8px 0 12px; }
+  /* Folded entries print open, whether or not the script ran. */
+  .log-more::details-content { content-visibility: visible; display: block; block-size: auto; }
+  .log-more summary { display: none; }
+}

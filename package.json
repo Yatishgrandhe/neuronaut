@@ -6,6 +6,6 @@
     "web": "pnpm --filter web dev",
     "mobile": "pnpm --filter mobile start",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @neuronaut/core test"
+    "test": "pnpm -r test"
   }
 }

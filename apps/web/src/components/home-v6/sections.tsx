@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { faq, first, firstCard, heroQuestion, tryQuestion, units } from "../home-sky/content";
+import { allPairs, flashcards } from "@neuronaut/core";
+import { faq, first, firstCard, heroQuestion, lessonIndex, units } from "../home-sky/content";
+import { LessonArt } from "../lesson-art";
 import { Pip } from "../Pip";
 import { Accordion, type QA } from "./accordion";
 import { HonorRows, type HonorRow } from "./honor-rows";
+import { FlipCard, TryQuestion } from "./lesson-demo";
 import { HowTabs, type HowTab } from "./tabs";
 import { WeekPlan } from "./week-plan";
-
-const Arrow = <span aria-hidden="true">→</span>;
 
 /* -------------------------- 4. Learn / Practice / Ask Pip -------------------------- */
 
@@ -15,28 +16,18 @@ const sentences = firstCard.body.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [firstCard.bod
 const keySentence = sentences[sentences.length - 1].trim();
 const leadIn = sentences.slice(0, -1).join("").trim();
 
-/** The practice mock: a real question (lesson 3.1) shown as it looks after a miss. */
-const missed = tryQuestion;
-const wrongPick = (missed.answer + 1) % missed.options.length;
+/** The practice panel: a true-or-false flashcard and three pairs from Match, both looked up in the course. */
+const claim = flashcards([first.id]).find((c) => c.kind === "claim");
+const pairs = allPairs([first.id]).slice(0, 3);
+if (!claim || pairs.length < 3) throw new Error("Home: lesson 1.1 has no flashcard or no matching pairs");
 
 /** The example conversation: Pip turns down the essay and asks a question back. */
 const CHAT: { who: "You" | "Pip"; text: string; refusal?: boolean }[] = [
   { who: "You", text: "can you write my essay on the great gatsby" },
-  { who: "Pip", text: "Nope — but I’ll help you find your argument. What did you notice about the green light?", refusal: true },
+  { who: "Pip", text: "No, but I’ll help you find your argument. What did you notice about the green light?", refusal: true },
   { who: "You", text: "it’s like… something he can’t reach?" },
   { who: "Pip", text: "That’s a thesis starting to form. What else in the book is just out of reach?" },
 ];
-
-const Tick = (
-  <svg className="q6-ico" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-    <path d="M4.5 10.5l3.5 3.5 7.5-8" />
-  </svg>
-);
-const Cross = (
-  <svg className="q6-ico" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-    <path d="M5.5 5.5l9 9M14.5 5.5l-9 9" />
-  </svg>
-);
 
 const TABS: HowTab[] = [
   {
@@ -57,19 +48,33 @@ const TABS: HowTab[] = [
       </>
     ),
     panel: (
-      <>
-        <article className="card6 h6-mock h6-mock-lesson">
-          <p className="t6-meta">
-            Lesson <span className="num">{heroQuestion.lessonN}</span> · {first.title} · <span className="num">{first.minutes}</span> min
-          </p>
-          <h3 className="h6-mock-t">
-            <Link href={heroQuestion.href}>{firstCard.title}</Link>
-          </h3>
-          <p className="h6-mock-body">
-            {leadIn} <mark className="h6-key">{keySentence}</mark>
-          </p>
-        </article>
-      </>
+      <div className="ld">
+        <p className="ld-bar">
+          <span>
+            Lesson <span className="num">{heroQuestion.lessonN}</span> · {first.title}
+          </span>
+          <span className="ld-prog" aria-hidden="true">
+            {Array.from({ length: heroQuestion.total }, (_, i) => (
+              <i key={i} data-on={i < heroQuestion.index || undefined} />
+            ))}
+          </span>
+          <span>
+            Question <span className="num">{heroQuestion.index}</span> of <span className="num">{heroQuestion.total}</span>
+          </span>
+        </p>
+        <div className="ld-body">
+          <article className="ld-idea">
+            <h3 className="ld-idea-h">{firstCard.title}</h3>
+            <p>
+              {leadIn} <strong>{keySentence}</strong>
+            </p>
+            <Link href={heroQuestion.href} className="link">
+              Open this lesson
+            </Link>
+          </article>
+          <TryQuestion q={heroQuestion} />
+        </div>
+      </div>
     ),
   },
   {
@@ -85,37 +90,23 @@ const TABS: HowTab[] = [
       </>
     ),
     panel: (
-      <>
-        <figure className="card6 h6-mock h6-mock-q">
-          <figcaption className="t6-meta">
-            From lesson <span className="num">{missed.lessonN}</span> · {missed.lessonTitle}
-          </figcaption>
-          <p className="h6-mock-prompt">{missed.prompt}</p>
-          <ul className="q6-opts">
-            {missed.options.map((o, i) => {
-              const state = i === missed.answer ? "right" : i === wrongPick ? "wrong" : "idle";
-              return (
-                <li key={o} className="q6-opt" data-state={state} data-static="">
-                  <span className="q6-key" aria-hidden="true">
-                    {state === "right" ? Tick : state === "wrong" ? Cross : String.fromCharCode(65 + i)}
-                  </span>
-                  <span className="q6-text">{o}</span>
-                  {state === "right" && <span className="q6-tag">Right answer</span>}
-                  {state === "wrong" && <span className="q6-tag">Your pick</span>}
-                </li>
-              );
-            })}
-          </ul>
-          <p className="q6-explain">
-            <strong>Not quite.</strong> {missed.explain}
-          </p>
-        </figure>
-        <p className="h6-panel-cta">
+      <div className="ld ld-two">
+        <FlipCard front={claim.front} back={claim.back} lesson={`${lessonIndex[claim.lessonId].n}, ${claim.lesson}`} />
+        <figure className="mt">
+          <figcaption>Match: pair each tool with what it does.</figcaption>
+          <dl>
+            {pairs.map((p) => (
+              <div key={p.id}>
+                <dt>{p.left}</dt>
+                <dd>{p.right}</dd>
+              </div>
+            ))}
+          </dl>
           <Link href="/practice" className="btn btn-quiet">
             Open Practice
           </Link>
-        </p>
-      </>
+        </figure>
+      </div>
     ),
   },
   {
@@ -129,8 +120,8 @@ const TABS: HowTab[] = [
       </span>
     ),
     panel: (
-      <>
-        <figure className="card6 h6-mock h6-mock-chat">
+      <div className="ld ld-chat">
+        <figure className="h6-mock-chat">
           <figcaption className="h6-chat-cap">
             <span className="h6-chat-pip">
               <Pip size={40} pose="happy" />
@@ -156,7 +147,7 @@ const TABS: HowTab[] = [
             What Pip sees
           </Link>
         </p>
-      </>
+      </div>
     ),
   },
 ];
@@ -203,20 +194,65 @@ const ROWS: HonorRow[] = [
   },
 ];
 
+/** The page's one full-width picture: the paper scale, bleeding off the edge of the honor section. */
 export function Honor() {
   return (
     <section id="home-honor" className="h6-dark hc7" aria-labelledby="hc-h">
-      <div className="w6 hc7-grid">
+      <div className="hc7-art">
+        <LessonArt name="e1-integrity" sizes="(min-width: 1024px) 62vw, 100vw" loop />
+      </div>
+      <div className="w6 hc7-in">
         <div className="hc7-side">
           <h2 id="hc-h" className="h6-dark-h hc7-h">
             Using AI isn&rsquo;t cheating. Handing it your thinking is.
           </h2>
           <p className="hc7-sub">Your teacher&rsquo;s rules beat ours. When in doubt, ask them.</p>
           <Link href={LESSON_31_HREF} className="hc7-cta">
-            Practise the gray areas in lesson 3.1 <span aria-hidden="true">→</span>
+            Practice the gray areas in lesson 3.1
           </Link>
+          <ArtCredit />
         </div>
         <HonorRows rows={ROWS} />
+      </div>
+    </section>
+  );
+}
+
+/** Any page that shows a large lesson picture says how it was made. */
+export function ArtCredit() {
+  return (
+    <p className="ai-cred">
+      3D paper model, built in Blender with AI help. <Link href="/sources#src-assets">How we made it</Link>
+    </p>
+  );
+}
+
+/* ------------------------------ 6c. The trainer (/train) ------------------------------ */
+
+const TRAIN_LESSON = "f2-learning-from-data";
+
+export function Train() {
+  const l = lessonIndex[TRAIN_LESSON];
+  return (
+    <section id="home-train" className="h6-sec tr7" aria-labelledby="tr-h">
+      <div className="w6 tr7-grid">
+        <div className="tr7-art">
+          <LessonArt name={TRAIN_LESSON} sizes="(min-width: 1024px) 50vw, 100vw" loop />
+          <ArtCredit />
+        </div>
+        <div className="tr7-say">
+          <h2 id="tr-h" className="h6-h2">
+            Train a small image model in your browser
+          </h2>
+          <p className="t6-lead">Nothing leaves your device.</p>
+          <p className="tr7-more">
+            It pairs with lesson <span className="num">{l.n}</span>,{" "}
+            <Link href={`/lesson/${TRAIN_LESSON}`}>{l.title}</Link>.
+          </p>
+          <Link href="/train" className="btn btn-lg">
+            Train a model
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -298,7 +334,6 @@ export function WhereNext() {
     <section className="h6-next" aria-labelledby="next-h">
       <div className="w6 h6-next-row">
         <h2 id="next-h" className="h6-next-h">
-          <span className="h6-next-dot" aria-hidden="true" />
           Where to next?
         </h2>
         <ul className="h6-next-list">
@@ -308,7 +343,7 @@ export function WhereNext() {
                 href={n.href}
                 className={n.pip ? "h6-next-btn h6-next-btn--pip" : "h6-next-btn"}
               >
-                {n.label} {Arrow}
+                {n.label}
               </Link>
             </li>
           ))}

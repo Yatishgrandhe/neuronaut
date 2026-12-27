@@ -1,0 +1,20 @@
+/* Pieces shared by /learn, the unit pages, the lesson and /start (components/path-bits.tsx, v7). */
+
+.art-credit { font: 400 var(--v6-small)/1.4 var(--v6-sans); color: var(--v6-on-dark-muted); }
+
+/* A lesson's state: a tick, a play mark or a padlock. */
+.lp-dot { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--v6-ink); box-shadow: 0 0 0 1px var(--v6-line-2); }
+.lp-dot svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lp-dot[data-state="done"] { background: var(--v6-ink); color: #fff; box-shadow: none; }
+.lp-dot[data-state="now"] { background: var(--v6-pip); box-shadow: none; }
+.lp-dot:is([data-state="now"], [data-state="open"]) svg { width: 12px; height: 12px; fill: currentColor; stroke-width: 1; }
+.lp-dot[data-state="locked"] { color: var(--v6-muted); }
+
+/* The optional extra beside "How machines learn" and "Bias and fairness": a link to /train. */
+.train-extra {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-height: 44px; align-content: center;
+  padding: 12px 0 12px 16px; border-left: 3px solid var(--v6-gold); color: var(--v6-ink); font-size: var(--v6-small); line-height: 1.45; text-decoration: none;
+}
+.train-extra-t { font-weight: 600; text-decoration: underline; text-decoration-color: rgb(20 23 28 / 0.35); text-underline-offset: 4px; }
+.train-extra:hover .train-extra-t { text-decoration-color: var(--v6-pip); }
+.train-extra-d { color: var(--v6-muted); }

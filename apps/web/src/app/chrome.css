@@ -55,7 +55,7 @@
 /* ---------- Notebook: Note ---------- */
 .nb-note {
   display: block; margin: 0;
-  font: 500 1.125rem/1.25 var(--font-note); color: var(--redpen);
+  font: 500 var(--v6-body)/1.25 var(--font-note); color: var(--redpen);
   transform: rotate(var(--note-rot, -2deg)); transform-origin: left center;
 }
 .nb-note[data-tone="graphite"] { color: var(--graphite); }
@@ -64,7 +64,7 @@
 /* ---------- Notebook: TapedPhoto ---------- */
 .taped { margin: 0; width: fit-content; max-width: 100%; }
 .taped-frame {
-  position: relative; display: block; padding: 10px; background: var(--sheet);
+  position: relative; display: block; padding: 12px; background: var(--sheet);
   border: 1.5px solid var(--edge-ink); box-shadow: var(--sh-sheet);
   transform: rotate(var(--tape-rot, -3deg));
 }
@@ -72,9 +72,9 @@
 .taped-tape { position: absolute; z-index: 1; width: 76px; height: 24px; background: rgb(255 227 77 / 0.55); }
 .taped-tape-a { left: -22px; top: 8px; transform: rotate(-38deg); }
 .taped-tape-b { right: -22px; top: 8px; transform: rotate(36deg); }
-.taped-cap { display: grid; gap: 2px; margin-top: 12px; padding-left: 6px; transform: rotate(calc(var(--tape-rot, -3deg) * 0.5)); transform-origin: left top; }
-.taped-caption { font: 500 1.125rem/1.25 var(--font-note); color: var(--ink); }
-.taped-credit { font: 400 0.8125rem/1.4 var(--font-text); color: var(--graphite); }
+.taped-cap { display: grid; gap: 2px; margin-top: 12px; padding-left: 8px; transform: rotate(calc(var(--tape-rot, -3deg) * 0.5)); transform-origin: left top; }
+.taped-caption { font: 500 var(--v6-body)/1.25 var(--font-note); color: var(--ink); }
+.taped-credit { font: 400 var(--v6-small)/1.4 var(--font-text); color: var(--graphite); }
 
 /* ---------- Notebook: PipSticker ---------- */
 .pip-sticker { display: inline-block; line-height: 0; flex: none; }
@@ -104,8 +104,8 @@
    button, one text link. It sits on the footer, with a rule between them. */
 .page-end { padding: 48px 0 52px; border-bottom: 1px solid rgb(245 247 250 / 0.2); }
 .page-end-row { display: grid; gap: 24px 48px; align-items: center; }
-.page-end-h { max-width: 20em; font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem); line-height: 1.15; color: var(--paper); }
-.page-end-p { max-width: 36em; margin-top: 8px; font-size: 1.0625rem; line-height: 1.5; color: var(--on-night-2); }
+.page-end-h { max-width: 20em; font-size: var(--v6-h3); line-height: 1.15; color: var(--paper); }
+.page-end-p { max-width: 36em; margin-top: 8px; font-size: var(--v6-body); line-height: 1.5; color: var(--on-night-2); }
 .page-end-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-bottom: 4px; }
 /* "Start lesson 1" on the server, "Continue 2.3" after load: the same box either way. */
 .start-cta { min-width: 11.5rem; }

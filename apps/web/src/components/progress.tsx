@@ -53,7 +53,8 @@ interface Ctx {
   setState: (s: ProgressState) => void;
   reset: () => void;
   exportJson: () => string;
-  importJson: (text: string) => boolean;
+  /** `before` runs once the file is known to be a real backup, before it is merged in. */
+  importJson: (text: string, before?: () => void) => boolean;
 }
 
 const ProgressContext = createContext<Ctx | null>(null);
@@ -75,13 +76,15 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       setState,
       reset: () => write(createProgress()),
       exportJson: () => JSON.stringify({ app: "neuronaut", exportedAt: new Date().toISOString(), progress: state }, null, 2),
-      importJson: (text: string) => {
+      importJson: (text: string, before?: () => void) => {
         try {
           const parsed = JSON.parse(text);
           const raw = parsed?.app === "neuronaut" ? parsed.progress : parsed;
           if (!raw || (raw.version !== 1 && raw.version !== 2)) return false;
+          const incoming = parseProgress(raw);
+          before?.();
           // Merge, never overwrite: importing an old backup can't wipe newer progress here.
-          write(mergeProgress(read(), parseProgress(raw)));
+          write(mergeProgress(read(), incoming));
           return true;
         } catch {
           return false;

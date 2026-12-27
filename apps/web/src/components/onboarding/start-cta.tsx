@@ -21,6 +21,7 @@ export function useStartTarget() {
   const next = started ? nextLesson(state) : undefined;
   const continuing = Boolean(next && next.id !== FIRST.id);
   const lesson = next ?? FIRST;
+  const finished = started && !next;
   const needsSetup = !started && !(ob.ready && ob.state.done);
   return {
     ready,
@@ -28,10 +29,10 @@ export function useStartTarget() {
     /** Undefined once every lesson is done. */
     next,
     /** All lessons finished. */
-    finished: started && !next,
+    finished,
     needsSetup,
-    href: needsSetup ? "/start" : `/lesson/${lesson.id}`,
-    label: continuing ? `Continue ${lessonIndex[lesson.id]?.n ?? ""}`.trim() : "Start lesson 1",
+    href: finished ? "/review" : needsSetup ? "/start" : `/lesson/${lesson.id}`,
+    label: finished ? "Open Review" : continuing ? `Continue ${lessonIndex[lesson.id]?.n ?? ""}`.trim() : "Start lesson 1",
   };
 }
 
@@ -42,8 +43,8 @@ export function useStartTarget() {
 export function StartCta({ className = "btn btn-primary btn-lg", onDark }: { className?: string; onDark?: boolean }) {
   const t = useStartTarget();
   return (
-    <Link href={t.finished ? "/review" : t.href} className={`${className} start-cta${onDark ? " on-dark" : ""}`}>
-      {t.finished ? "Open Review" : t.label}
+    <Link href={t.href} className={`${className} start-cta${onDark ? " on-dark" : ""}`}>
+      {t.label}
     </Link>
   );
 }

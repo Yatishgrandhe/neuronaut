@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flashcards, seededShuffle, type StudyCard } from "@neuronaut/core";
-import { Note } from "./notebook";
 import { useProgress } from "./progress";
+import { StudyArt } from "./study-art";
 import "../app/study.css";
 
 type Scope = "finished" | "all";
@@ -33,6 +33,11 @@ export function Flashcards() {
   const cards = deck ?? base;
   const card = cards[i];
   const doneRound = ready && i >= cards.length && cards.length > 0;
+  // The card and its buttons go away at the end of a round: move focus to the result.
+  const doneH = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (doneRound) doneH.current?.focus();
+  }, [doneRound]);
 
   const start = (s: Scope) => {
     setScope(s);
@@ -74,8 +79,12 @@ export function Flashcards() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!card || e.target instanceof HTMLButtonElement && e.key === " ") return;
-      if (e.key === " " || e.key === "ArrowUp" || e.key === "ArrowDown") {
+      // Leave browser shortcuts (Alt+Left goes back) and held-down keys alone.
+      if (!card || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.target instanceof Element && e.target.closest("dialog, textarea, input, select")) return;
+      if (e.key === " ") {
+        // A focused button or link handles Space itself.
+        if (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement) return;
         e.preventDefault();
         setFlipped((f) => !f);
       } else if (e.key === "ArrowLeft") sort(false);
@@ -85,102 +94,126 @@ export function Flashcards() {
     return () => window.removeEventListener("keydown", onKey);
   }, [card, sort]);
 
+  const left = Math.max(0, cards.length - i);
+  const share = (n: number) => `${cards.length ? (n / cards.length) * 100 : 0}%`;
+
   return (
-    <div className="wrap-narrow study">
+    <div className="wrap study study-wrap fc-page">
       <header className="study-head">
-        <Link href="/learn" className="back-link">
-          Back to the course
-        </Link>
         <h1>Flashcards</h1>
-        <p className="lede">Read the front, say the answer in your head, then flip. Be honest about which pile it goes in.</p>
-        <div className="seg" role="group" aria-label="Which cards">
-          <button type="button" aria-pressed={active === "finished"} disabled={!finished.length} onClick={() => start("finished")}>
-            Lessons I&rsquo;ve done{finished.length ? ` (${finished.length})` : ""}
-          </button>
-          <button type="button" aria-pressed={active === "all"} onClick={() => start("all")}>
-            Whole course
-          </button>
-        </div>
+        <p className="lede">Read the front, say the answer in your head, then flip.</p>
       </header>
 
-      {!ready ? (
-        <div className="fc-card skel" aria-hidden />
-      ) : doneRound ? (
-        <section className="study-done" role="status">
-          <h2>Round {round} done</h2>
-          <p className="num">
-            {known} known, {learning.length} still learning.
-          </p>
-          <div className="study-actions">
-            {learning.length ? (
-              <button type="button" className="btn btn-primary btn-lg" onClick={again}>
-                Study the {learning.length} again
+      <div className="fc-layout">
+        <div className="fc-main">
+          {!ready ? (
+            <div className="fc-card fc-wait" aria-hidden />
+          ) : doneRound ? (
+            <section className="study-done">
+              <div>
+                <h2 ref={doneH} tabIndex={-1}>
+                  Round {round} done
+                </h2>
+                <p className="num">
+                  {learning.length
+                    ? `${cards.length - learning.length} of ${cards.length} went into Know it. ${learning.length} to go over again.`
+                    : "You sorted every card into Know it."}
+                </p>
+                <div className="study-actions">
+                  {learning.length ? (
+                    <button type="button" className="btn btn-primary btn-lg" onClick={again}>
+                      Study the {learning.length} again
+                    </button>
+                  ) : (
+                    <Link className="btn btn-primary btn-lg" href="/practice">
+                      Test yourself in Practice
+                    </Link>
+                  )}
+                  <button type="button" className="btn-secondary" onClick={() => start(active)}>
+                    Start over
+                  </button>
+                </div>
+              </div>
+              <StudyArt name="practice" sizes="(min-width: 1024px) 420px, 100vw" />
+            </section>
+          ) : card ? (
+            <>
+              <button type="button" className="fc-card" data-flipped={flipped} data-stack={Math.min(2, left - 1)} onClick={() => setFlipped((f) => !f)}>
+                <span className="fc-face fc-front" aria-hidden={flipped}>
+                  <span className="fc-kind">{card.kind === "idea" ? "Big idea" : "True or false?"}</span>
+                  <span className="fc-text">{card.front}</span>
+                  <span className="fc-from">
+                    <span>{card.lesson}</span>
+                    <span>Flip</span>
+                  </span>
+                </span>
+                <span className="fc-face fc-back" aria-hidden={!flipped}>
+                  <span className="fc-kind">Answer</span>
+                  <span className="fc-text fc-text-sm">{card.back}</span>
+                  <span className="fc-from">
+                    <span>{card.lesson}</span>
+                    <span>Flip back</span>
+                  </span>
+                </span>
               </button>
-            ) : (
-              <>
-                <p className="study-win">You sorted every card into &ldquo;Know it&rdquo;.</p>
-                <Link className="btn btn-primary btn-lg" href="/practice">
-                  Test yourself in Practice
-                </Link>
-              </>
-            )}
-            <button type="button" className="btn-secondary" onClick={() => start(active)}>
-              Start over
-            </button>
-            {learning.length ? (
-              <Link className="btn-secondary" href="/practice">
-                Test yourself in Practice
-              </Link>
-            ) : null}
-          </div>
-        </section>
-      ) : card ? (
-        <>
-          <p className="fc-tally num" aria-live="polite">
-            <span>
-              Card {i + 1} of {cards.length}
+              <p className="visually-hidden" aria-live="polite">
+                {flipped ? card.back : `Card ${i + 1} of ${cards.length}`}
+              </p>
+              <div className="fc-actions">
+                <button type="button" className="btn btn-ghost btn-lg" onClick={() => sort(false)}>
+                  Still learning
+                </button>
+                <button type="button" className="btn btn-primary btn-lg" onClick={() => sort(true)}>
+                  Know it
+                </button>
+              </div>
+            </>
+          ) : null}
+        </div>
+
+        <aside className="fc-side" aria-label="Deck">
+          <div className="fc-tally num">
+            <p>
+              <strong>{doneRound ? "All sorted" : `Card ${Math.min(i + 1, cards.length)} of ${cards.length}`}</strong>
+              {round > 1 ? <span>Round {round}</span> : null}
+            </p>
+            {/* This round's cards: known, still learning, not seen yet. The numbers are written out below. */}
+            <span className="fc-split" aria-hidden="true">
+              <i data-k="known" style={{ width: share(i - learning.length) }} />
+              <i data-k="learning" style={{ width: share(learning.length) }} />
             </span>
-            <span>
-              Still learning {learning.length} · Know it {known}
-            </span>
-          </p>
-          <button
-            type="button"
-            className="fc-card"
-            data-flipped={flipped}
-            data-stack={Math.min(2, cards.length - i - 1)}
-            onClick={() => setFlipped((f) => !f)}
-            aria-label={flipped ? "Showing the answer. Press to see the front." : "Showing the front. Press to flip."}
-          >
-            <span className="sheet fc-face fc-front" aria-hidden={flipped}>
-              <span className="fc-kind">{card.kind === "idea" ? "Big idea" : "True or false?"}</span>
-              <span className="fc-text">{card.front}</span>
-              <span className="fc-from">{card.lesson}</span>
-            </span>
-            <span className="sheet fc-face fc-back" aria-hidden={!flipped}>
-              <Note as="span" tone="graphite" rotate={-2} className="fc-kind-back">
-                answer
-              </Note>
-              <span className="fc-text fc-text-sm">{card.back}</span>
-              <span className="fc-from">{card.lesson}</span>
-            </span>
-          </button>
-          <div className="fc-actions">
-            <button type="button" className="btn btn-ghost btn-lg" onClick={() => sort(false)}>
-              Still learning
-            </button>
-            <button type="button" className="btn btn-primary btn-lg" onClick={() => sort(true)}>
-              Know it
-            </button>
+            <dl>
+              <div data-k="known">
+                <dt>Know it</dt>
+                <dd>{known}</dd>
+              </div>
+              <div data-k="learning">
+                <dt>Still learning</dt>
+                <dd>{learning.length}</dd>
+              </div>
+              <div>
+                <dt>To go</dt>
+                <dd>{left}</dd>
+              </div>
+            </dl>
             <button type="button" className="btn-secondary fc-undo" onClick={undo} disabled={i === 0}>
               Undo last card
             </button>
           </div>
-          <p className="study-keys">Keys: Space flips the card. Left arrow, still learning. Right arrow, know it.</p>
-        </>
-      ) : (
-        <p>No cards yet.</p>
-      )}
+          <div className="fc-deck">
+            <h2>Which cards</h2>
+            <div className="seg" role="group" aria-label="Which cards">
+              <button type="button" aria-pressed={active === "finished"} disabled={!finished.length} onClick={() => start("finished")}>
+                Lessons I&rsquo;ve done{finished.length ? ` (${finished.length})` : ""}
+              </button>
+              <button type="button" aria-pressed={active === "all"} onClick={() => start("all")}>
+                Whole course
+              </button>
+            </div>
+          </div>
+          <p className="study-keys st-keys">Keys: Space flips. Left arrow, still learning. Right arrow, know it.</p>
+        </aside>
+      </div>
     </div>
   );
 }

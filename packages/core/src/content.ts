@@ -170,12 +170,12 @@ const foundations: Lesson[] = [
         prompt: "\"The capital of France is ___\". What is an LLM doing when it fills the blank?",
         options: [
           "Calling the French government",
-          "Choosing the most likely next token from patterns in its training",
+          "Picking a likely next token from patterns in its training",
           "Searching a map",
           "Guessing completely at random",
         ],
         answer: 1,
-        explain: "\"Paris\" is overwhelmingly likely after that phrase in its training text, so the model predicts it.",
+        explain: "\"Paris\" is overwhelmingly likely after that phrase in its training text, so the model almost always picks it.",
       },
       {
         kind: "truefalse",

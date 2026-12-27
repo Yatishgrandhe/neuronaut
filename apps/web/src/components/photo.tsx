@@ -1,5 +1,11 @@
 import { photoCredit, photoUrl, photos, type PhotoKey } from "@neuronaut/core";
 
+/**
+ * The photos this site really shows. Add a key here when a page starts using one: About and Sources
+ * credit exactly these. (photos.ts still holds the rest of the collection from earlier designs.)
+ */
+export const USED_PHOTOS = ["classroom"] as const satisfies readonly PhotoKey[];
+
 /** Unsplash photo with responsive sizes. Credit appears on /about. */
 export function Photo({
   name,
@@ -9,7 +15,7 @@ export function Photo({
   priority,
   sizes = "(max-width: 720px) 100vw, 50vw",
 }: {
-  name: PhotoKey;
+  name: (typeof USED_PHOTOS)[number];
   width: number;
   height: number;
   className?: string;
@@ -37,7 +43,7 @@ export function Photo({
   );
 }
 
-export function PhotoCredit({ name }: { name: PhotoKey }) {
+export function PhotoCredit({ name }: { name: (typeof USED_PHOTOS)[number] }) {
   const p = photos[name];
   const c = photoCredit(p);
   return (

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Download } from "lucide-react";
-import { ASSETS, TEAM_GAP } from "@/lib/records";
+import { DocToc } from "@/components/doc-toc";
+import { ASSETS, TEAM_GAP, type Asset } from "@/lib/records";
+import "../docs.css";
 
 export const metadata: Metadata = {
   title: "Copyright checklist",
@@ -11,14 +13,27 @@ export const metadata: Metadata = {
 const CHECKS = [
   "All lesson text and practice questions were written for Neuronaut; outside frameworks are linked, not copied.",
   "Every outside image, font and code library is listed below with its licence.",
-  "Photographers, NASA and the U.S. Navy are credited where their images appear and on the About page.",
+  "Every photographer is credited, where the photo appears or on the About page.",
   "No music, sound or video from other creators is used.",
   "The only live AI text, Ask Pip\u2019s answers, is labelled on screen as AI-written.",
 ];
 
+const PLURAL: Partial<Record<Asset["kind"], string>> = {
+  Image: "Images",
+  Font: "Fonts",
+  "Code library": "Code libraries",
+  "Curriculum reference": "Curriculum references",
+};
+const slug = (kind: string) => `a-${kind.toLowerCase().replace(/\W+/g, "-")}`;
+const KINDS = [...new Set(ASSETS.map((a) => a.kind))].map((kind) => ({
+  kind,
+  title: PLURAL[kind] ?? kind,
+  assets: ASSETS.filter((a) => a.kind === kind),
+}));
+
 export default function CopyrightChecklistPage() {
   return (
-    <article className="wrap doc">
+    <article className="wrap doc doc7">
       <header className="doc-head">
         <h1>Copyright checklist</h1>
         <p className="lede">
@@ -33,47 +48,53 @@ export default function CopyrightChecklistPage() {
         </p>
       </header>
 
-      <h2>Checks</h2>
-      <ul className="doc-checks">
-        {CHECKS.map((c) => (
-          <li key={c}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-            <span>{c}</span>
-          </li>
-        ))}
-      </ul>
+      <DocToc items={[{ id: "checks", label: "Checks" }, ...KINDS.map((k) => ({ id: slug(k.kind), label: k.title, note: String(k.assets.length) }))]} />
 
-      <h2>Assets</h2>
-      <div className="doc-table-wrap">
-        <table className="doc-table">
-          <thead>
-            <tr>
-              <th scope="col">Item</th>
-              <th scope="col">Creator</th>
-              <th scope="col">Licence</th>
-              <th scope="col">How we used it</th>
-              <th scope="col">Permission</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ASSETS.map((a) => (
-              <tr key={a.item}>
-                <td data-label="Item">
-                  <span>
-                    {a.source ? <a href={a.source}>{a.item}</a> : a.item}
-                    {a.kind !== "Original work" && !a.source ? <span className="doc-gap"> (source link: {TEAM_GAP.toLowerCase()})</span> : null}
-                  </span>
-                </td>
-                <td data-label="Creator">{a.creator}</td>
-                <td data-label="Licence">{a.licenseUrl ? <a href={a.licenseUrl}>{a.license}</a> : a.license}</td>
-                <td data-label="How used">{a.howUsed}</td>
-                <td data-label="Permission">{a.permission}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="doc-main">
+        <h2 id="checks">Checks</h2>
+        <ul className="doc-checks">
+          {CHECKS.map((c) => (
+            <li key={c}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <span>{c}</span>
+            </li>
+          ))}
+        </ul>
+
+        {/* Roles are spelled out because phones lay the rows out as blocks, which drops table semantics. */}
+        {KINDS.map((k) => (
+          <section key={k.kind} aria-labelledby={slug(k.kind)}>
+            <h2 id={slug(k.kind)}>{k.title}</h2>
+            <table className="rec" role="table" aria-labelledby={slug(k.kind)}>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">Item and creator</th>
+                  <th scope="col" role="columnheader">How we used it</th>
+                  <th scope="col" role="columnheader">Licence and permission</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {k.assets.map((a) => (
+                  <tr key={a.item} role="row">
+                    <th scope="row" role="rowheader">
+                      <span className="rec-item">{a.source ? <a href={a.source}>{a.item}</a> : a.item}</span>
+                      <span className="rec-by">{a.creator}</span>
+                      {a.kind !== "Original work" && !a.source ? <span className="doc-gap">Source link: {TEAM_GAP.toLowerCase()}</span> : null}
+                    </th>
+                    <td role="cell" data-label="How we used it">
+                      {a.howUsed}
+                    </td>
+                    <td role="cell" data-label="Licence and permission">
+                      <span className="rec-lic">{a.licenseUrl ? <a href={a.licenseUrl}>{a.license}</a> : a.license}</span> {a.permission}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        ))}
       </div>
     </article>
   );

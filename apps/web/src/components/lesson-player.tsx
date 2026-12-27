@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   completeLesson,
   dayKey,
   dueReviewKeys,
   getLesson,
   getModule,
+  hasArt,
   isLessonUnlocked,
   levelProgress,
   nextLesson,
@@ -17,9 +18,12 @@ import {
 import { BadgeGlyph } from "./badge";
 import { lessonIndex } from "./home-sky/content";
 import { lessonSteps } from "./lesson-flow";
+import { LessonArt } from "./lesson-art";
+import { Mark } from "./notebook";
+import { ArtCredit, TrainExtra, TRAIN_LESSONS } from "./path-bits";
 import { PipDrawer } from "./pip-drawer";
-import { Mark, Note, PipSticker, RedPen } from "./notebook";
 import { useProgress } from "./progress";
+import { exercisePrompt } from "./exercise";
 import { Runner, type RunMeta, type RunResult } from "./runner";
 
 type Phase = "run" | "done";
@@ -52,19 +56,36 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   const mod = getModule(lesson.moduleId)!;
   const { state, setState, ready } = useProgress();
   const [phase, setPhase] = useState<Phase>("run");
-  const [outcome, setOutcome] = useState<{ events: ProgressEvent[]; accuracy: number; meta: RunMeta; next?: { id: string; title: string } } | null>(null);
+  const [outcome, setOutcome] = useState<{ events: ProgressEvent[]; accuracy: number; meta: RunMeta; missed: string[]; next?: { id: string; title: string } } | null>(null);
 
   const n = lessonIndex[lesson.id]?.n ?? "";
+  const art = hasArt(lesson.id) ? lesson.id : null;
+  // The finish replaces a long page: start it at the top, with focus on its heading.
+  const doneH = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (phase !== "done") return;
+    window.scrollTo(0, 0);
+    doneH.current?.focus({ preventScroll: true });
+  }, [phase]);
 
   if (ready && !isLessonUnlocked(state, lessonId) && phase !== "done") {
     return (
-      <div className="wrap-read locked-screen">
-        <PipSticker pose="think" size={96} />
-        <h1>This lesson is still locked</h1>
-        <p>Finish the lesson before it in {mod.title} first. Lessons build on each other.</p>
-        <Link className="btn btn-primary btn-lg" href={`/learn/${mod.id}`}>
-          Back to {mod.title}
-        </Link>
+      <div className="fin fin-locked">
+        <div className="fin-band">
+          <div className="fin-copy">
+            <h1>This lesson is still locked</h1>
+            <p className="fin-title">Finish the lesson before it in {mod.title} first. Lessons build on each other.</p>
+            <Link className="btn btn-primary btn-lg fin-cta" href={`/learn/${mod.id}`}>
+              Back to {mod.title}
+            </Link>
+          </div>
+          {art ? (
+            <div className="fin-art">
+              <LessonArt name={art} sizes="(max-width: 767px) 60vw, 50vw" priority />
+              <ArtCredit />
+            </div>
+          ) : null}
+        </div>
       </div>
     );
   }
@@ -77,7 +98,8 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
     );
     setState(r.state);
     const nx = nextLesson(r.state);
-    setOutcome({ events: r.events, accuracy: r.accuracy, meta, next: nx ? { id: nx.id, title: nx.title } : undefined });
+    const missed = results.filter((x) => x.retried || !x.correct).map((x) => x.key.split(":")[1]);
+    setOutcome({ events: r.events, accuracy: r.accuracy, meta, missed, next: nx ? { id: nx.id, title: nx.title } : undefined });
     setPhase("done");
   };
 
@@ -102,6 +124,12 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
             </>
           ),
           exitLabel: mod.title,
+          art: art ? (
+            <>
+              <LessonArt name={art} sizes="(max-width: 767px) 40vw, (max-width: 1023px) 300px, 42vw" priority loop />
+              <ArtCredit />
+            </>
+          ) : null,
           aside: <PipDrawer lessonId={lesson.id} lessonTitle={lesson.title} />,
         }}
       />
@@ -126,29 +154,25 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   const nextN = hasNext ? (lessonIndex[outcome!.next!.id]?.n ?? "") : "";
   const nextMin = hasNext ? lessonIndex[outcome!.next!.id]?.minutes : undefined;
 
-  return (
-    <div className="done-screen">
-      <div className="wrap-read done-inner">
-        <header className="done-head">
-          <div>
-            <h1>Lesson {n} complete</h1>
-            <p className="lede">{lesson.title}</p>
-          </div>
-          <PipSticker pose="cheer" size={88} rotate={4} className="done-pip" />
-        </header>
+  const missed = lesson.exercises.filter((e) => outcome?.missed.includes(e.id));
+  // One clear next step: the next lesson, else the reviews that are due, else practice.
+  const primary = hasNext
+    ? { href: `/lesson/${outcome!.next!.id}`, label: `Next: ${outcome!.next!.title}`, note: `Lesson ${nextN}${nextMin ? `, about ${nextMin} minutes` : ""}.` }
+    : due
+      ? { href: "/review", label: `Review ${due} due`, note: `${due} review card${due > 1 ? "s are" : " is"} due. Reviewing the same day is what makes it stick.` }
+      : { href: "/practice", label: "Practise what you know least", note: "That was the last lesson. Practice and Review keep it from fading." };
 
-        <section className="rc" aria-labelledby="rc-h">
-          <div className="rc-top">
-            <h2 id="rc-h">Report card</h2>
-            <p className="rc-grade">
-              <span className="rc-pct num">{pct}%</span>
-              <RedPen shape="circle" draw="now" className="rc-circle" />
-              <span className="visually-hidden"> right on the first try</span>
-            </p>
-          </div>
-          <dl className="rc-rows">
+  return (
+    <div className="fin">
+      <div className="fin-band">
+        <div className="fin-copy">
+          <h1 ref={doneH} tabIndex={-1}>
+            Lesson {n} complete
+          </h1>
+          <p className="fin-title">{lesson.title}</p>
+          <dl className="fin-stats">
             <div>
-              <dt>First-try accuracy</dt>
+              <dt>Right first try</dt>
               <dd className="num">{pct}%</dd>
             </div>
             <div>
@@ -159,86 +183,85 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
               <dt>Time</dt>
               <dd className="num">{time}</dd>
             </div>
-            <div>
-              <dt>Streak</dt>
-              <dd className="num">
-                {state.streak.current} {state.streak.current === 1 ? "day" : "days"}
-              </dd>
-            </div>
             {bestCombo >= 3 ? (
-              <div>
+              <div className="fin-run">
                 <dt>Best run</dt>
                 <dd className="num">{bestCombo} in a row</dd>
               </div>
             ) : null}
-            <div className="rc-level">
-              <dt>Level</dt>
-              <dd className="num">
-                {lp.level}
-                <span className="rc-sub">
-                  {" "}
-                  · {lp.into} of {lp.span} XP to the next
-                </span>
-                <span className="inkbar" aria-hidden="true">
-                  <span style={{ width: `${(lp.into / lp.span) * 100}%` }} />
-                </span>
-              </dd>
-            </div>
           </dl>
-          <Note rotate={-2} className="rc-note">
-            {levelUp?.type === "level" ? "Level up. " : ""}
-            {pct === 100 ? "No misses." : "The ones you missed are in Review."}
-          </Note>
-          {usedFreeze ? <p className="done-note">A streak freeze covered the day you missed. No stress.</p> : null}
+          <Link className="btn btn-primary btn-lg fin-cta" href={primary.href}>
+            {primary.label}
+          </Link>
+          <p className="fin-note">{primary.note}</p>
+        </div>
+        {art ? (
+          <div className="fin-art">
+            <LessonArt name={art} sizes="(max-width: 767px) 60vw, 50vw" priority loop />
+            <ArtCredit />
+          </div>
+        ) : null}
+      </div>
+
+      <div className="fin-body">
+        <section className="fin-learned" aria-labelledby="learned-h">
+          <h2 id="learned-h">What you covered</h2>
+          <ul>
+            {lesson.cards.map((c) => (
+              <li key={c.title}>
+                <h3>{c.title}</h3>
+                <p>{c.body}</p>
+              </li>
+            ))}
+          </ul>
+          {TRAIN_LESSONS.includes(lesson.id) ? <TrainExtra /> : null}
         </section>
 
-        {badges.length > 0 && (
-          <section className="new-badges" aria-labelledby="nb-h">
-            <h2 id="nb-h">New badge{badges.length > 1 ? "s" : ""}</h2>
-            <ul>
-              {badges.map((b) => (
-                <li key={b.id}>
-                  <BadgeGlyph glyph={b.glyph} earned size={56} />
-                  <div>
-                    <p className="badge-name">{b.name}</p>
-                    <p className="badge-desc">{b.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+        <div className="fin-side">
+          <section aria-labelledby="back-h">
+            <h2 id="back-h">{missed.length ? "Coming back in Review" : "No misses"}</h2>
+            {missed.length ? (
+              <ul className="fin-missed">
+                {missed.map((e) => (
+                  <li key={e.id}>{e.kind === "truefalse" ? e.statement : exercisePrompt(e)}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>Every question right on the first try.</p>
+            )}
+            {hasNext && due ? (
+              <Link className="btn-secondary" href="/review">
+                Review {due} due
+              </Link>
+            ) : null}
           </section>
-        )}
-
-        {/* One clear next step: the next lesson, else the reviews that are due, else the course.
-            Everything else is a text link. */}
-        <div className="done-actions">
-          <p className="done-next">
-            {hasNext ? "Keep going" : due ? "One thing left today" : "That was the last lesson"}
-            <span>
-              {hasNext
-                ? `Lesson ${nextN}${nextMin ? `, about ${nextMin} minutes` : ""}.${due ? ` Or clear the ${due} review card${due > 1 ? "s" : ""} from today first.` : ""}`
-                : due
-                  ? `${due} review card${due > 1 ? "s are" : " is"} due. Reviewing the same day is what makes it stick.`
-                  : "Practice and Review keep it from fading."}
+          <section aria-labelledby="lvl-h">
+            <h2 id="lvl-h">
+              {levelUp?.type === "level" ? "Level up: level" : "Level"} <span className="num">{lp.level}</span>
+            </h2>
+            <span className="inkbar" aria-hidden="true">
+              <span style={{ width: `${(lp.into / lp.span) * 100}%` }} />
             </span>
-          </p>
-          {hasNext ? (
-            <Link className="btn btn-primary btn-lg" href={`/lesson/${outcome!.next!.id}`}>
-              Next: {outcome!.next!.title}
-            </Link>
-          ) : due ? (
-            <Link className="btn btn-primary btn-lg" href="/review">
-              Review {due} due
-            </Link>
-          ) : (
-            <Link className="btn btn-primary btn-lg" href="/practice">
-              Practise what you know least
-            </Link>
-          )}
-          {hasNext && due ? (
-            <Link className="btn-secondary" href="/review">
-              Review {due} due
-            </Link>
+            <p className="num">
+              {lp.into} of {lp.span} XP to the next. Streak: {state.streak.current} {state.streak.current === 1 ? "day" : "days"}.
+            </p>
+            {usedFreeze ? <p>A streak freeze covered the day you missed.</p> : null}
+          </section>
+          {badges.length > 0 ? (
+            <section className="fin-badges" aria-labelledby="nb-h">
+              <h2 id="nb-h">New seal{badges.length > 1 ? "s" : ""}</h2>
+              <ul>
+                {badges.map((b) => (
+                  <li key={b.id}>
+                    <BadgeGlyph glyph={b.glyph} earned size={48} />
+                    <div>
+                      <p className="badge-name">{b.name}</p>
+                      <p className="badge-desc">{b.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
           <Link className="btn-secondary" href="/learn">
             Back to the course

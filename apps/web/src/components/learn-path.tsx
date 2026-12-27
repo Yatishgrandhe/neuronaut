@@ -7,6 +7,7 @@ import {
   dayKey,
   dueReviewKeys,
   flashcards,
+  hasArt,
   isLessonUnlocked,
   levelProgress,
   masteryLabel,
@@ -18,17 +19,94 @@ import {
 import { BadgeGlyph } from "./badge";
 import { GOALS, useDailyGoal } from "./daily-goal";
 import { units } from "./home-sky/content";
-import { RedPen } from "./notebook";
+import { LessonArt } from "./lesson-art";
 import { buildPlan, goalLabel } from "./onboarding/plan";
 import { useOnboarding } from "./onboarding/store";
+import { ArtCredit, StateDot, TRAIN_LESSONS, TrainExtra, type LessonState } from "./path-bits";
 import { useProgress } from "./progress";
-import "../app/syllabus.css";
 import "../app/path.css";
 
+/** The lesson to do next, at the top of the page: its picture, what it is, and one button. */
+export function NextUp() {
+  const { state, ready } = useProgress();
+  const current = ready ? nextLesson(state) : undefined;
+  const allDone = ready && !current;
+  const due = ready ? dueReviewKeys(state, dayKey()).length : 0;
+  // The server and the first render show lesson 1, which is right for a first visit.
+  const unit = units.find((u) => u.lessons.some((l) => l.id === current?.id)) ?? units[0];
+  const l = unit.lessons.find((x) => x.id === current?.id) ?? unit.lessons[0];
+  const started = Object.keys(state.lessons).length > 0;
+
+  if (allDone)
+    return (
+      <section className="lnext" aria-labelledby="next-h">
+        <div className="lnext-art">
+          <LessonArt name="review" sizes="(max-width: 599px) 120px, 420px" decorative priority loop />
+        </div>
+        <div className="lnext-copy">
+          <p className="lnext-meta">Every lesson done</p>
+          <h2 id="next-h">{due ? `${due} review card${due > 1 ? "s" : ""} due today` : "Nothing due today"}</h2>
+          <p className="lnext-sum">Questions come back on the day you are likely to forget them.</p>
+        </div>
+        <Link className="btn btn-primary btn-lg lnext-go" href={due ? "/review" : "/practice"}>
+          {due ? "Review now" : "Practise"}
+        </Link>
+      </section>
+    );
+
+  return (
+    <section className="lnext" aria-labelledby="next-h">
+      <div className="lnext-art">
+        {hasArt(l.id) ? <LessonArt name={l.id} sizes="(max-width: 599px) 120px, 420px" decorative priority loop /> : null}
+        <ArtCredit />
+      </div>
+      <div className="lnext-copy">
+        <p className="lnext-meta">
+          {started ? "Up next" : "Start here"}: lesson <span className="num">{l.n}</span>, <span className="num">{l.minutes}</span> min
+        </p>
+        <h2 id="next-h">{l.title}</h2>
+        <p className="lnext-sum">{l.summary}</p>
+      </div>
+      <Link className="btn btn-primary btn-lg lnext-go" href={`/lesson/${l.id}`}>
+        {started ? "Continue" : "Start"} lesson {l.n}
+      </Link>
+    </section>
+  );
+}
+
+/** Phones and tablets: the day in one line under the next lesson. The full panel is further down (#your-day). */
+export function DayLine() {
+  const { state, ready } = useProgress();
+  const [goal] = useDailyGoal();
+  const today = ready ? dayKey() : "1970-01-01";
+  const streak = ready ? visibleStreak(state, today) : 0;
+  const xp = ready ? (state.history[today] ?? 0) : 0;
+  const due = ready ? dueReviewKeys(state, today).length : 0;
+  return (
+    <a className="day-line" href="#your-day">
+      <span className="num">
+        <strong>{streak}</strong>-day streak
+      </span>
+      <span className="num">
+        <strong>
+          {xp}/{goal}
+        </strong>{" "}
+        XP today
+      </span>
+      <span className="num">
+        <strong>{due}</strong> to review
+      </span>
+      <span className="visually-hidden">. Goal, study modes and seals</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M4 6.5l4 4 4-4" />
+      </svg>
+    </a>
+  );
+}
+
 /**
- * The syllabus at full size: every unit and lesson as a textbook table of contents, with this
- * browser's progress in the status column. "Done" gets a red-pen check and its mastery level,
- * the next lesson gets the highlighter, and a locked lesson is plain text, not a link.
+ * The whole course: each unit, then its lessons as rows with a small picture, a state disc and the
+ * state in words. A locked lesson is plain text, not a link.
  */
 export function LearnPath() {
   const { state, ready } = useProgress();
@@ -42,18 +120,18 @@ export function LearnPath() {
   const goal = plan ? goalLabel(plan.goal) : null;
 
   return (
-    <div className="learn-sy">
+    <div className="learn-units">
       <p className="sy-goalnote">
         {plan && goal ? (
           <>
-            <strong>Your goal: {goal}.</strong> Lessons marked &ldquo;goal&rdquo; matter most for it; your focus is Unit {plan.focus.n}.{" "}
+            <strong>Your goal: {goal}.</strong> Lessons marked &ldquo;for your goal&rdquo; matter most for it.{" "}
             <Link className="link" href="/start">
               Change
             </Link>
           </>
         ) : (
           <>
-            No goal set yet. Two minutes of setup marks the lessons that matter most for you.{" "}
+            No goal set yet. Setup marks the lessons that matter most for you.{" "}
             <Link className="link" href="/start">
               Set up
             </Link>
@@ -62,99 +140,90 @@ export function LearnPath() {
       </p>
       {units.map((u) => {
         const { done, total } = moduleProgress(state, u.id);
+        const canTestOut = ready && u.n > 1 && done < total && !state.testedOut[u.id] && u.lessons.some((l) => !isLessonUnlocked(state, l.id));
         return (
-          <section key={u.id} className="sy-unit" aria-labelledby={`unit-${u.id}`}>
-            <header className="sy-unit-head">
-              <h2 className="sy-unit-h" id={`unit-${u.id}`}>
-                <span className="sy-unit-n">Unit {u.n}</span>
-                <span className="sy-unit-t">{u.title}</span>
+          <section key={u.id} className="lp-unit" aria-labelledby={`unit-${u.id}`}>
+            <header className="lp-unit-head">
+              <h2 id={`unit-${u.id}`}>
+                <span className="lp-unit-n">Unit {u.n}</span> {u.title}
               </h2>
-              <p className="sy-unit-d">{u.description}</p>
-              <p className="sy-unit-m">
-                {ready ? (
-                  <>
-                    <span className="num">{done}</span> of <span className="num">{total}</span> done
-                  </>
-                ) : (
-                  <>
-                    <span className="num">{total}</span> lessons
-                  </>
-                )}{" "}
-                · <span className="num">{u.minutes}</span> minutes
+              <p className="lp-unit-d">{u.description}</p>
+              <p className="lp-unit-m">
+                <span className="lp-pips" aria-hidden="true">
+                  {u.lessons.map((l) => (
+                    <span key={l.id} data-on={Boolean(state.lessons[l.id]) || undefined} />
+                  ))}
+                </span>
+                <span>
+                  <span className="num">{ready ? done : 0}</span> of <span className="num">{total}</span> done, <span className="num">{u.minutes}</span> min in all
+                </span>
               </p>
-              {ready && u.n > 1 && done < total && !state.testedOut[u.id] && u.lessons.some((l) => !isLessonUnlocked(state, l.id)) ? (
-                <Link className="sy-testout" href={`/test-out/${u.id}`}>
-                  <span aria-hidden="true">⤳</span> Jump here? Test out
-                  <span className="sy-testout-sub">3 questions · +30 XP</span>
-                </Link>
-              ) : ready && state.testedOut[u.id] && done < total ? (
-                <p className="sy-testedout">Tested out: every lesson here is open.</p>
-              ) : null}
-              <p className="sy-unit-links">
+              <p className="lp-unit-links">
                 <Link className="link" href={`/learn/${u.id}`}>
-                  Unit guide and sources
+                  Unit guide<span className="visually-hidden">: {u.title}</span>
                 </Link>
                 {ready && done > 0 ? (
                   <Link className="link" href="/practice" aria-label={`Practice ${u.title}: questions from your weakest lessons`}>
-                    Unit practice
+                    Practice
                   </Link>
-                ) : (
-                  <span className="sy-unit-off">Practice opens after your first lesson here.</span>
-                )}
+                ) : null}
+                {canTestOut ? (
+                  <Link className="link" href={`/test-out/${u.id}`}>
+                    Know this already? Test out<span className="visually-hidden"> of unit {u.n}</span>
+                  </Link>
+                ) : null}
               </p>
+              {ready && state.testedOut[u.id] && done < total ? <p className="lp-testedout">Tested out: every lesson here is open.</p> : null}
             </header>
 
-            <ol className="sy-rows" aria-label={`Lessons in unit ${u.n}, ${u.title}`}>
+            <ol className="lp-rows" aria-label={`Lessons in unit ${u.n}, ${u.title}`}>
               {u.lessons.map((l) => {
                 const rec = state.lessons[l.id];
-                const locked = ready && !rec && !isLessonUnlocked(state, l.id);
-                const level = rec ? masteryLabel(masteryOf(state, l.id, today)) : null;
+                const st: LessonState = rec ? "done" : current?.id === l.id ? "now" : !ready || isLessonUnlocked(state, l.id) ? "open" : "locked";
+                const word = !ready
+                  ? null
+                  : st === "done"
+                    ? "Done"
+                    : st === "now"
+                      ? started
+                        ? "Continue"
+                        : "Start"
+                      : st === "open"
+                        ? "Open"
+                        : "Locked";
                 const cells = (
                   <>
-                    <span className="sy-n num">
-                      {l.n}
-                      {plan?.tagged.includes(l.id) ? (
-                        <span className="sy-goal">
-                          goal<span className="visually-hidden">: matters most for your goal</span>
-                        </span>
-                      ) : null}
+                    <span className="lp-thumb">
+                      {hasArt(l.id) ? <LessonArt name={l.id} sizes="144px" decorative /> : null}
+                      {ready ? <StateDot state={st} /> : null}
                     </span>
-                    <span className="sy-main">
-                      <span className="sy-t">{l.title}</span>
-                      <span className="sy-o">{l.summary}</span>
+                    <span className="lp-main">
+                      <span className="lp-t">
+                        <span className="num lp-n">{l.n}</span> {l.title}
+                      </span>
+                      <span className="lp-o">{l.summary}</span>
+                      <span className="lp-m">
+                        <span className="num">{l.minutes} min</span>
+                        {plan?.tagged.includes(l.id) ? <span className="lp-goal">For your goal</span> : null}
+                      </span>
                     </span>
-                    <span className="sy-min">
-                      <span className="num">{l.minutes}</span> min
-                    </span>
-                    <span className="sy-status">
-                      {!ready ? null : rec ? (
-                        <>
-                          <span className="sy-done">
-                            <RedPen shape="check" draw="now" /> Done
-                          </span>
-                          <span className="sy-level">{level}</span>
-                        </>
-                      ) : current?.id === l.id ? (
-                        <span className="sy-go">{started ? "Continue" : "Start"}</span>
-                      ) : locked ? (
-                        <span className="sy-locked">
-                          Locked<span className="visually-hidden">: finish the lesson before it first</span>
-                        </span>
-                      ) : null}
+                    <span className="lp-state">
+                      {word}
+                      {rec && ready ? <span className="lp-level">{masteryLabel(masteryOf(state, l.id, today))}</span> : null}
+                      {st === "locked" ? <span className="visually-hidden">: finish the lesson before it first</span> : null}
                     </span>
                   </>
                 );
                 return (
-                  <li key={l.id}>
-                    {locked ? (
-                      <span className="sy-row" data-locked>
-                        {cells}
-                      </span>
+                  <li key={l.id} data-state={ready ? st : undefined}>
+                    {st === "locked" ? (
+                      <span className="lp-row">{cells}</span>
                     ) : (
-                      <Link href={`/lesson/${l.id}`} className="sy-row" aria-current={current?.id === l.id ? "step" : undefined}>
+                      <Link href={`/lesson/${l.id}`} className="lp-row" aria-current={st === "now" ? "step" : undefined}>
                         {cells}
                       </Link>
                     )}
+                    {TRAIN_LESSONS.includes(l.id) ? <TrainExtra /> : null}
                   </li>
                 );
               })}
@@ -183,7 +252,7 @@ const ICONS = {
 } as const;
 
 /**
- * Above the syllabus: the day at a glance. Streak (a flame that lights once today's goal is met) and
+ * Beside the course (under it on phones): the day at a glance. Streak (a flame that lights once today's goal is met) and
  * level (a bar that fills as XP comes in), the daily goal, and the three study modes as tiles with
  * what each holds right now. Under them, every seal the course gives, earned ones in colour.
  */
@@ -209,13 +278,15 @@ export function PathRail() {
   const earned = BADGES.filter((b) => state.badges[b.id]).length;
 
   return (
-    <aside className="today" aria-label="Your day">
+    <aside className="today" id="your-day" aria-label="Your day">
       <section className="today-me" aria-label="Streak and level">
         <div className="today-streak" data-lit={met || undefined}>
           <Flame />
           <p>
-            <span className="today-big num">{streak}</span> {streak === 1 ? "day" : "days"}
-            <span className="today-sub">{met ? "Today's goal met. Streak lit." : "Streak: meet today's goal to light it"}</span>
+            <span className="today-days">
+              <span className="today-big num">{streak}</span> {streak === 1 ? "day" : "days"}
+            </span>
+            <span className="today-sub">{met ? "Today's goal met. Streak lit." : "Meet today's goal to light the streak"}</span>
           </p>
         </div>
         <div className="today-level">

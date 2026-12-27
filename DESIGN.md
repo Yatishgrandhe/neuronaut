@@ -904,3 +904,106 @@ the brief's royal-blue "selected" is now Pip orange on the warm tint.
 - Loader: the N mark with a travelling orange signal. First page of a visit shows it on midnight for one full pass (~1.9s); this costs Speed Index (home 98/97) and was chosen by the owner.
 - Setup (/start) is three steps: goal, daily pace, plan. The intro, AI-use question, reflection and warm-up quiz were removed. White page, one progress line, heading on the page with a small Pip byline, hairline cards.
 - No scrapbook props anywhere: highlighter swipes, handwritten notes, tilted stamps and taped photos, peeking Pip stickers, uppercase eyebrows, code-style type and zero-padded numbers ("01") are gone. The handwriting and mono fonts are no longer loaded. Only the nav wordmark keeps its tilted Pip.
+
+## v7: paper models, and room to use them (owner request 2026-12-24)
+
+Palette, type, logo and the copy rules are unchanged. v7 wins where it differs from v6.x.
+
+- **One picture system.** Every lesson has its own artwork: a small cut-paper model photographed on a
+  midnight table, made with an image model that runs locally on our own Mac. Midnight `#121633` ground,
+  Pip orange as the one loud colour, mist and white paper, a little gold. No people, no text in the
+  picture, no robots with faces, no glowing brains, no purple. The object is a metaphor for the lesson,
+  so it teaches something. Always drawn through `<LessonArt>` (`components/lesson-art.tsx`), 3:2.
+- **Pictures are labelled honestly.** They are AI-made, and this site teaches disclosure: `/sources` and
+  the copyright checklist name the model, its licence and the prompts, and any page that shows a large
+  one carries a short "Picture made with AI" credit.
+- **No empty rectangles.** A grey block standing in for a picture is a bug. An empty state says what
+  will be there and gives one action.
+- **Fewer boxes.** Separate with space and hairlines before reaching for another bordered card. Never a
+  card inside a card.
+- **Bands earn their height.** The midnight page header is at most about a third of a phone screen.
+- **Every screen size.** 320, 360, 390, 768, 1024, 1280, 1440, 1920 and 2560 wide, plus a phone on its side
+  (844x390). On a wide screen use the width (a second column, larger art), do not just centre a
+  phone column. Text measure stays 65ch at most. On short screens nothing sticky covers the content.
+- **Touch.** Every control is at least 44px tall on a touch device (the visible shape may be smaller).
+- **Memory and battery.** Any canvas stops when it is off screen or the tab is hidden, caps its pixel
+  ratio at 2, and frees its buffers and listeners on unmount. Heavy code loads only when used.
+- **Home hero.** Two columns: the promise and one orange action on the left, the prompt check on the right.
+  No goal chips. The header is `--nav-h` tall: 68px, 60px on phones.
+
+## v8: real 3D, and things that move (owner request 2026-12-27)
+
+The owner asked for real renders and smooth animation. Palette, type, logo, layout widths and the copy
+rules are unchanged. v8 wins where it differs from v7 and earlier.
+
+- **One picture system, now ours.** The paper models are 3D scenes built and rendered in Blender
+  (`apps/web/scripts/render`), in place of the image-model pictures. Same look: midnight table, white and mist
+  card, one Pip-orange thing, a little gold. No people, no faces, no glow, no purple. Each scene shows the
+  idea of its lesson, and its motion shows it better.
+- **Disclosure.** They are original work, AI-assisted (the scene code was written with Claude Code). Any page
+  with a large one says "3D paper model, built in Blender with AI help" and `/sources` says how.
+- **Loops** (`components/loop-video.tsx`, through `<LessonArt loop>`). Large pictures only, at most one or two on a
+  screen, never on list thumbnails. The still picture is the first frame, so nothing jumps. Nothing is
+  requested until the page has loaded and the picture is on screen; it pauses off screen. Always a 44px
+  pause button. Reduced motion and Save-Data: still, and the button plays it on request.
+- **Home hero.** A paper network the visitor can show a card to; layout and behaviour are in v8.2. One orange
+  button. The h1 is server text and never animates. The still picture is server HTML too, preloaded from `<head>`
+  (React does not do that inside `<picture>`); a phone gets a square picture of its own. The first-load screen
+  (v6.5, owner's choice) still covers the first page of a visit.
+- **The scroll film** (`home-v6/film.tsx`, `film-engine.ts`). The one place where scrolling plays something. It
+  moves only as fast as the visitor scrolls and never takes the scroll over. Five captions, Back / Next, a
+  skip link. The server HTML is five pictures with words, and stays that way without JavaScript, under
+  reduced motion, with Save-Data, or on a screen under 480px tall. CSS alone picks the layout, so CLS is 0.
+  Frames load from a screen and a half away, coarse to fine; about 16 are decoded at a time.
+- **Captions tell the truth.** Say "likely", not "most likely"; example numbers are called examples; the word map
+  is "a 3D sketch of a much bigger space".
+- **Sections rise into view** by 36px with a fade, in CSS scroll timelines. Never the hero, never under reduced motion.
+- **Allowed by this section**, though earlier lists ban them: looping motion, scroll-linked motion and mask
+  fades at the edge of a render. Everything else in BANNED stands, including gradients as decoration.
+
+## v8.1: finishing pass (owner request 2026-12-27)
+
+Same look as v8. These rules replace every earlier number for the same thing.
+
+- **One column.** `--site-w` (1200, then 80vw up to 1840 past a 1500px screen) with `--v6-gutter` (24 / 48) is the
+  only page width. Header, page and footer share both edges at every size. No page sets its own max-width.
+- **Type: four text sizes and a page title.** `--v6-small` 15, `--v6-body` 17 to 18, `--v6-h3` 20 to 24, `--v6-h2`
+  26 to 36, and one `--v6-h1` 36 to 64 per page. The home page scales the same names up. Nothing on the site is
+  under 15px. Exceptions: the wordmark, a lesson's h1 (fits its split pane), the type specimens on About.
+- **Space: 8px grid, 4px half step.** Steps that open up with the screen are `--sp-s` to `--sp-2xl`. Off the grid on
+  purpose: 1 to 3px optical nudges, and the few gaps sized to the height of the screen (`svh`).
+- **One loud thing.** The h1 is the largest text on its page. At the top of a page the header's button is an outline;
+  the page's own button is the one orange one.
+- **One lamp.** Up and to the left, as in the renders. Shadows are `--v6-shade-1` (a control) and `--v6-shade-2` (a
+  loose sheet): down and right, midnight-tinted, never black. No glows.
+- **Layered paper, never glass.** The header capsule is solid. Page bands end in the edges of two sheets; a card deck
+  uses `--v6-ply`. Nowhere else: it marks a real stack or the page itself, it is not decoration.
+- **Greys.** Ink and `--v6-muted` on white; `--v6-on-dark`, `-2` and `-muted` on midnight. No others for text.
+- **Edges of a render** fade at the top and the bottom, so no picture on midnight shows its frame.
+- **Quotes** that start a line hang their opening mark. **Code** uses the device's code face, whose zero is marked.
+- **Link previews.** Every page has a title and a description; the picture comes from `lib/preview.ts`, drawn by
+  `scripts/make-og.mjs` (run it again when a lesson's title or picture changes).
+- **Errors** say what went wrong and what to do next.
+
+## v8.2: the hero you can try (owner request 2026-12-27)
+
+Same look as v8.1. This section replaces every earlier layout of the home hero.
+
+- **Wide screens (900px and up).** The headline runs across the top in two lines. The network stands under it in the
+  right two thirds. The other words sit in the left third, which the render keeps bare for them. The cards to show
+  it lie in front, bottom right.
+- **Phones.** Headline, words, button, then the square picture, then the cards.
+- **Four cards: maple, pine, oval, star.** Pick one and signals pass from layer to layer until one of three answers
+  lights up. A line of text says the answer, so the picture is never the only way to know it.
+- **The star is the honest point. Keep it.** The network has only learned three leaves, so it calls the star a maple
+  leaf, and the text says that is wrong and why. Never add a star answer or a "not sure".
+- **One clip, four turns.** Every turn starts and ends on the same frame (input card edge-on, nothing lit). To change
+  card, the clip hurries to the end of its turn and carries on from the start of the next, so nothing cuts.
+- **It stops at each answer** so it can be read, longest on the star. Left alone it goes on to the next card; once
+  the visitor picks a card, its answer stays. It pauses off screen and has a 44px pause button.
+- **Reduced motion, Save-Data, or a browser that refuses to autoplay:** the buttons change the still picture.
+  **No JavaScript:** the picture only, no cards.
+- **One orange button**, the page's own. The selected card is midnight, never orange.
+- **The cards lie on a solid sheet of white paper**, never glass.
+- **Key times live in three files:** `scripts/render/big.py` (`hero()`), `scripts/render/encode.mjs` and
+  `components/home-v6/hero-stage.tsx`. Change them together, then render and encode again.

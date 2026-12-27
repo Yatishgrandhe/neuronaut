@@ -1,28 +1,108 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Check, Copy, RotateCcw } from "lucide-react";
-import { looksLikeDecline, type PipTurn } from "./use-pip-chat";
+import { Markdown } from "./pip/markdown";
+import { QuizCard } from "./pip/quiz-card";
+import type { PipTurn } from "./use-pip-chat";
 
-export const WALK_THROUGH = "Walk me through step 1";
-
-/** Pip's answer text plus, once it has finished, one quiet line: label, sources, copy, retry. */
-export function PipAnswer({
-  turn,
-  last,
-  onRetry,
-  onAsk,
-}: {
-  turn: PipTurn;
-  last: boolean;
+export interface AnswerActions {
   onRetry: () => void;
-  onAsk: (q: string) => void;
-}) {
+  onAsk: (question: string) => void;
+  onPick: (turn: PipTurn, option: number) => void;
+  onExplain: (turn: PipTurn) => void;
+  onAnother: (turn: PipTurn) => void;
+}
+
+const CUT = {
+  failed: "Pip's answer was cut off.",
+  stopped: "You stopped this answer.",
+  long: "This answer reached its length limit.",
+};
+
+/**
+ * One reply from Pip: an AI answer, a quiz question, or lesson text when the AI is unavailable. Only
+ * the reply being written changes while it streams, so the others are not drawn again.
+ */
+export const PipAnswer = memo(function PipAnswer({ turn, last, busy, actions }: { turn: PipTurn; last: boolean; busy: boolean; actions: AnswerActions }) {
+  if (turn.quiz) return <QuizCard turn={turn} quiz={turn.quiz} last={last} busy={busy} actions={actions} />;
+  if (turn.passages) return <LessonText turn={turn} last={last} busy={busy} onRetry={actions.onRetry} />;
+  return (
+    <div className="pip-answer">
+      {turn.content ? (
+        <div className="pip-text">
+          <Markdown text={turn.content} />
+        </div>
+      ) : (
+        <p className="pip-wait">
+          <span className="pa-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="visually-hidden">Pip is working on it</span>
+        </p>
+      )}
+      {turn.done && turn.content ? (
+        <>
+          {turn.cut ? (
+            <p className="pip-cut">
+              {CUT[turn.cut]}
+              {last && turn.cut !== "long" ? (
+                <button type="button" className="pip-link" onClick={actions.onRetry} disabled={busy}>
+                  Try again
+                </button>
+              ) : null}
+            </p>
+          ) : null}
+          <div className="pip-meta">
+            <p>
+              Written by AI (Claude)
+              {turn.lessons?.length ? (
+                <>
+                  . Lesson text used:{" "}
+                  {turn.lessons.slice(0, 2).map((l, i) => (
+                    <span key={l.id}>
+                      {i > 0 ? " and " : ""}
+                      <Link href={`/lesson/${l.id}`}>{l.title}</Link>
+                    </span>
+                  ))}
+                </>
+              ) : null}
+            </p>
+            <div className="pip-tools">
+              <CopyButton text={turn.content} />
+              {last && !turn.cut ? (
+                <button type="button" onClick={actions.onRetry} disabled={busy} aria-label="Ask again for a different answer">
+                  <RotateCcw size={14} aria-hidden />
+                  Retry
+                </button>
+              ) : null}
+            </div>
+          </div>
+          {last && turn.followUps?.length ? (
+            <ul className="pip-next" aria-label="Ask next">
+              {turn.followUps.map((f) => (
+                <li key={f}>
+                  <button type="button" onClick={() => actions.onAsk(f)} disabled={busy}>
+                    {f}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+});
+
+function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(turn.content);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -30,61 +110,48 @@ export function PipAnswer({
     }
   };
   return (
-    <div className="pa">
-      <div className="pa-text">
-        {turn.content ? (
-          turn.content.split(/\n{2,}/).map((p, j) => <p key={j}>{p}</p>)
-        ) : (
-          <p className="pa-wait">
-            <span className="pa-dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className="visually-hidden">Pip is reading the lessons</span>
-          </p>
-        )}
-      </div>
-      {turn.done && turn.content ? (
+    <>
+      <button type="button" onClick={copy} aria-label="Copy answer">
+        {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
+        {copied ? "Copied" : "Copy"}
+      </button>
+      <span className="visually-hidden" role="status">
+        {copied ? "Answer copied" : ""}
+      </span>
+    </>
+  );
+}
+
+function LessonText({ turn, last, busy, onRetry }: { turn: PipTurn; last: boolean; busy: boolean; onRetry: () => void }) {
+  const found = turn.passages ?? [];
+  return (
+    <div className="pip-answer">
+      <p className="pip-cut">
+        {turn.notice}
+        {last ? (
+          <button type="button" className="pip-link" onClick={onRetry} disabled={busy}>
+            Try again
+          </button>
+        ) : null}
+      </p>
+      {found.length ? (
         <>
-          {last && looksLikeDecline(turn.content) ? (
-            <button type="button" className="pa-next" onClick={() => onAsk(WALK_THROUGH)}>
-              {WALK_THROUGH}
-            </button>
-          ) : null}
-          <p className="pa-meta">
-            <span>Written by AI (Claude)</span>
-            {turn.lessons?.length ? (
-              <span>
-                From lesson:{" "}
-                {turn.lessons.slice(0, 2).map((l, i) => (
-                  <span key={l.id}>
-                    {i > 0 ? ", " : ""}
-                    <Link href={`/lesson/${l.id}`}>{l.title}</Link>
-                  </span>
-                ))}
-              </span>
-            ) : null}
-            <span className="pa-tools">
-              <button type="button" onClick={copy} aria-label={copied ? "Copied" : "Copy answer"}>
-                {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
-                {copied ? "Copied" : "Copy"}
-              </button>
-              {last ? (
-                <button type="button" onClick={onRetry} aria-label="Ask again for a different answer">
-                  <RotateCcw size={14} aria-hidden />
-                  Retry
-                </button>
-              ) : null}
-            </span>
-          </p>
-          {copied ? (
-            <span className="visually-hidden" role="status">
-              Answer copied
-            </span>
-          ) : null}
+          <p className="pip-from">Taken word for word from the lessons, not written by AI:</p>
+          {found.map((p) => (
+            <blockquote key={p.lessonId + p.title} className="pip-passage">
+              <p className="pip-passage-h">{p.title}</p>
+              <p>{p.text}</p>
+              <footer>
+                <Link href={`/lesson/${p.lessonId}`}>{p.lesson}</Link>
+              </footer>
+            </blockquote>
+          ))}
         </>
-      ) : null}
+      ) : (
+        <p>
+          No lesson matches that question closely. <Link href="/learn">Look through the lessons</Link> instead.
+        </p>
+      )}
     </div>
   );
 }

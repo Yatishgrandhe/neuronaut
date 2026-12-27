@@ -14,6 +14,7 @@ const COLUMNS: Col[] = [
       { href: "/practice", label: "Practice" },
       { href: "/practice/flashcards", label: "Flashcards" },
       { href: "/practice/match", label: "Match" },
+      { href: "/train", label: "Train a model" },
       { href: "/review", label: "Review" },
       { href: "/ask", label: "Ask Pip" },
       { href: "/dashboard", label: "Progress" },
@@ -38,8 +39,9 @@ const COLUMNS: Col[] = [
   },
 ];
 
-/** The newest work-log date, so "last updated" can't drift from the record. */
-const lastUpdatedIso = WORK_LOG.reduce((max, e) => (e.date > max ? e.date : max), WORK_LOG[0].date);
+/** The day of the last release, or the newest work-log entry if that is later, so it can't fall behind the record. */
+const RELEASED = "2026-12-24";
+const lastUpdatedIso = WORK_LOG.reduce((max, e) => (e.date > max ? e.date : max), RELEASED);
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const [y, m, d] = lastUpdatedIso.split("-").map(Number);
 const lastUpdated = `${MONTHS[m - 1]} ${d}, ${y}`;
@@ -56,11 +58,10 @@ export function SiteFooter() {
           <Link href="/" className="ft-logo" aria-label="Neuronaut home"><Wordmark size={26} /></Link>
           {/* TODO(owner): name the people who made Neuronaut here if you want to; /about names nobody yet. */}
           <p className="ft-mission">Neuronaut is a free course that helps students understand how AI works and use it honestly.</p>
-          <p className="ft-made">Made by the Neuronaut team for classrooms and self-learners.</p>
         </div>
         <nav className="ft-cols" aria-label="Footer">
           {COLUMNS.map((col) => (
-            <div key={col.title} className="ft-col">
+            <div key={col.title} className="ft-col" data-col={col.title}>
               <h2 className="ft-h">{col.title}</h2>
               <ul className="ft-list">
                 {col.links.map((l) => (
@@ -78,15 +79,11 @@ export function SiteFooter() {
       <div className="w6 ft-bar">
         <p className="ft-promise">No ads, no trackers. Your progress stays in this browser.</p>
         <DemoToggle />
-        <span className="ft-tag">Free for students and classrooms</span>
       </div>
       <div className="w6 ft-small">
         <p>
-          Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>.
-        </p>
-        <p>
-          Photos are credited on{" "}
-          <Link href="/about#credits">About</Link>.
+          Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>. Photos are credited on <Link href="/about#credits">About</Link>. The 3D pictures are our own, built with AI help: see{" "}
+          <Link href="/sources#src-assets">Sources</Link>.
         </p>
       </div>
     </footer>

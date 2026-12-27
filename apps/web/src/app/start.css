@@ -1,206 +1,142 @@
-/* /start, v5: setup with Pip (components/onboarding; DESIGN.md "v5: Modern home and onboarding").
-   A focused screen on mist: the pill holds the wordmark and "Skip setup", there is no footer, and
-   each step is Pip with a speech bubble, one thing to do and one button. Tokens are in v5.css. */
+/* /start: setup in three steps (components/onboarding; DESIGN.md v6.5 and v7). A white page, one thin
+   progress line, the question, hairline answer cards and an action bar pinned to the bottom. From
+   1024px a midnight panel with a lesson's picture and the three units fills the left side. */
 
+.ob, body:has(.ob) { background: #fff; }
 .ob { min-height: calc(100svh - var(--nav-h)); }
-.ob-wrap { width: min(100% - 40px, 46rem); margin-inline: auto; }
-.setup-header .setup-skip { font-size: 1rem; font-weight: 700; }
+.ob-wrap { width: min(100% - 2 * var(--pad), 46rem); margin-inline: auto; }
+.setup-header .setup-skip { color: var(--v6-ink); text-decoration-color: var(--v6-edge); font-size: var(--v6-body); font-weight: 600; }
 
 /* Before hydration the server HTML holds both screens; the inline script in the page has already
    marked a returning visitor, so the right one is the only one ever painted. */
 html[data-ob="done"] .ob[data-pre] .ob-first { display: none; }
 html:not([data-ob="done"]) .ob[data-pre] .ob-set { display: none; }
 
-/* ----- The flow: progress on top, the step, the action bar pinned to the bottom ----- */
-.ob-flow { display: grid; grid-template-rows: auto 1fr auto; min-height: calc(100svh - var(--nav-h)); }
-.ob-flow > * { min-width: 0; }
-.ob-top { padding-top: 8px; }
+.ob-flow, .ob-set { display: grid; min-height: calc(100svh - var(--nav-h)); }
+.ob-flow { grid-template-rows: auto 1fr auto; }
+.ob-flow > *, .ob-set > * { min-width: 0; }
 
-/* Three labelled parts, sized by how many steps each holds; each fills on its own. */
-.ob-prog { display: flex; gap: 6px; }
-.ob-seg { display: grid; gap: 6px; flex-basis: 0; min-width: 0; }
-.ob-seg-track { display: block; height: 8px; overflow: hidden; border-radius: 4px; background: #d5dae4; }
-.ob-seg-track > span { display: block; height: 100%; border-radius: 4px; background: var(--v5-orange); transform-origin: left; transition: transform 360ms var(--ease); }
-.ob-seg-label { font: 700 0.875rem/1.3 var(--font-text); color: var(--v5-muted); white-space: nowrap; }
-.ob-seg[data-state="now"] .ob-seg-label { color: var(--v5-ink); }
+/* ----- Progress ----- */
+.ob-top { padding-top: 12px; }
+.ob-prog-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font: 500 var(--v6-small)/1.3 var(--v6-sans); color: var(--v6-muted); }
+.ob-prog-step { color: var(--v6-ink); font-weight: 600; }
+.ob-prog { height: 4px; border-radius: 999px; background: var(--v6-sand); overflow: hidden; }
+.ob-prog > span { display: block; height: 100%; border-radius: inherit; background: var(--v6-pip); transform-origin: left; transition: transform 360ms var(--ease); }
 
-.ob-body { padding: 26px 0 36px; }
+/* ----- The step ----- */
+.ob-body { padding: clamp(16px, 3.4svh, 48px) 0 24px; }
 /* Later steps slide up 8px as they arrive. Step 1 is server HTML and never animates, so the
    heading paints at once. */
 @keyframes ob-in { from { opacity: 0.4; transform: translateY(8px); } }
 .ob-body[data-step]:not([data-step="0"]) { animation: ob-in 220ms var(--ease) backwards; }
-
-/* Pip beside every question, speaking in a bubble. */
-.ob-tutor { display: flex; align-items: flex-end; gap: 8px; }
-.ob-pip { margin-bottom: -4px; }
-.ob-bubble { flex: 1; padding: 18px 22px; }
-.ob-h { font-size: clamp(1.625rem, 1.2rem + 2vw, 2.25rem); line-height: 1.1; letter-spacing: -0.02em; scroll-margin-top: calc(var(--nav-h) + 16px); }
+.ob-head { display: grid; gap: 8px; }
+.ob-h { font: 500 var(--v6-h1)/1.1 var(--v6-serif); letter-spacing: -0.02em; color: var(--v6-ink); scroll-margin-top: calc(var(--nav-h) + 16px); }
 .ob-h:focus { outline: none; }
 .ob-h:focus-visible { outline: 3px solid var(--v5-cobalt); outline-offset: 6px; border-radius: 6px; }
-.ob-say { font-size: 1.0625rem; line-height: 1.45; color: var(--v5-muted); }
-.ob-h + .ob-say { margin-top: 6px; }
+.ob-say { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--v6-body); line-height: 1.4; color: var(--v6-muted); }
+.ob-say-pip { flex: none; display: grid; place-items: center; width: 32px; height: 32px; line-height: 0; }
 
-.ob-prose { display: grid; gap: 14px; max-width: 38em; margin-top: 24px; font-size: 1.125rem; line-height: 1.6; }
-.ob-private { padding: 14px 18px; border-radius: var(--v5-r-md); background: var(--v5-cobalt-tint); font-weight: 500; }
-.ob-aside { max-width: 38em; margin-top: 18px; font-size: 1rem; line-height: 1.5; color: var(--v5-muted); }
-.ob-all { display: inline-flex; align-items: center; min-height: 44px; }
-
-/* ----- Answer tiles over native radios: icon, short label, a line of detail ----- */
-.ob-choices { display: grid; gap: 12px; margin-top: 24px; }
+/* ----- Answers: icon, short label, a line of detail, over native radios. Chosen = ink edge, tint and a tick ----- */
+.ob-choices { display: grid; gap: 8px; margin-top: 16px; }
 .ob-choice {
-  position: relative; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 14px 48px 14px 14px;
-  border-radius: 20px; background: var(--v5-surface); cursor: pointer;
-  box-shadow: inset 0 0 0 1.5px var(--v5-edge), var(--v5-sh-1);
-  transition: transform 160ms var(--ease), box-shadow 160ms ease-out, background-color 160ms ease-out;
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 44px 8px 12px;
+  border-radius: 14px; background: #fff; cursor: pointer; box-shadow: inset 0 0 0 1px var(--v6-edge);
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
   -webkit-tap-highlight-color: transparent;
 }
 .ob-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .ob-choice:has(input:focus-visible) { outline: 3px solid var(--v5-cobalt); outline-offset: 3px; }
 .ob-choice:active { transform: scale(0.985); }
-@media (hover: hover) and (pointer: fine) {
-  .ob-choice:not([data-on]):hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px var(--v5-ink), var(--v5-sh-2); }
+@media (hover: hover) and (pointer: fine) { .ob-choice:not([data-on]):hover { box-shadow: inset 0 0 0 1px var(--v6-ink); background: rgb(20 23 28 / 0.02); } }
+.ob-choice[data-on] { background: var(--v6-tint); box-shadow: inset 0 0 0 2px var(--v6-ink); }
+.ob-choice-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; }
+.ob-choice-label { display: block; font: 600 var(--v6-body)/1.25 var(--v6-sans); }
+.ob-choice-detail { display: block; margin-top: 2px; font-size: var(--v6-small); line-height: 1.35; color: var(--v6-muted); }
+/* An empty ring until it is chosen, then a filled tick: it reads as "pick one" before any tap. */
+.ob-choice-check { position: absolute; top: 50%; right: 12px; width: 22px; height: 22px; translate: 0 -50%; }
+.ob-choice-check circle { fill: #fff; stroke: var(--v6-edge); stroke-width: 1.5; r: 11px; }
+.ob-choice-check path { fill: none; stroke: transparent; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ob-choice[data-on] .ob-choice-check circle { fill: var(--v6-ink); stroke: var(--v6-ink); }
+.ob-choice[data-on] .ob-choice-check path { stroke: #fff; }
+@media (min-width: 640px) { .ob-choices[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 640px) and (min-height: 600px) {
+  .ob-choices { gap: 12px; margin-top: 28px; }
+  .ob-choice { min-height: 84px; padding: 16px 52px 16px 16px; gap: 16px; }
+  .ob-choice-check { right: 18px; }
 }
-.ob-choice[data-on] { background: var(--v5-cobalt-tint); box-shadow: inset 0 0 0 2.5px var(--v5-cobalt), var(--v5-sh-1); }
-.ob-choice-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--v5-mist); }
-.ob-choice[data-on] .ob-choice-icon { background: var(--v5-surface); }
-.ob-choice-label { display: block; font: 700 1.125rem/1.25 var(--font-text); }
-.ob-choice-detail { display: block; margin-top: 3px; font-size: 0.9375rem; line-height: 1.4; color: var(--v5-muted); }
-.ob-choice-check { position: absolute; top: 14px; right: 14px; width: 24px; height: 24px; opacity: 0; transform: scale(0.6); transition: opacity 140ms ease-out, transform 200ms var(--ease-spring-soft); }
-.ob-choice-check circle { fill: var(--v5-cobalt); }
-.ob-choice-check path { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.ob-choice[data-on] .ob-choice-check { opacity: 1; transform: none; }
-@media (min-width: 640px) {
-  .ob-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ob-choices[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .ob-choice { flex-direction: column; align-items: flex-start; gap: 14px; min-height: 148px; padding: 18px; }
+@media (min-width: 640px) and (min-height: 700px) {
+  .ob-choices[data-n="4"] .ob-choice { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: clamp(148px, 22svh, 240px); padding: 16px; }
+  .ob-choices[data-n="4"] .ob-choice-check { top: 20px; right: 18px; translate: none; }
+  .ob-choices[data-n="4"] .ob-choice-icon svg { width: 40px; height: 40px; }
 }
 
-/* ----- Step 4: the plan, said back ----- */
-.ob-steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 12px; }
-.ob-steps li { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border-radius: 20px; background: var(--v5-surface); box-shadow: var(--v5-sh-1); font-size: 1.0625rem; line-height: 1.55; }
-.ob-steps .v5-icon { flex: none; margin-top: 2px; }
-.ob-steps strong { display: block; }
+/* ----- The plan ----- */
+.ob-summary { margin-top: 16px; max-width: 36em; font-size: var(--v6-body); line-height: 1.5; color: var(--v6-ink); }
+.ob-recs { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--v6-line-2); }
+.ob-rec { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--v6-line-2); }
+.ob-rec-art .lesson-art { border-radius: 6px; }
+.ob-rec-t { font: 600 var(--v6-body)/1.3 var(--v6-sans); color: var(--v6-ink); }
+.ob-rec-min { font-size: var(--v6-small); color: var(--v6-muted); white-space: nowrap; }
+.ob-aside { max-width: 38em; margin-top: 12px; font-size: var(--v6-body); line-height: 1.5; color: var(--v6-muted); }
+.ob-all { display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 640px) and (min-height: 700px) { .ob-rec { grid-template-columns: 112px minmax(0, 1fr) auto; gap: 20px; } }
 
-/* ----- Warm-up: the question on a lesson card, marked the moment you answer ----- */
-.ob-qcard { margin-top: 18px; padding: 20px 16px; border-radius: var(--v5-r-card); background: var(--v5-surface); box-shadow: var(--v5-sh-2); }
-.ob-h-q { font-size: clamp(1.375rem, 1.15rem + 1.1vw, 1.75rem); line-height: 1.2; letter-spacing: -0.01em; }
-.ob-q { margin-top: 16px; }
-.ob-opts { display: grid; gap: 8px; }
-.ob-opt {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px 8px 8px;
-  border: 0; border-radius: 14px; background: var(--v5-surface); color: var(--v5-ink);
-  box-shadow: inset 0 0 0 1.5px var(--v5-edge);
-  font: 500 1.0625rem/1.35 var(--font-text); text-align: left; cursor: pointer;
-  transition: background-color 150ms ease-out, box-shadow 150ms ease-out;
-  -webkit-tap-highlight-color: transparent;
-}
-.ob-key { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--v5-mist); font: 700 0.9375rem/1 var(--font-mono); }
-.ob-opt-text { flex: 1; min-width: 0; }
-@media (hover: hover) and (pointer: fine) {
-  .ob-opt:not([aria-disabled]):hover { background: var(--v5-mist); box-shadow: inset 0 0 0 1.5px var(--v5-ink); }
-  .ob-opt:not([aria-disabled]):hover .ob-key { background: var(--v5-surface); }
-}
-.ob-opt[aria-disabled] { cursor: default; }
-.ob-opt[aria-disabled][data-state="idle"] { color: var(--v5-muted); box-shadow: inset 0 0 0 1.5px var(--v5-line); }
-.ob-opt[data-state="right"] { background: var(--ok-tint); box-shadow: inset 0 0 0 2px var(--ok); }
-.ob-opt[data-state="wrong"] { background: var(--redpen-tint); box-shadow: inset 0 0 0 2px var(--redpen); }
-.ob-opt[data-state="right"] .ob-key, .ob-opt[data-state="wrong"] .ob-key { background: var(--v5-surface); }
-.ob-tag { flex: none; display: inline-flex; align-items: center; gap: 6px; font: 700 0.8125rem/1.2 var(--font-text); white-space: nowrap; }
-.ob-opt[data-state="right"] .ob-tag { color: var(--ok-deep); }
-.ob-opt[data-state="wrong"] .ob-tag { color: var(--redpen-deep); }
-.ob-tag .rp { width: 20px; height: 18px; }
-/* Room for the marking is held from the start, so the action bar doesn't jump when it appears. */
-.ob-feedback { display: grid; align-content: start; gap: 6px; min-height: 112px; margin-top: 14px; padding: 14px 16px; border-radius: var(--v5-r-md); background: var(--v5-mist); }
-.ob-feedback[data-state="right"] { background: var(--ok-tint); }
-.ob-feedback[data-state="wrong"] { background: var(--redpen-tint); }
-.ob-q-hint, .ob-q-note { font-size: 0.9375rem; line-height: 1.5; color: var(--v5-muted); }
-.ob-feedback[data-state] .ob-q-note { color: var(--v5-ink); }
-.ob-explain { font-size: 1.0625rem; line-height: 1.5; }
-@media (min-width: 640px) { .ob-qcard { padding: 28px; } }
-/* Phones: the "Right answer" / "Your pick" label gets its own line under the option. */
-@media (max-width: 519px) { .ob-opt { flex-wrap: wrap; } .ob-opt-text { flex-basis: calc(100% - 46px); } .ob-opt .ob-tag { flex-basis: 100%; padding-left: 46px; } }
-
-/* ----- Your path: every marked lesson, with the reason ----- */
-.ob-recs-h { margin-top: 28px; font-size: 1.25rem; line-height: 1.2; font-weight: 800; }
-.ob-recs { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
-.ob-rec { display: flex; gap: 14px; padding: 16px 18px; border-radius: 20px; background: var(--v5-surface); box-shadow: var(--v5-sh-1); }
-.ob-rec-n { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--v5-orange-tint); color: var(--v5-orange-text); font: 800 1rem/1 var(--font-head); }
-.ob-rec-main { min-width: 0; }
-.ob-rec-t { font: 700 1.125rem/1.3 var(--font-text); }
-.ob-rec-min { margin-left: 6px; font-weight: 400; font-size: 0.9375rem; color: var(--v5-muted); white-space: nowrap; }
-.ob-rec-why { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.9375rem; line-height: 1.5; color: var(--v5-muted); }
-.ob-rec-why strong { color: var(--v5-ink); }
-.ob-rec-why li[data-why="goal"] strong { color: var(--v5-cobalt); }
-.ob-rec-why li[data-why="missed"] strong { color: var(--v5-orange-text); }
-.ob-units { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
-.ob-units li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 12px 16px; border-radius: var(--v5-r-md); background: rgb(255 255 255 / 0); box-shadow: inset 0 0 0 1.5px #c3c9d4; font-size: 1rem; line-height: 1.4; }
-.ob-units li[data-focus] { background: var(--v5-cobalt-tint); box-shadow: inset 0 0 0 2px var(--v5-cobalt); }
-.ob-units-n { font: 800 1rem/1.4 var(--font-head); }
-.ob-units-t { font-weight: 700; }
-.ob-units-m { color: var(--v5-muted); font-size: 0.9375rem; }
-.ob-units-f { margin-left: auto; font: 700 0.875rem/1.4 var(--font-text); color: var(--v5-cobalt); }
-
-/* ----- Action bar: Back as a text link, one primary button. Pinned to the bottom. ----- */
-.ob-foot { position: sticky; bottom: 0; z-index: 40; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: var(--v5-surface); box-shadow: 0 -1px 0 rgb(18 22 51 / 0.08), 0 -8px 24px -8px rgb(18 22 51 / 0.1); }
-.ob-foot-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 56px; }
-.ob-back { grid-column: 1; min-width: 44px; font-weight: 700; }
-.ob-hint { grid-column: 2; text-align: right; font-size: 0.9375rem; line-height: 1.4; color: var(--v5-muted); }
-.ob-cta { grid-column: 3; min-width: 12rem; }
+/* ----- Action bar: Back as a text link, one primary button ----- */
+.ob-foot { position: sticky; bottom: 0; z-index: 40; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--v6-line-2); }
+.ob-foot-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.ob-back { grid-column: 1; min-width: 44px; min-height: 44px; font-weight: 600; }
+.ob-hint { grid-column: 2; text-align: right; font-size: var(--v6-small); line-height: 1.4; color: var(--v6-muted); }
+.v5 .ob-cta { grid-column: 3; min-width: 10rem; min-height: 52px; padding-block: 12px; }
 @media (max-width: 479px) {
-  .ob-hint { display: none; }
-  .ob-cta { min-width: 10.5rem; padding-inline: 20px; }
-  .ob-pip svg { width: 56px; height: 56px; }
-  .ob-bubble { padding: 14px 16px; }
+  .ob-foot-row { gap: 12px; }
+  .ob-hint { text-align: left; font-size: var(--v6-small); }
+  .v5 .ob-cta { padding-inline: 20px; font-size: var(--v6-body); }
 }
+@media (max-width: 479px) { .ob-foot-row:has(.ob-back) .ob-hint { display: none; } }
+/* A phone on its side: everything a step tighter, so the answers are on the first screen. */
+@media (max-height: 480px) {
+  .ob-top { padding-top: 4px; }
+  .ob-body { padding: 12px 0 16px; }
+  .ob-head { gap: 2px; }
+  .ob-h { font-size: var(--v6-h3); }
+  .ob-choices { margin-top: 12px; }
+  .ob-foot { padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
+  .v5 .ob-cta { min-height: 44px; padding-block: 8px; }
+}
+@media (max-height: 300px) { .ob-foot { position: static; } }
 
 /* ----- Returning visitor ----- */
-.ob-set .ob-body { padding-top: 34px; }
+.ob-set { align-content: start; }
+.ob-prose { display: grid; gap: 12px; max-width: 34em; margin-top: 24px; font-size: var(--v6-body); line-height: 1.55; color: var(--v6-ink); }
 /* Two lines of copy are filled in from this browser after load; their height is held. */
-.ob-set-copy { min-height: 7.5em; }
-.ob-set-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; padding-bottom: 4px; }
-@media (max-width: 479px) { .ob-set-copy { min-height: 10.5em; } }
+.ob-set-copy { min-height: 7em; align-content: start; }
+.ob-set-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 16px; }
+.ob-set-actions .btn-secondary { min-height: 44px; }
+@media (max-width: 479px) { .ob-set-copy { min-height: 9em; } }
 
-/* ---------- v6.5: plainer setup ----------
-   White page, one thin progress line with "Step 3 of 9 · Warm-up" above it, the heading set
-   straight on the page (no speech-bubble card), Pip as a small byline beside its line, and
-   notes as quiet text instead of tinted boxes. Selected answers use ink and the orange tint. */
-.ob, body:has(.ob) { background: #fff; }
-.ob-top { padding-top: 20px; }
-.ob-prog-row { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font: 500 0.8125rem/1.3 var(--v6-sans); color: var(--v6-muted); }
-.ob-prog-step { color: var(--v6-ink); font-weight: 600; }
-.ob-prog { display: block; height: 4px; border-radius: 999px; background: var(--v6-sand); overflow: hidden; }
-.ob-prog > span { display: block; height: 100%; border-radius: inherit; background: var(--pip, #ff5a1f); transform-origin: left; transition: transform 360ms var(--ease); }
+@media (max-width: 359px) { .ob-say-pip { display: none; } .ob-choice { gap: 8px; padding-right: 40px; } .ob-choice-check { right: 10px; } }
 
-.ob-body { padding-top: 40px; }
-.ob-head { display: grid; gap: 12px; }
-.ob-h { font: 500 clamp(1.875rem, 1.4rem + 2vw, 2.625rem)/1.1 var(--v6-serif); letter-spacing: -0.02em; color: var(--v6-ink); }
-.ob-say { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1rem; line-height: 1.45; color: var(--v6-muted); }
-.ob-h + .ob-say { margin-top: 0; }
-.ob-say-pip { flex: none; display: grid; place-items: center; width: 32px; height: 32px; line-height: 0; }
-.ob-prose { margin-top: 28px; font-size: 1.0625rem; line-height: 1.65; color: var(--v6-ink); }
-.ob-private { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 14px 0 0; border-top: 1px solid var(--v6-line-2); border-radius: 0; background: none; font-size: 0.9375rem; font-weight: 400; color: var(--v6-muted); }
-.ob-private::before { content: ""; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* ----- The midnight panel (wide screens) ----- */
+.ob-stage { display: none; }
+@media (min-width: 1024px) and (min-height: 560px) {
+  .ob { --ob-w: var(--site-w); }
+  .ob-flow, .ob-set { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--sp-xl); width: min(100% - 2 * var(--pad), var(--ob-w)); margin-inline: auto; }
+  .ob-flow > .ob-wrap, .ob-set > .ob-wrap, .ob-foot { grid-column: 2; }
+  .ob-wrap { width: 100%; }
+  .ob-stage {
+    grid-column: 1; grid-row: 1 / -1; position: sticky; top: var(--nav-h); align-self: start;
+    display: flex; flex-direction: column; height: calc(100svh - var(--nav-h) - 16px); margin: 0 0 16px;
+    border-radius: 24px; overflow: hidden; background: var(--v6-dark); color: var(--v6-on-dark-muted);
+  }
+  .ob-set > .ob-stage { grid-row: 1; }
+  .ob-set > .ob-body { align-self: center; }
+  .ob-stage-art { position: relative; flex: 1 1 0; min-height: 0; }
+  .ob-stage-art .lesson-art { height: 100%; aspect-ratio: auto; }
+  .ob-stage-art .art-credit { position: absolute; left: 32px; top: 24px; }
+  .ob-stage-units { list-style: none; margin: 0; padding: 12px var(--sp-s) var(--sp-s); }
+  .ob-stage-units li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: clamp(12px, 1.6svh, 16px) 0; border-top: 1px solid var(--v6-line-dark); font-size: var(--v6-body); line-height: 1.35; }
+  .ob-stage-units li:first-child { border-top: 0; }
+  .ob-stage-t { font: 500 var(--v6-h3)/1.2 var(--v6-serif); color: var(--v6-on-dark); }
+  .ob-stage-units li[data-focus] .ob-stage-m { color: #ff8a5c; font-weight: 600; }
+}
 
-/* Cards: hairline edges, no drop shadows; selected = ink edge on the orange tint. */
-.ob-choice { box-shadow: inset 0 0 0 1px var(--v6-line-2); border-radius: 14px; }
-.ob-choice[data-on] { background: var(--v6-tint); box-shadow: inset 0 0 0 2px var(--v6-ink); }
-.ob-choice-icon { border-radius: 10px; background: var(--v6-sand); }
-.ob-choice-check circle { fill: var(--v6-ink); }
-.ob-steps li, .ob-rec { border-radius: 14px; box-shadow: inset 0 0 0 1px var(--v6-line-2); }
-.ob-qcard { border-radius: 16px; box-shadow: inset 0 0 0 1px var(--v6-line-2); }
-.ob-key { border-radius: 8px; background: var(--v6-sand); font-family: var(--v6-sans); }
-
-/* Action bar: a hairline above it instead of a shadow. */
-.ob-foot { background: #fff; box-shadow: 0 -1px 0 var(--v6-line-2); }
-.ob-cta { min-width: 10rem; }
-@media (max-width: 479px) { .ob-body { padding-top: 28px; } }
-
-/* ---------- v6.5: three-step setup ----------
-   Goal, pace, plan. The plan is one sentence and a short list of marked lessons. */
-.ob-summary { margin-top: 24px; max-width: 38em; font-size: 1.0625rem; line-height: 1.6; color: var(--v6-ink); }
-.ob-recs { margin-top: 20px; gap: 0; border-top: 1px solid var(--v6-line-2); }
-.ob-rec { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 14px 0; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--v6-line-2); }
-.ob-rec-n { display: inline; width: auto; height: auto; border-radius: 0; background: none; font: 600 0.9375rem/1.3 var(--v6-sans); color: var(--v6-muted); }
-.ob-rec-t { font: 600 1.0625rem/1.35 var(--v6-sans); color: var(--v6-ink); }
-.ob-rec-min { margin: 0; font-size: 0.875rem; color: var(--v6-muted); }
-.ob-aside { margin-top: 20px; }

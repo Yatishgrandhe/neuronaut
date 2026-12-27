@@ -1,25 +1,33 @@
-/* The lesson (DESIGN.md "v6", "Lesson page"): a reading view. One centred 680px column, a progress
-   bar pinned to the top, idea cards and check-yourself questions stacking down the page, and one
-   big button pinned to the bottom. The shared question runner keeps its markup; here its notebook
+/* The lesson (DESIGN.md "v6", "Lesson page"; v7). A reading column with a progress bar pinned to the
+   top, ideas and check-yourself questions stacking down the page, and one big button pinned to the
+   bottom. v7: the lesson's artwork and title sit in a midnight panel. On a phone it is a short band
+   with the picture beside the title; from 1024px it fills the left of the screen and stays put,
+   with a list of the lesson's steps under the title. The shared question runner keeps its markup; here its notebook
    pieces (sheet, handwriting, highlighter, red pen) are redrawn in the v6 system. */
 
 .lesson6 { min-height: 100svh; }
 .v6 .wrap-read { width: min(100% - 2 * var(--v6-gutter), 680px); font-size: var(--v6-body); }
 @media (min-width: 768px) { .v6 .wrap-read { width: min(100% - 96px, 680px); } }
+@media (min-width: 1600px) { .v6 .wrap-read { width: min(100% - 96px, 760px); } }
+@media (min-width: 2200px) { .v6 .wrap-read { width: min(100% - 96px, 880px); font-size: var(--v6-h3); } .v6 .option, .v6 .tile { font-size: var(--v6-h3); } }
 
 /* ----- Top bar: back link, Ask Pip, progress ----- */
-.flow-top { position: sticky; top: 0; z-index: 40; padding-top: var(--v6-s8); background: var(--v6-bg); }
+.flow-top { position: sticky; top: 0; z-index: 40; padding-block: var(--v6-s8) 8px; background: var(--v6-bg); }
 .v6 .runner-top-row { justify-content: space-between; gap: var(--v6-s16); min-height: 48px; flex-wrap: nowrap; }
-.v6 .runner-quit { margin-left: 0; gap: 6px; min-width: 0; font: 500 0.9375rem/1.3 var(--v6-sans); color: var(--v6-ink); text-decoration: none; }
+.v6 .runner-quit { margin-left: 0; gap: 8px; min-width: 0; font: 500 var(--v6-small)/1.3 var(--v6-sans); color: var(--v6-ink); text-decoration: none; }
 .v6 .runner-quit:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+/* One segment per idea or question; as many are filled as are done. */
+.flow-segs { display: flex; gap: 4px; }
+.flow-segs > span { flex: 1; height: 5px; border-radius: 3px; background: var(--v6-line-2); transition: background-color 250ms ease-out; }
+.flow-segs > span[data-on] { background: var(--v6-pip); }
 .v6 .inkbar { height: 4px; border-radius: 2px; background: var(--v6-line-2); overflow: hidden; }
-.v6 .inkbar > span { background: var(--pip, #ff5a1f); border-radius: 2px; }
+.v6 .inkbar > span { background: var(--pip, var(--v6-pip)); border-radius: 2px; }
 /* v6.1: the Ask Pip button is a pill with a hairline and a soft shadow; no lip. */
 .pd-open {
   flex: none; display: inline-flex; align-items: center; gap: var(--v6-s8); min-height: 44px; padding: 0 var(--v6-s16) 0 var(--v6-s12);
   border: 1px solid rgb(20 23 28 / 0.12); border-radius: 999px; background: var(--v6-surface); color: var(--v6-ink);
-  box-shadow: 0 1px 2px rgb(18 22 51 / 0.06);
-  font: 600 0.9375rem/1 var(--v6-sans); cursor: pointer;
+  box-shadow: var(--v6-shade-1);
+  font: 600 var(--v6-small)/1 var(--v6-sans); cursor: pointer;
   transition: transform 150ms ease-out, border-color var(--v6-dur) ease-out, background-color var(--v6-dur) ease-out;
 }
 .pd-open:active { transform: scale(0.98); }
@@ -28,35 +36,80 @@
 
 /* ----- The column ----- */
 .v6 .runner { min-height: 100svh; }
-.runner-main { padding-bottom: var(--v6-s48); }
-.flow-head { display: grid; gap: var(--v6-s8); padding-top: var(--v6-s48); }
-.v6 .flow-head h1 { font-size: clamp(2.25rem, 1.8rem + 1.9vw, 3rem); }
-.v6 .runner-body { padding: var(--v6-s24) 0 0; scroll-margin-top: 72px; }
-.flow-head + .runner-body { padding-top: var(--v6-s32); }
-/* One idea per card. */
-.flow-card { padding: 20px; border: 1px solid var(--v6-line-2); border-radius: 16px; background: var(--v6-surface); }
-.v6 .flow-card h2 { font-size: clamp(1.5rem, 1.3rem + 0.85vw, 1.875rem); line-height: 1.15; }
-.flow-card p { margin-top: var(--v6-s16); line-height: 1.65; max-width: 39em; }
+.runner-main { min-width: 0; }
+.flow-stack { min-width: 0; padding-bottom: var(--v6-s32); }
+
+/* ----- The midnight panel: picture, title, steps ----- */
+.flow-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(104px, 34vw, 300px); align-items: center; gap: var(--v6-s16);
+  padding: var(--v6-s12) max(var(--v6-s8), env(safe-area-inset-right)) var(--v6-s12) max(var(--v6-gutter), env(safe-area-inset-left));
+  background: var(--v6-dark); color: var(--v6-on-dark);
+}
+.flow-art { position: relative; order: 2; }
+.flow-art .lesson-art { border-radius: 8px; }
+.flow-title .t6-meta { color: var(--v6-on-dark-muted); }
+.v6 .flow-title h1 { margin-top: 4px; font-size: clamp(1.625rem, 1.1rem + 2.4vw, 2.75rem); line-height: 1.1; color: #fff; }
+.flow-map { display: none; }
+.flow-art .art-credit { display: none; }
+@media (min-width: 600px) and (max-width: 1023px) {
+  .flow-head { grid-template-columns: minmax(0, 1fr) clamp(180px, 32vw, 300px); padding-inline: max(48px, (100% - 680px) / 2); }
+  .flow-art .art-credit { display: block; margin-top: 4px; }
+}
+
+@media (min-width: 1024px) {
+  .runner-flow { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .runner-flow > .runner-main { display: contents; }
+  .runner-flow > .flow-top, .runner-flow > .runner-foot, .flow-stack { grid-column: 2; }
+  .runner-flow > .flow-top { grid-row: 1; }
+  .flow-stack { grid-row: 2; padding-top: clamp(24px, 9svh, 140px); }
+  .runner-flow > .runner-foot { grid-row: 3; }
+  .flow-head {
+    grid-column: 1; grid-row: 1 / -1; position: sticky; top: 0; align-self: start; height: 100svh; min-height: 0;
+    display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden;
+  }
+  /* The picture takes whatever height the title and the steps leave, and is cropped to it. */
+  .flow-art { order: 0; flex: 1 1 0; min-height: 0; }
+  .flow-art .lesson-art { height: 100%; aspect-ratio: auto; border-radius: 0; }
+  .flow-art .art-credit { position: absolute; right: 16px; bottom: 10px; }
+  .flow-title { padding: var(--v6-s24) var(--sp-l) 0; }
+  .v6 .flow-title h1 { font-size: clamp(2.25rem, 1.1rem + 2.1vw, 4rem); }
+  .flow-map { display: grid; gap: 2px; list-style: none; margin: 0; padding: var(--v6-s16) var(--sp-l) clamp(20px, 4vh, 48px); font: 400 var(--v6-body)/1.35 var(--v6-sans); color: var(--v6-on-dark-muted); }
+  .flow-map li { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+  .flow-map li[data-state="now"] { color: #fff; font-weight: 600; }
+  .flow-map-dot { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #6b7390; }
+  .flow-map-dot svg { display: none; width: 12px; height: 12px; fill: none; stroke: var(--v6-dark); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  [data-state="done"] > .flow-map-dot { background: var(--v6-on-dark-muted); box-shadow: none; }
+  [data-state="done"] > .flow-map-dot svg { display: block; }
+  [data-state="now"] > .flow-map-dot { box-shadow: inset 0 0 0 5px var(--v6-pip); }
+}
+/* A wide window that is not tall: the steps give their room to the picture. */
+@media (min-width: 1024px) and (max-height: 599px) { .flow-map { display: none; } .flow-title { padding-bottom: var(--v6-s24); } }
+
+.v6 .runner-body { padding: var(--v6-s24) 0 0; scroll-margin-top: 64px; }
+/* An idea: text straight on the page. Questions are the only boxes. */
+.v6 .flow-card h2 { font-size: var(--v6-h2); line-height: 1.15; }
+.flow-card p { margin-top: var(--v6-s12); font-size: var(--v6-h3); line-height: 1.6; max-width: 39em; }
+.runner-body[data-past] + .runner-body .flow-card { padding-top: var(--v6-s24); border-top: 1px solid var(--v6-line-2); }
 .v6 [data-step-h]:focus-visible { outline-offset: 6px; border-radius: 4px; }
 /* The key sentence sits on the soft tint (no highlighter here). */
 .v6 .mark { padding: 0; margin: 0; background: none; font-weight: 600; }
 /* A check-yourself question: a card on the tint's edge, not a notebook sheet. */
 .v6 .sheet.q-sheet { position: relative; padding: 20px; border: 1px solid var(--v6-line-2); border-radius: 16px; background: var(--v6-surface); box-shadow: none; }
-.flow-kicker { min-height: 24px; display: flex; align-items: center; margin-bottom: var(--v6-s8); font: 600 0.875rem/1.4 var(--v6-sans); color: var(--v6-muted); }
-.v6 .runner-prompt { font: 600 clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem)/1.35 var(--v6-sans); letter-spacing: -0.005em; margin-bottom: var(--v6-s16); }
-.v6 .statement { font: 500 1.1875rem/1.45 var(--v6-sans); }
+.flow-kicker { min-height: 24px; display: flex; align-items: center; margin-bottom: var(--v6-s8); font: 600 var(--v6-small)/1.4 var(--v6-sans); color: var(--v6-muted); }
+.v6 .runner-prompt { font: 600 var(--v6-h3)/1.35 var(--v6-sans); letter-spacing: -0.005em; margin-bottom: var(--v6-s16); }
+.v6 .statement { font: 500 var(--v6-h3)/1.45 var(--v6-sans); }
 .v6 .passage { border-left: 2px solid var(--v6-line-2); color: var(--v6-ink); }
-/* Steps already done step back a little; they stay readable (and re-readable). */
-.runner-body[data-past] .flow-card, .v6 .runner-body[data-past] .sheet.q-sheet { background: transparent; }
-@media (min-width: 768px) { .flow-card, .v6 .sheet.q-sheet { padding: var(--v6-s24); } }
+@media (min-width: 768px) { .v6 .sheet.q-sheet { padding: var(--v6-s24); } }
+@media (min-width: 1600px) { .v6 .sheet.q-sheet { padding: var(--v6-s32); } }
+@media (max-width: 359px) { .v6 .sheet.q-sheet { padding: 16px; } }
 
 /* ----- Options, tiles -----
    v6.1: answer rows are 14px rounded rectangles with a 1px hairline and no lip; pressed to 98%.
    Hover and selected take an ink edge. The letter is a keycap: mist, a hairline, radius 8, 12px mono. */
-.v6 .option { min-height: 52px; border: 1px solid rgb(20 23 28 / 0.12); border-radius: 14px; font: 400 1.0625rem/1.4 var(--v6-sans); transition: transform 150ms ease-out, background-color var(--v6-dur) ease-out, border-color var(--v6-dur) ease-out; }
+.v6 .option { min-height: 52px; border: 1px solid rgb(20 23 28 / 0.12); border-radius: 14px; font: 400 var(--v6-body)/1.4 var(--v6-sans); transition: transform 150ms ease-out, background-color var(--v6-dur) ease-out, border-color var(--v6-dur) ease-out; }
 .v6 .option:not(:disabled):active { transform: scale(0.98); }
 @media (hover: hover) and (pointer: fine) { .v6 .option:not(:disabled):not([aria-checked="true"]):hover { background: var(--v6-surface); border-color: rgb(20 23 28 / 0.24); } }
-.v6 .option-key { width: 28px; height: 28px; border: 1px solid rgb(20 23 28 / 0.12); border-radius: 8px; background: var(--v6-sand); font: 600 0.75rem/1 var(--v6-mono); color: var(--v6-ink); }
+.v6 .option-key { width: 28px; height: 28px; border: 1px solid rgb(20 23 28 / 0.12); border-radius: 8px; background: var(--v6-sand); font: 600 var(--v6-small)/1 var(--v6-mono); color: var(--v6-ink); }
 .v6 .option[aria-checked="true"] { border-color: var(--v6-ink); background: var(--v6-tint); }
 .v6 .option[aria-checked="true"] .option-key { border-color: var(--v6-ink); background: var(--v6-ink); color: var(--v6-on-dark); }
 .v6 .option:disabled:not([data-mark]) { border-color: var(--v6-line-2); color: var(--v6-muted); box-shadow: none; background: transparent; }
@@ -77,16 +130,16 @@
 .v6 .nb-note { transform: none; font-family: var(--v6-sans); }
 .v6 .q-feedback[data-verdict] { margin-top: var(--v6-s16); padding: var(--v6-s12) var(--v6-s16); border-radius: 12px; background: var(--v6-tint); }
 .v6 .q-feedback[data-verdict="wrong"] { background: var(--v6-red-tint); }
-.v6 .nb-note.q-why { font: 400 1.0625rem/1.55 var(--v6-sans); color: var(--v6-ink); }
+.v6 .nb-note.q-why { font: 400 var(--v6-body)/1.55 var(--v6-sans); color: var(--v6-ink); }
 /* "+10 xp" is a status badge (the same as .xp-tag) docked in the question card's top row, level with "Check yourself". */
 .v6 .q-feedback { position: static; }
 .v6 .q-feedback .nb-note.q-xp {
   position: absolute; top: 20px; right: 20px; left: auto; width: auto; display: inline-flex; align-items: center; min-height: 22px; margin: 0; padding: 2px 8px;
   border: 1px solid var(--v6-orange-line); border-radius: var(--v6-r-key); background: var(--v6-orange-tint); color: var(--v6-orange-text);
-  font: 600 0.75rem/1.2 var(--v6-mono); white-space: nowrap; text-align: left; transform: none;
+  font: 600 var(--v6-small)/1.2 var(--v6-mono); white-space: nowrap; text-align: left; transform: none;
 }
 @media (min-width: 768px) { .v6 .q-feedback .nb-note.q-xp { top: var(--v6-s24); right: var(--v6-s24); } }
-.v6 .nb-note.runner-again { font: 500 0.875rem/1.4 var(--v6-sans); color: var(--v6-muted); }
+.v6 .nb-note.runner-again { font: 500 var(--v6-small)/1.4 var(--v6-sans); color: var(--v6-muted); }
 .v6 .q-note, .v6 .runner-keys { color: var(--v6-muted); }
 .v6 .runner-keys { margin-top: var(--v6-s16); font-size: var(--v6-small); }
 @media (hover: none) { .v6 .runner-keys { display: none; } }
@@ -95,39 +148,93 @@
 .v6 .runner-foot { padding: var(--v6-s12) 0 max(var(--v6-s12), env(safe-area-inset-bottom)); background: var(--v6-bg); border-top: 1px solid var(--v6-line-2); }
 .v6 .runner-foot-row { padding-bottom: 0; }
 .v6 .runner-cta { min-width: 11rem; }
-.v6 .runner-hint { font-size: 0.9375rem; color: var(--v6-muted); }
-.v6 .runner-verdict { font: 600 1.0625rem/1.3 var(--v6-sans); }
+.v6 .runner-hint { font-size: var(--v6-small); color: var(--v6-muted); }
+.v6 .runner-verdict { font: 600 var(--v6-body)/1.3 var(--v6-sans); }
 .v6 .is-wrong .runner-verdict { color: var(--v6-red); }
 @media (max-width: 479px) { .v6 .runner-cta { min-width: 0; flex: 1; } .v6 .runner-hint { flex: none; max-width: 40%; } }
 
+/* Short screens (a phone on its side): the bars slim down, and the top one scrolls away, so most of the height is the lesson. */
+@media (max-height: 480px) {
+  .flow-top { position: static; padding-block: 0 4px; }
+  .v6 .runner-body { scroll-margin-top: 8px; }
+  .v6 .runner-foot { padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
+  .v6 .runner-cta { min-height: 44px; padding-block: 8px; }
+  .flow-head { grid-template-columns: minmax(0, 1fr) 114px; padding-block: var(--v6-s8); }
+  .flow-art .art-credit { display: none; }
+}
+/* Almost no height left (an on-screen keyboard, or 400% zoom): nothing is pinned. */
+@media (max-height: 300px) { .v6 .runner-foot { position: static; } }
+
 .v6 .lesson-sources { padding-block: var(--v6-s24) var(--v6-s48); font-size: var(--v6-small); color: var(--v6-muted); }
 
-/* ----- Lesson complete, locked ----- */
-.v6 .done-screen { padding: var(--v6-s64) 0 var(--v6-s96); }
-.v6 .done-head h1, .v6 .locked-screen h1 { font-size: clamp(2.25rem, 1.8rem + 1.9vw, 3rem); }
-.v6 .lede { font-family: var(--v6-sans); color: var(--v6-muted); }
-.v6 .rc, .v6 .new-badges { border-top: 1px solid var(--v6-ink); }
-.v6 .rc-top h2, .v6 .new-badges h2 { font-size: 1.5rem; }
-.v6 .rc-grade { transform: none; padding: 0; font: 500 2.5rem/1.1 var(--v6-serif); color: var(--v6-ink); }
-.v6 .rp.rc-circle { display: none; }
-.v6 .nb-note.rc-note { font: 500 1.0625rem/1.5 var(--v6-sans); color: var(--v6-ink); }
-.v6 .done-actions { padding: var(--v6-s24); border: 0; border-radius: 16px; background: var(--v6-tint); }
-.v6 .done-next { font: 600 1.125rem/1.3 var(--v6-sans); }
+/* ----- Lesson complete, locked (v7): the picture and the result on midnight, then what was covered ----- */
+.fin-band { background: var(--v6-dark); color: var(--v6-on-dark); display: grid; gap: var(--v6-s16); padding-bottom: var(--v6-s32); }
+.fin-art { order: -1; position: relative; }
+.fin-art .lesson-art { max-height: 34svh; }
+/* The picture's edges melt into the band. */
+.fin-art .lesson-art :is(img, .loop-v) { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 70%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 70%, transparent); }
+.fin-art .art-credit { margin: 0; padding-inline: var(--v6-gutter); text-align: center; }
+.fin-copy { width: min(100% - 2 * var(--v6-gutter), 560px); margin-inline: auto; }
+.v6 .fin-copy h1 { font-size: var(--v6-h1); color: #fff; }
+.v6 .fin-copy h1:focus { outline: none; }
+.fin-title { margin-top: var(--v6-s8); font-size: var(--v6-body); line-height: 1.5; color: var(--v6-on-dark-muted); }
+.fin-stats { display: flex; flex-wrap: wrap; gap: var(--v6-s12) var(--sp-m); margin: var(--v6-s24) 0 0; }
+.fin-stats > div { display: grid; }
+.fin-stats dt { order: 2; font-size: var(--v6-small); line-height: 1.4; color: var(--v6-on-dark-muted); }
+.fin-stats dd { margin: 0; font: 500 var(--v6-h2)/1.1 var(--v6-serif); color: #fff; white-space: nowrap; }
+.fin-stats .fin-run dd { font-size: var(--v6-h3); line-height: clamp(1.925rem, 1.43rem + 1.54vw, 2.75rem); }
+.v6 .btn.fin-cta { margin-top: var(--v6-s24); white-space: normal; text-align: center; text-wrap: balance; }
+.fin-note { margin-top: var(--v6-s12); font-size: var(--v6-small); line-height: 1.5; color: var(--v6-on-dark-muted); }
+.fin-band :focus-visible { outline-color: var(--v6-accent-on-dark); }
+@media (max-width: 479px) { .v6 .btn.fin-cta { width: 100%; } }
+
+.fin-body { width: min(100% - 2 * var(--v6-gutter), 1200px); margin-inline: auto; padding-block: var(--v6-s32) var(--v6-s48); display: grid; gap: var(--v6-s32) var(--sp-2xl); }
+.fin-body > * { min-width: 0; }
+.v6 .fin-body h2 { font-size: var(--v6-h3); }
+.fin-learned > ul { list-style: none; margin: var(--v6-s8) 0 0; padding: 0; }
+.fin-learned > ul > li { padding: var(--v6-s16) 0; }
+.fin-learned > ul > li + li { border-top: 1px solid var(--v6-line); }
+.v6 .fin-learned h3 { font-size: var(--v6-body); }
+.fin-learned li p { margin-top: 4px; max-width: 39em; color: var(--v6-muted); }
+.fin-side { display: grid; align-content: start; justify-items: start; gap: var(--v6-s24); }
+.fin-side > section { width: 100%; }
+.fin-side p, .fin-missed { margin-top: var(--v6-s8); font-size: var(--v6-body); line-height: 1.5; color: var(--v6-muted); }
+.fin-missed { list-style: disc; margin-bottom: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.fin-side .inkbar { margin-top: var(--v6-s12); }
+.fin-badges ul { list-style: none; margin: var(--v6-s12) 0 0; padding: 0; display: grid; gap: var(--v6-s12); }
+.fin-badges li { display: flex; align-items: center; gap: var(--v6-s16); }
+.fin-badges li p { margin: 0; }
+.v6 .fin-badges .badge-name { color: var(--v6-ink); font-weight: 600; }
+.lesson6 .btn-secondary { display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 768px) {
+  .fin-band { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0; padding: 0; min-height: min(62svh, 720px); }
+  .fin-art { order: 0; align-self: stretch; min-height: 100%; }
+  .fin-art .art-credit { position: absolute; right: var(--v6-gutter); bottom: 16px; padding: 0; }
+  .fin-art .lesson-art { position: absolute; inset: 0; height: 100%; max-height: none; aspect-ratio: auto; }
+  .fin-art .lesson-art :is(img, .loop-v) { -webkit-mask-image: linear-gradient(to right, transparent, #000 16%); mask-image: linear-gradient(to right, transparent, #000 16%); }
+  .fin-locked .fin-art .lesson-art { inset: 50% 0 auto; height: auto; aspect-ratio: 3 / 2; translate: 0 -50%; }
+  .fin-locked .fin-art .lesson-art :is(img, .loop-v) { -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent); mask-image: linear-gradient(to right, transparent, #000 12%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .fin-locked .fin-art .art-credit { bottom: auto; top: calc(50% + 100vw / 6 + 8px); } /* just under the 3:2 picture */
+  .fin-copy { width: auto; margin: 0; padding: var(--v6-s48) var(--v6-s32) var(--v6-s48) max(48px, (100vw - var(--site-w)) / 2); }
+  .fin-body { width: min(100% - 96px, var(--site-w)); padding-block: var(--v6-s48) var(--v6-s64); }
+}
+@media (min-width: 960px) { .fin-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.fin-locked .fin-band { min-height: 100svh; align-content: center; }
 .v6 .stamp { transform: none; border-width: 1px; }
-.v6 .pip-sticker { transform: none !important; }
+@media (min-width: 768px) { .lesson6:has(.fin) .lesson-sources { width: min(100% - 96px, var(--site-w)); } }
 
 /* ----- Ask Pip: a drawer on the right ----- */
 .pd {
   position: fixed; inset: 0 0 0 auto; width: min(420px, 100%); height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
   border: 0; border-left: 1px solid var(--v6-line-2); background: var(--v6-bg); color: var(--v6-ink);
-  font: 400 1rem/1.55 var(--v6-sans);
+  font: 400 var(--v6-body)/1.55 var(--v6-sans);
 }
 .pd[open] { animation: pd-in 220ms var(--v6-ease) both; }
 .pd::backdrop { background: rgb(20 20 20 / 0.32); }
 @keyframes pd-in { from { transform: translateX(24px); opacity: 0; } }
 .pd-in { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
 .pd-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--v6-s16); padding: var(--v6-s16) var(--v6-s16) var(--v6-s16) var(--v6-s24); border-bottom: 1px solid var(--v6-line-2); }
-.v6 .pd-h { font-size: 1.5rem; }
+.v6 .pd-h { font-size: var(--v6-h3); }
 .pd-about, .pd-note, .pd-wait { font-size: var(--v6-small); line-height: 1.45; color: var(--v6-muted); }
 .pd-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--v6-r-btn); background: none; color: var(--v6-ink); cursor: pointer; }
 .pd-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
@@ -135,13 +242,13 @@
 .pd-body { overflow-y: auto; padding: var(--v6-s24); display: grid; gap: var(--v6-s16); align-content: start; }
 .pd-wait { padding: var(--v6-s24); }
 .pd-consent { justify-items: start; }
-.pd .consent-list { margin: 0; padding: var(--v6-s16) 0 var(--v6-s16) 1.25em; gap: var(--v6-s8); font-size: 0.9375rem; border-block: 1px solid var(--v6-line-2); }
-.pd-empty { font: 500 1.5rem/1.2 var(--v6-serif); }
+.pd .consent-list { margin: 0; padding: var(--v6-s16) 0 var(--v6-s16) 1.25em; gap: var(--v6-s8); font-size: var(--v6-small); border-block: 1px solid var(--v6-line-2); }
+.pd-empty { font: 500 var(--v6-h3)/1.2 var(--v6-serif); }
 .pd .msg { grid-template-columns: 2.5rem minmax(0, 1fr); }
-.pd .msg-who, .pd .msg-assistant .msg-who { font: 600 0.875rem/1.7 var(--v6-sans); color: var(--v6-muted); }
-.pd .msg-body { font-size: 1rem; }
+.pd .msg-who, .pd .msg-assistant .msg-who { font: 600 var(--v6-small)/1.7 var(--v6-sans); color: var(--v6-muted); }
+.pd .msg-body { font-size: var(--v6-body); }
 .pd-form { padding: var(--v6-s16) var(--v6-s24) max(var(--v6-s16), env(safe-area-inset-bottom)); border-top: 1px solid var(--v6-line-2); display: grid; gap: var(--v6-s8); }
 .pd-form-row { display: flex; align-items: flex-end; gap: var(--v6-s8); }
-.pd-form textarea { flex: 1; min-width: 0; min-height: 48px; padding: var(--v6-s12); resize: none; border: 1px solid var(--v6-edge); border-radius: var(--v6-r-btn); background: var(--v6-surface); color: var(--v6-ink); font: 400 1rem/1.4 var(--v6-sans); }
+.pd-form textarea { flex: 1; min-width: 0; min-height: 48px; padding: var(--v6-s12); resize: none; border: 1px solid var(--v6-edge); border-radius: var(--v6-r-btn); background: var(--v6-surface); color: var(--v6-ink); font: 400 var(--v6-body)/1.4 var(--v6-sans); }
 .pd-form textarea::placeholder { color: var(--v6-muted); }
-@media (prefers-reduced-motion: reduce) { .pd[open] { animation: none; } .pd-open, .v6 .option, .v6 .tile { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .flow-segs > span { transition: none; } .pd[open] { animation: none; } .pd-open, .v6 .option, .v6 .tile { transition: none; } }
