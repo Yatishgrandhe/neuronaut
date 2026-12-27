@@ -6,6 +6,7 @@ import { Faq, Honor, How, Review, Train, WhereNext } from "@/components/home-v6/
 import { Syllabus } from "@/components/home-v6/syllabus";
 import { UnitHead } from "@/components/home-v6/unit-head";
 import "./home.css";
+import "./home-motion.css";
 
 // The home page is fully static; opt it out of instant-navigation validation (dev-only check).
 export const instant = false;

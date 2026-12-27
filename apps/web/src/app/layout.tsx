@@ -15,6 +15,7 @@ import "./v5.css";
 import "./v6.css";
 import "./nav.css";
 import "./inner.css";
+import "./motion.css";
 
 // Every page: Source Serif 4 for h1/h2, IBM Plex Sans for everything else. Both are variable in weight only (one small
 // file each; the serif's optical-size axis would triple its file). Their fallbacks are

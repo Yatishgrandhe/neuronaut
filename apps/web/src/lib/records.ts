@@ -22,13 +22,13 @@ export interface Asset {
 
 export const ASSETS: Asset[] = [
   {
-    item: "The 3D paper models: 15 lesson and page pictures, their moving versions, the home page hero and the chatbot film",
+    item: "The 3D paper models: 15 lesson and page pictures, their moving versions, the leaf network and the chatbot film",
     kind: "Original work",
     creator: "Neuronaut team, built and rendered in Blender (Cycles)",
     source: null,
     license: "Ours. Blender is free software (GNU GPL); what you make with it is yours",
     licenseUrl: "https://www.blender.org/about/license/",
-    howUsed: "One picture for each of the 12 lessons, plus Review, Practice and Ask Pip, each with a five-second loop; the paper network at the top of the home page, which the visitor can show one of four cards; and the film that plays as you scroll. They are computer graphics, not photographs of real objects. Each model is described in Python code written with Claude Code, an AI assistant, then rendered on our own Mac. No image or video model was used. The code is in apps/web/scripts/render.",
+    howUsed: "One picture for each of the 12 lessons, plus Review, Practice and Ask Pip, each with a five-second loop; the paper network in the home page's trainer section, which the visitor can show one of four cards; and the film that plays as you scroll. They are computer graphics, not photographs of real objects. Each model is described in Python code written with Claude Code, an AI assistant, then rendered on our own Mac. No image or video model was used. The code is in apps/web/scripts/render.",
     permission: "Original work, AI-assisted. A short note says so wherever a large one appears.",
   },
   {
@@ -357,5 +357,13 @@ export const WORK_LOG: LogEntry[] = [
     who: null,
     minutes: null,
     ai: "AI-assisted (Claude Code): layout, code and words written by Claude from the owner's request.",
+  },
+  {
+    date: "2026-12-27",
+    task: "A centred hero about the course, a new menu, and motion on every page",
+    detail: "The home page now opens with one centred column that fits one screen. Under the headline the visitor finishes a prompt one piece at a time: a paper network scores what could come next, they pick, and the finished prompt is judged by the same rules as the prompt check. The scores are examples and the page says so; no AI model is called. The network is drawn with HTML and SVG. The leaf network from the earlier hero moved to the section about training an image model. The menu went from seven links to four, with panels for the units and the ways to practise. Added movement that answers an action or explains something across the home page and the inner pages, all of it off under reduced motion.",
+    who: null,
+    minutes: null,
+    ai: "AI-assisted (Claude Code): designed, written and tested by Claude agents from the owner's request.",
   },
 ];

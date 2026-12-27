@@ -1,0 +1,181 @@
+/* Motion for the inner pages (DESIGN.md "v8.4"). Each movement answers an action or explains something.
+   Only transform, opacity and clip-path move; nothing loops; all of it is off under reduced motion, and
+   every resting state is the plain one, so a page with no animation at all is complete. */
+
+/* ----- The path between lessons: a marker for each, joined by a line (still when motion is off) ----- */
+:root:root .lp-rows > li { position: relative; padding-left: 40px; }
+:root:root .lp-rows > li::before, :root:root .lp-rows > li::after { content: ""; position: absolute; left: 11px; top: -1px; bottom: -1px; width: 3px; transform-origin: top; }
+:root:root .lp-rows > li::before { background: var(--v6-line-2); }
+:root:root .lp-rows > li::after { background: var(--v6-dark); }
+:root:root .lp-rows > li[data-state="done"]::after { background: var(--v6-pip); }
+:root:root .lp-rows > li[data-state="locked"]::after { display: none; }
+:root:root .lp-rows > li:first-child::before, :root:root .lp-rows > li:first-child::after { top: 50%; }
+:root:root .lp-rows > li:last-child::before, :root:root .lp-rows > li:last-child::after { bottom: 50%; }
+:root:root .lp-rows .lp-thumb { position: static; }
+:root:root .lp-rows .lp-row { position: relative; }
+:root:root .lp-rows .lp-thumb .lp-dot { position: absolute; z-index: 1; left: -40px; right: auto; bottom: auto; top: calc(50% - 13px); width: 26px; height: 26px; }
+:root:root .lp-rows [data-state="open"] .lp-dot { box-shadow: inset 0 0 0 2px var(--v6-dark); }
+:root:root .lp-rows [data-state="now"] .lp-dot { box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--v6-pip); }
+:root:root .lp-rows [data-state="now"] > .lp-row { margin-inline: -8px 0; padding-inline: 8px; }
+:root:root .lp-rows [data-state="now"] .lp-dot { left: -32px; }
+:root:root .lp-rows .lp-thumb .lesson-art { overflow: hidden; }
+@media (max-width: 639px) {
+  :root:root .lp-rows > li { padding-left: 34px; }
+  :root:root .lp-row { grid-template-columns: 76px minmax(0, 1fr); }
+  :root:root .lp-rows .lp-thumb .lp-dot { left: -34px; }
+  :root:root .lp-rows [data-state="now"] .lp-thumb .lp-dot { left: -26px; }
+  :root:root .lp-rows .train-extra { margin-left: 0; }
+}
+:root:root .lp-pips span { position: relative; overflow: hidden; }
+:root:root .lp-pips span[data-on] { background: var(--v6-line-2); }
+:root:root .lp-pips span[data-on]::after { content: ""; position: absolute; inset: 0; background: var(--v6-pip); transform-origin: left; }
+
+/* The lesson's progress: each segment fills from the left. */
+:root:root .flow-segs > span { position: relative; overflow: hidden; }
+:root:root .flow-segs > span[data-on] { background: var(--v6-line-2); }
+:root:root .flow-segs > span::after { content: ""; position: absolute; inset: 0; background: var(--v6-pip); transform: scaleX(0); transform-origin: left; }
+:root:root .flow-segs > span[data-on]::after { transform: none; }
+
+/* A right answer draws its tick in the row. */
+:root:root .option[data-mark="right"] .option-key { position: relative; color: transparent; }
+:root:root .option[data-mark="right"] .option-key::after { content: ""; position: absolute; left: 7px; top: 8px; width: 12px; height: 7px; border: solid var(--v6-on-accent); border-width: 0 0 2.5px 2.5px; rotate: -45deg; }
+
+/* Match: a picked tile lifts off the table. */
+:root:root .mg-tile[aria-pressed="true"] { transform: translateY(-3px); box-shadow: inset 0 0 0 1px var(--v6-pip), var(--v6-shade-2); }
+
+/* Practice's other ways in: a rule of orange marks the one you are on. */
+:root:root .st-ways li::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; background: var(--v6-pip); transform: scaleY(0); }
+:root:root .st-ways li { padding-left: 20px; }
+:root:root .st-ways a { font: 500 var(--v6-h3)/1.3 var(--v6-serif); }
+:root:root .st-ways li:hover, :root:root .st-ways li:focus-within { background: var(--v6-tint); }
+:root:root .st-ways li:hover::before, :root:root .st-ways li:focus-within::before { transform: none; }
+
+.confetti { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ----- Keyframes ----- */
+  @keyframes mo-rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes mo-slide { from { transform: translateY(24px); } }
+  @keyframes mo-grow-x { from { transform: scaleX(0); } }
+  @keyframes mo-grow-y { from { transform: scaleY(0); } }
+  @keyframes mo-pop { from { opacity: 0; transform: scale(0.6); } }
+  @keyframes mo-settle { 40% { transform: scale(1.02); } }
+  @keyframes mo-open { from { clip-path: inset(0 0 100% 0); transform: translateY(-8px); } to { clip-path: inset(0); } }
+  @keyframes mo-draw { from { clip-path: inset(-50% 100% -50% -50%); } to { clip-path: inset(-50%); } }
+  @keyframes mo-deal { from { transform: translate(12px, 12px) scale(0.97); opacity: 0.4; } }
+
+  /* ----- Course ----- */
+  :root:root .lp-pips span[data-on]::after { animation: mo-grow-x 500ms var(--v6-ease) backwards; }
+  :root:root .lp-pips span:nth-child(2)::after { animation-delay: 90ms; }
+  :root:root .lp-pips span:nth-child(3)::after { animation-delay: 180ms; }
+  :root:root .lp-pips span:nth-child(4)::after { animation-delay: 270ms; }
+  :root:root .today-bar > span { transform-origin: left; animation: mo-grow-x 600ms var(--v6-ease) 150ms backwards; }
+  :root:root .lnext-art, :root:root .lnext-copy > *, :root:root .lnext-go { animation: mo-slide 500ms var(--v6-ease) backwards; }
+  :root:root .lnext-go { animation-delay: 120ms; }
+  :root:root .lp-row .lesson-art :is(img, picture) { transition: transform 450ms var(--v6-ease); }
+  :root:root a.lp-row:is(:hover, :focus-visible) .lesson-art :is(img, picture) { transform: scale(1.07); }
+  :root:root .ml-art :is(img, picture) { transition: transform 450ms var(--v6-ease); }
+  :root:root .ml-row:hover .ml-art :is(img, picture) { transform: scale(1.05); }
+  :root:root .ml-art .lesson-art { overflow: hidden; }
+  :root:root [data-state="now"] .lp-dot { animation: mo-pop 500ms var(--v6-ease) 300ms backwards; }
+
+  /* ----- Lesson and every question run ----- */
+  :root:root .flow-stack > .runner-body + .runner-body:not([data-past]), :root:root .runner-stack > .runner-body { animation: mo-rise 420ms var(--v6-ease) backwards; }
+  :root:root .flow-segs > span::after { transition: transform 450ms var(--v6-ease); }
+  :root:root .option-key, :root:root .option-text { transition: transform 200ms var(--v6-ease), background-color 200ms ease-out; }
+  :root:root .option[aria-checked="true"]:not([data-mark]) .option-text { transform: translateX(4px); }
+  :root:root .option[aria-checked="true"]:not([data-mark]) .option-key { transform: scale(1.08); }
+  :root:root .option[data-mark="right"] { animation: mo-settle 360ms var(--v6-ease); }
+  :root:root .option[data-mark="right"] .option-key::after { animation: mo-draw 320ms ease-out 100ms backwards; }
+  :root:root .option[data-mark="wrong"] { animation: shake 280ms ease-out; }
+  :root:root .tile-mark svg { animation: mo-draw 320ms ease-out backwards; }
+  :root:root .q-feedback[data-verdict] { animation: mo-open 380ms var(--v6-ease) backwards; }
+  :root:root .q-feedback[data-verdict="wrong"] { animation-delay: 240ms; }
+  :root:root [data-past] :is(.option, .q-feedback) { animation: none; }
+  :root:root .q-feedback .nb-note.q-xp { animation: mo-pop 320ms var(--v6-ease) 180ms backwards; }
+  :root:root [data-state="done"] > .flow-map-dot { animation: mo-pop 350ms var(--v6-ease) backwards; }
+
+  /* ----- Finish ----- */
+  :root:root .fin-copy > *, :root:root .fin-stats > div { animation: mo-rise 450ms var(--v6-ease) backwards; }
+  :root:root .fin-copy > h1 { animation: none; }
+  :root:root .fin-stats > div:nth-child(2) { animation-delay: 100ms; }
+  :root:root .fin-stats > div:nth-child(3) { animation-delay: 200ms; }
+  :root:root .fin-stats > div:nth-child(4) { animation-delay: 300ms; }
+  :root:root .fin-badges li { animation: mo-rise 450ms var(--v6-ease) 350ms backwards; }
+  :root:root .fin-side .inkbar > span { transform-origin: left; animation: mo-grow-x 600ms var(--v6-ease) 300ms backwards; }
+  .confetti { display: block; position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+  .confetti i { position: absolute; top: 0; left: var(--x); width: 10px; height: 14px; background: var(--v6-pip); opacity: 0; animation: mo-fall 1500ms cubic-bezier(0.3, 0.4, 0.6, 1) var(--d) forwards; }
+  .confetti i:nth-child(3n) { background: #c9d0e4; width: 12px; height: 8px; }
+  .confetti i:nth-child(3n + 1) { background: #3a4580; }
+  @keyframes mo-fall { 0% { opacity: 1; transform: translate(0, -20px) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), 62vh) rotate(var(--r)); } }
+
+  /* ----- Flashcards: a real flip, and the next card comes up from the pile ----- */
+  :root:root button.fc-card { perspective: 1400px; }
+  :root:root .fc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 550ms var(--v6-ease); animation: mo-deal 320ms var(--v6-ease) backwards; }
+  :root:root .fc-card .fc-face { opacity: 1; visibility: visible; transition-delay: 0s; }
+  :root:root .fc-back { transform: rotateY(180deg); }
+  :root:root .fc-card[data-flipped="true"] .fc-front { transform: rotateY(-180deg); }
+  :root:root .fc-card[data-flipped="true"] .fc-back { transform: rotateY(0); }
+  :root:root .fc-back { animation: none; }
+  :root:root .fc-split i { transition: width 350ms var(--v6-ease); }
+
+  /* ----- Match: the deal, then a pair joins and leaves ----- */
+  :root:root .mg-col li { animation: mo-rise 350ms var(--v6-ease) backwards; }
+  :root:root .mg-col li:nth-child(2) { animation-delay: 45ms; }
+  :root:root .mg-col li:nth-child(3) { animation-delay: 90ms; }
+  :root:root .mg-col li:nth-child(4) { animation-delay: 135ms; }
+  :root:root .mg-col li:nth-child(5) { animation-delay: 180ms; }
+  :root:root .mg-col li:nth-child(6) { animation-delay: 225ms; }
+  :root:root .mg-tile { transition: transform 250ms var(--v6-ease), opacity 350ms ease-out, background-color 150ms ease-out; }
+  :root:root [data-side="term"] .mg-tile[data-hit] { animation: mo-join-r 620ms var(--v6-ease); }
+  :root:root [data-side="meaning"] .mg-tile[data-hit] { animation: mo-join-l 620ms var(--v6-ease); }
+  :root:root .mg-tile[data-gone] { transform: scale(0.95); }
+  @keyframes mo-join-r { 45%, 75% { transform: translateX(5px); } 100% { transform: scale(0.95); } }
+  @keyframes mo-join-l { 45%, 75% { transform: translateX(-5px); } 100% { transform: scale(0.95); } }
+  :root:root .mg-recap div, :root:root .st-list li, :root:root .st-meters li { animation: mo-rise 400ms var(--v6-ease) backwards; }
+  :root:root :is(.mg-recap div, .st-list li, .st-meters li):nth-child(2) { animation-delay: 70ms; }
+  :root:root :is(.mg-recap div, .st-list li, .st-meters li):nth-child(3) { animation-delay: 140ms; }
+  :root:root :is(.mg-recap div, .st-list li, .st-meters li):nth-child(n + 4) { animation-delay: 210ms; }
+  :root:root .st-lead > .st-art, :root:root .st-copy > * { animation: mo-slide 500ms var(--v6-ease) backwards; }
+  :root:root .st-ways li, :root:root .st-ways li::before { transition: background-color 200ms ease-out, transform 250ms var(--v6-ease); }
+
+  /* ----- Progress ----- */
+  :root:root .pg-meter > span { transform-origin: left; animation: mo-grow-x 600ms var(--v6-ease) 100ms backwards; }
+  :root:root .ac-col { transform-origin: bottom; animation: mo-grow-y 550ms var(--v6-ease) backwards; }
+  :root:root .pg-stats > div, :root:root .pg-glance > div { animation: mo-slide 500ms var(--v6-ease) backwards; }
+  :root:root :is(.pg-stats, .pg-glance) > div:nth-child(2) { animation-delay: 70ms; }
+  :root:root :is(.pg-stats, .pg-glance) > div:nth-child(3) { animation-delay: 140ms; }
+  :root:root .pg-stats > div:nth-child(4) { animation-delay: 210ms; }
+
+  /* ----- Ask Pip and the drawer ----- */
+  :root:root .pip-msg, :root:root .pd .msg { animation: mo-rise 320ms var(--v6-ease) backwards; }
+  :root:root .pip-starters li, :root:root .pd .consent-list li, :root:root .pip-consent li { animation: mo-rise 400ms var(--v6-ease) backwards; }
+  :root:root :is(.pip-starters, .pip-consent ul) li:nth-child(2) { animation-delay: 70ms; }
+  :root:root :is(.pip-starters, .pip-consent ul) li:nth-child(3) { animation-delay: 140ms; }
+  :root:root :is(.pip-starters, .pip-consent ul) li:nth-child(n + 4) { animation-delay: 210ms; }
+  :root:root .pip-input { transition: transform 200ms var(--v6-ease); }
+  :root:root .pip-input:focus-within { transform: translateY(-2px); }
+  :root:root .pip-send:not(:disabled):active { transform: scale(0.9); }
+
+  /* ----- Setup ----- */
+  .ob-choice { animation: mo-rise 400ms var(--v6-ease) backwards; }
+  .ob-choice:nth-child(2) { animation-delay: 60ms; }
+  .ob-choice:nth-child(3) { animation-delay: 120ms; }
+  .ob-choice:nth-child(4) { animation-delay: 180ms; }
+  .ob-choice[data-on] .ob-choice-check { animation: mo-draw 350ms ease-out; }
+  .ob-rec { animation: mo-rise 400ms var(--v6-ease) backwards; }
+
+  /* ----- Tied to scrolling: the path draws, rows and sections come up ----- */
+  @supports (animation-timeline: view()) {
+    :root:root .lp-rows > li::after { animation: mo-grow-y linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    :root:root :is(.lp-main, .lp-thumb .lesson-art, .lp-unit-head, .ml-row, .pg-badges li, .pg-skill, .ab-rows > div, .ab-docs li, .ab-credits li, .src-list li, .ab-brand > *, .st-ways, .sp li) {
+      animation: mo-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%;
+    }
+    :root:root .pg-badges li:nth-child(even) { animation-range: entry 20% entry 110%; }
+    :root:root .sp li:nth-child(2) { animation-range: entry 15% entry 105%; }
+    :root:root .sp li:nth-child(3) { animation-range: entry 30% entry 120%; }
+    :root:root .sp li:nth-child(4) { animation-range: entry 45% entry 135%; }
+    :root:root .sp li:nth-child(5) { animation-range: entry 60% entry 150%; }
+    :root:root .sp li:nth-child(6) { animation-range: entry 75% entry 165%; }
+  }
+}

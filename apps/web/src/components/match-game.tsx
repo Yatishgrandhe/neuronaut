@@ -85,7 +85,7 @@ export function MatchGame() {
   // The green flash or the shake ends by itself; a new pair, a new round or leaving the page cancels it.
   useEffect(() => {
     if (!flash) return;
-    const t = setTimeout(() => setFlash(null), 500);
+    const t = setTimeout(() => setFlash(null), 620);
     return () => clearTimeout(t);
   }, [flash]);
 

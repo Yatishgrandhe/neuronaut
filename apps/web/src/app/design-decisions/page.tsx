@@ -31,8 +31,8 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
   },
   {
     topic: "Hero",
-    choice: "The home page opens with a headline, one start button and a neural network made of paper. A leaf goes in, signals pass from layer to layer, and one answer lights up. The headline is plain text that paints on the first frame.",
-    why: "It shows what the course is about before you read a word: a computer sorting a picture by passing numbers along. The still picture loads first, and the motion can be paused.",
+    choice: "The home page opens with one centred column that fits one screen: a headline, one start button, and a prompt you finish one piece at a time. A paper network scores what could come next, you pick, and the page says whether your prompt crosses the line.",
+    why: "It is the whole course in one toy: how a chatbot chooses words, and how to use one without cheating. The scores are examples, and the page says so. The headline is plain text that paints on the first frame.",
   },
   {
     topic: "Film",

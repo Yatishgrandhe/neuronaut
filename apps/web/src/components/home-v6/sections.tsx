@@ -6,6 +6,7 @@ import { Pip } from "../Pip";
 import { Accordion, type QA } from "./accordion";
 import { HonorRows, type HonorRow } from "./honor-rows";
 import { FlipCard, TryQuestion } from "./lesson-demo";
+import { PaperNet } from "./paper-net";
 import { HowTabs, type HowTab } from "./tabs";
 import { WeekPlan } from "./week-plan";
 
@@ -234,25 +235,21 @@ const TRAIN_LESSON = "f2-learning-from-data";
 export function Train() {
   const l = lessonIndex[TRAIN_LESSON];
   return (
-    <section id="home-train" className="h6-sec tr7" aria-labelledby="tr-h">
-      <div className="w6 tr7-grid">
-        <div className="tr7-art">
-          <LessonArt name={TRAIN_LESSON} sizes="(min-width: 1024px) 50vw, 100vw" loop />
-          <ArtCredit />
-        </div>
-        <div className="tr7-say">
-          <h2 id="tr-h" className="h6-h2">
-            Train a small image model in your browser
-          </h2>
-          <p className="t6-lead">Nothing leaves your device.</p>
-          <p className="tr7-more">
-            It pairs with lesson <span className="num">{l.n}</span>,{" "}
-            <Link href={`/lesson/${TRAIN_LESSON}`}>{l.title}</Link>.
-          </p>
-          <Link href="/train" className="btn btn-lg">
-            Train a model
-          </Link>
-        </div>
+    <section id="home-train" className="pn-sec" aria-labelledby="tr-h">
+      <div className="w6 pn-head">
+        <h2 id="tr-h">Train a small image model in your browser</h2>
+        <p className="pn-lead">This one has only learned three leaves, so show it the star and it guesses wrong: a model only knows what it was shown.</p>
+      </div>
+      <PaperNet />
+      <div className="w6 pn-foot">
+        <p className="pn-own">Train your own in the browser. Nothing leaves your device.</p>
+        <Link href="/train" className="btn btn-lg">
+          Train a model
+        </Link>
+        <p className="pn-more">
+          It pairs with lesson <span className="num">{l.n}</span>, <Link href={`/lesson/${TRAIN_LESSON}`}>{l.title}</Link>.
+        </p>
+        <ArtCredit />
       </div>
     </section>
   );

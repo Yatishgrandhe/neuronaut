@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useInView } from "./in-view";
 
 export type HonorRow = { fine: string; not: string; why: string };
 
 const Check = () => (
   <svg className="hc7-ico" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-    <path d="M4 10.5l4 4 8-9" />
+    <path d="M4 10.5l4 4 8-9" pathLength={1} />
   </svg>
 );
 
@@ -37,9 +38,11 @@ export function HonorRows({ rows }: { rows: HonorRow[] }) {
   };
 
   const spotOn = hovering || focusIn;
+  const list = useInView<HTMLOListElement>(".hc7-row");
 
   return (
     <ol
+      ref={list}
       className="hc7-rows"
       data-spot={spotOn ? "on" : "off"}
       onPointerEnter={() => setHovering(true)}
@@ -72,7 +75,13 @@ export function HonorRows({ rows }: { rows: HonorRow[] }) {
               </span>
               <span className="hc7-not">
                 <Cross /> <span className="visually-hidden">Not fine: </span>
-                <s>{r.not}</s>
+                <span className="hc7-strike">
+                  <s>{r.not}</s>
+                  {/* The line itself: a clear copy of the words, uncovered left to right. */}
+                  <span className="hc7-line" aria-hidden="true">
+                    {r.not}
+                  </span>
+                </span>
               </span>
             </span>
           </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import NumberFlow from "@number-flow/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -48,6 +49,27 @@ function CardBody({ body }: { body: string }) {
         </>
       ) : null}
     </>
+  );
+}
+
+/** Counts from zero once, when the finish screen appears. */
+function CountUp({ to, prefix }: { to: number; prefix?: string }) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    const t = setTimeout(() => setValue(to), 250);
+    return () => clearTimeout(t);
+  }, [to]);
+  return <NumberFlow value={value} prefix={prefix} />;
+}
+
+/** A few flat paper pieces that fall once (motion.css; not drawn under reduced motion). */
+function Confetti() {
+  return (
+    <span className="confetti" aria-hidden="true">
+      {Array.from({ length: 18 }, (_, i) => (
+        <i key={i} style={{ "--x": `${4 + ((i * 37) % 92)}%`, "--d": `${(i % 6) * 70}ms`, "--dx": `${((i * 53) % 90) - 45}px`, "--r": `${((i * 97) % 540) - 270}deg` } as React.CSSProperties} />
+      ))}
+    </span>
   );
 }
 
@@ -164,6 +186,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
 
   return (
     <div className="fin">
+      <Confetti />
       <div className="fin-band">
         <div className="fin-copy">
           <h1 ref={doneH} tabIndex={-1}>
@@ -177,7 +200,9 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
             </div>
             <div>
               <dt>XP earned</dt>
-              <dd className="num">+{xp}</dd>
+              <dd className="num">
+                <CountUp to={xp} prefix="+" />
+              </dd>
             </div>
             <div>
               <dt>Time</dt>

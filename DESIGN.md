@@ -1017,3 +1017,26 @@ Same look as v8.1. This section replaces every earlier layout of the home hero.
   check and the honor code.
 - **The prompt builder** (`prompt-builder.tsx`) uses lesson 2.1's four parts and its own example. It calls no model.
 - **No first-load screen.** This replaces v6.5's. The page itself is the first thing anyone sees.
+
+## v8.4: inner pages move (owner request 2026-12-27)
+
+- `app/motion.css` holds it. Transform, opacity and clip-path only, 150 to 620ms, nothing loops, all off under reduced motion.
+- Each movement answers an action or explains something: the course path draws with the scroll, progress fills,
+  answers mark themselves, cards flip and deal, matched pairs join and leave. Page h1 and lede never animate.
+- Confetti: once, on a finished lesson, flat paper pieces in midnight, orange and mist.
+
+## v9: a centred hero about the topic (owner request 2026-12-27)
+
+This replaces v8.2 for the home hero. The palette, type and paper look are unchanged.
+
+- **One centred column, one screen.** Never side by side. Headline, one line, one orange button, then the toy, all on
+  one axis, with no scroll at 1280x720 and up, at 768x1024 and at 390x844. The network (`.nw-net`) is the one flexible row.
+- **The toy is the course's title** (`next-word.tsx`). How AI works: pieces of a prompt are scored and one is picked.
+  Without cheating: the finished prompt gets the verdict of `checkLine`. Endings are written so that one first word
+  can lead either way ("write a practice quiz", "write my essay").
+- **Say what is made up.** The scores are examples and the page says so. No model is called.
+- **Motion.** A signal runs from the words to the option being looked at; a picked card travels into the prompt. One
+  opening turn along the four words, then it rests. Nothing loops. Reduced motion: final states.
+- **The leaf network** (`paper-net.tsx`) lives in the trainer section. Its star card stays wrong on purpose (v8.2).
+- **Menu.** Four links in the middle of the page (Learn, Practice, Ask Pip, Progress); Learn and Practice open one shared
+  paper panel. About and the start button on the right.

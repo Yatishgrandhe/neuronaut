@@ -1,5 +1,6 @@
 "use client";
 
+import NumberFlow from "@number-flow/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import {
@@ -128,7 +129,9 @@ export function Dashboard() {
             <div>
               <dt>Level</dt>
               <dd>
-                <span className="pg-big">{lp.level}</span>
+                <span className="pg-big">
+                  <NumberFlow value={lp.level} />
+                </span>
                 <span className="pg-meter" aria-hidden="true">
                   <span style={{ width: `${(lp.into / lp.span) * 100}%` }} />
                 </span>
@@ -140,14 +143,18 @@ export function Dashboard() {
             <div>
               <dt>Day streak</dt>
               <dd>
-                <span className="pg-big">{streak}</span>
+                <span className="pg-big">
+                  <NumberFlow value={streak} />
+                </span>
                 <span className="pg-sub num">Best: {state.streak.longest}</span>
               </dd>
             </div>
             <div>
               <dt>Total XP</dt>
               <dd>
-                <span className="pg-big">{state.xp.toLocaleString()}</span>
+                <span className="pg-big">
+                  <NumberFlow value={state.xp} />
+                </span>
                 <span className="pg-sub num">{week} this week</span>
               </dd>
             </div>

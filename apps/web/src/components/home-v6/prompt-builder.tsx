@@ -21,9 +21,11 @@ export function PromptBuilder() {
   const [on, setOn] = useState<ReadonlySet<PartId>>(new Set(["task"]));
   const [touched, setTouched] = useState(false);
   const info = lessonIndex[LESSON];
+  const [up, setUp] = useState(true);
   const gap = PARTS.find((p) => !on.has(p.id));
   const flip = (id: PartId) => {
     setTouched(true);
+    setUp(!on.has(id));
     setOn((s) => {
       const n = new Set(s);
       if (!n.delete(id)) n.add(id);
@@ -60,11 +62,29 @@ export function PromptBuilder() {
         </div>
         <section className="lc-card" aria-label="Your prompt so far">
           <div className="lc-verdict" aria-live={touched ? "polite" : "off"} aria-atomic="true">
-            <p className="lc-status">{COUNT[on.size]}</p>
+            <p className="lc-status pb-count">
+              <span key={on.size} data-roll={touched ? (up ? "up" : "down") : undefined}>
+                {COUNT[on.size]}
+              </span>
+            </p>
+            <span className="pb-meter" aria-hidden="true">
+              {PARTS.map((p, i) => (
+                <i key={p.id} data-on={i < on.size ? "" : undefined} />
+              ))}
+            </span>
+            {/* Each part has its own line, in the lesson's order, so its words land where they belong. */}
             <p className="pb-text">
-              {PARTS.filter((p) => on.has(p.id))
-                .map((p) => p.text)
-                .join(" ")}
+              {PARTS.map((p) =>
+                on.has(p.id) ? (
+                  <span key={p.id} className="pb-line">
+                    <span data-new={touched && p.id !== "task" ? "" : undefined}>{p.text}</span>{" "}
+                  </span>
+                ) : (
+                  <span key={`${p.id}-gap`} className="pb-line pb-gap" aria-hidden="true">
+                    {p.name}
+                  </span>
+                ),
+              )}
             </p>
             <p className="lc-why pb-why">{gap ? gap.missing : "It knows who to be, who you are, what to do and how to answer. You still do the thinking."}</p>
           </div>
@@ -91,7 +111,7 @@ export function PromptBuilder() {
 function Tick() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M6 12.5l4 4 8-9" />
+      <path d="M6 12.5l4 4 8-9" pathLength={1} />
     </svg>
   );
 }

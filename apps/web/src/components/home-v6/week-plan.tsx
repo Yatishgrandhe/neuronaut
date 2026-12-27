@@ -3,6 +3,7 @@
 import { dayKey, visibleStreak } from "@neuronaut/core";
 import { realWeek, type PlanDay } from "../home-v4/planner";
 import { useProgress } from "../progress";
+import { useInView } from "./in-view";
 
 /* Shown on the server, and to anyone with no saved progress, and labelled "Example week" on screen.
    The lesson numbers are real and the spacing is the review schedule's: a missed question comes
@@ -31,8 +32,23 @@ export function WeekPlan() {
   const stats = real ? { streak: visibleStreak(state, dayKey()), xp: state.xp } : EXAMPLE_STATS;
   const total = days.reduce((n, d) => n + d.slips.length, 0);
 
+  // Once, as the week arrives: every later chip starts on today and hops to the day it was moved to.
+  const root = useInView<HTMLDivElement>(undefined, (el) => {
+    const cols = [...el.querySelectorAll<HTMLElement>(".wk-day")];
+    const from = cols.findIndex((c) => c.hasAttribute("data-today"));
+    if (from < 0) return;
+    let n = 0;
+    cols.slice(from + 1).forEach((c) =>
+      c.querySelectorAll<HTMLElement>(".wk-chip").forEach((chip) => {
+        chip.dataset.hop = "";
+        chip.style.setProperty("--dx", `${cols[from].offsetLeft - c.offsetLeft}px`);
+        chip.style.setProperty("--i", `${n++}`);
+      }),
+    );
+  });
+
   return (
-    <div className="wk">
+    <div className="wk" ref={root}>
       <div className="wk-head">
         <p className="t6-small wk-label">{real ? (total ? "Your next seven days" : "Nothing due this week") : "Example week"}</p>
         <p className="wk-badge num">

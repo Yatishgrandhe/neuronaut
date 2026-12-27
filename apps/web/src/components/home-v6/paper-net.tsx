@@ -1,16 +1,18 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { stopped } from "../loop-video";
+import "../../app/paper-net.css";
 
 /**
- * The picture in the hero, and the four cards a visitor can show it (DESIGN.md v8.2).
+ * The paper network in the home page's trainer section, and the four cards a visitor can show it.
  *
  * One clip holds all four turns, end to end. Every turn starts and ends on the same frame (the input card
  * edge-on, everything unlit), so going to another turn never shows a cut: the clip hurries to the end of the
  * turn it is in, then carries on from the start of the one asked for. At each answer it stops for a moment
  * so there is time to read it. The clip's first frame is the still picture's.
  *
+ * It sits below the fold: the picture is lazy and the clip is asked for only once it is on screen.
  * Reduced motion, Save-Data, or a browser that refuses to play: the buttons change the still picture.
  */
 
@@ -34,8 +36,13 @@ const CARDS = [
 /** Where in the clip a point of a turn is. */
 const at = (turn: number, k: number) => (turn * TURN + k * TURN - LEAD + LENGTH) % LENGTH;
 const still = (i: number, tall: boolean, w: number, ext: string) => `/hero/turn${i}${tall ? "-tall" : ""}-${w}.${ext}`;
+const wide = (ext: string) => [960, 1440, 1920].map((w) => `${still(0, false, w, ext)} ${w}w`).join(", ");
+const tall = (ext: string) => [600, 900].map((w) => `${still(0, true, w, ext)} ${w}w`).join(", ");
 
-export function HeroStage({ children }: { children: ReactNode }) {
+// A phone gets a square picture of its own.
+const PHONE = "(max-width: 899px)";
+
+export function PaperNet() {
   const video = useRef<HTMLVideoElement>(null);
   /** null until the browser has been asked what this visitor prefers. */
   const [want, setWant] = useState<boolean | null>(null);
@@ -83,7 +90,7 @@ export function HeroStage({ children }: { children: ReactNode }) {
       return;
     }
     if (!file) {
-      const tall = matchMedia("(max-width: 899px)").matches;
+      const tall = matchMedia(PHONE).matches;
       setFile(tall ? "/hero/turns-tall" : el.clientWidth * Math.min(devicePixelRatio, 2) < 1500 ? "/hero/turns-sm" : "/hero/turns");
       return;
     }
@@ -201,9 +208,23 @@ export function HeroStage({ children }: { children: ReactNode }) {
   const flat = chose && (want === false || !shown) ? now.turn : null;
 
   return (
-    <div className="h6-stage">
-      <div className="h6-shot">
-        {children}
+    <div className="pn">
+      <div className="pn-shot">
+        <picture>
+          <source media={PHONE} type="image/avif" srcSet={tall("avif")} sizes="100vw" />
+          <source media={PHONE} type="image/webp" srcSet={tall("webp")} sizes="100vw" />
+          <source type="image/avif" srcSet={wide("avif")} sizes="(min-width: 1088px) 1440px, 135vw" />
+          <img
+            src={still(0, false, 1440, "webp")}
+            srcSet={wide("webp")}
+            sizes="(min-width: 1088px) 1440px, 135vw"
+            width={1920}
+            height={1080}
+            alt="A small neural network made of paper. A card with an orange maple leaf stands on the left. Orange strips run from it through three layers of discs to the maple leaf, one of three answer cards on the right."
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
         <video ref={video} className="loop-v" data-on={shown || undefined} muted loop playsInline preload="auto" tabIndex={-1} aria-hidden="true" disablePictureInPicture onPlaying={() => setShown(true)}>
           {file ? (
             <>
@@ -214,22 +235,21 @@ export function HeroStage({ children }: { children: ReactNode }) {
         </video>
         {flat === null ? null : (
           <picture key={flat}>
-            <source media="(max-width: 899px)" type="image/avif" srcSet={still(flat, true, 900, "avif")} />
-            <source media="(max-width: 899px)" srcSet={still(flat, true, 900, "webp")} />
+            <source media={PHONE} type="image/avif" srcSet={still(flat, true, 900, "avif")} />
+            <source media={PHONE} srcSet={still(flat, true, 900, "webp")} />
             <source type="image/avif" srcSet={still(flat, false, 1440, "avif")} />
             <img src={still(flat, false, 1440, "webp")} alt="" width={1920} height={1080} />
           </picture>
         )}
       </div>
-      <div className="w6 h6-dock">
-        <div className="h6-try">
-          <div className="h6-out">
-            <p className="h6-ask">Show it a card</p>
-            <p aria-live={playing && !chose ? "off" : "polite"} className="h6-says">
+      <div className="pn-try">
+          <div className="pn-out">
+            <p className="pn-ask">Show it a card</p>
+            <p aria-live={playing && !chose ? "off" : "polite"} className="pn-says">
               {now.answered || flat !== null ? CARDS[now.turn].says : "Working it out, layer by layer."}
             </p>
           </div>
-          <div className="h6-cards" role="group" aria-label="Show the paper AI a card">
+          <div className="pn-cards" role="group" aria-label="Show the paper AI a card">
             {CARDS.map((c, i) => (
               <button key={c.name} type="button" aria-pressed={now.turn === i} onClick={() => pick(i)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -238,13 +258,12 @@ export function HeroStage({ children }: { children: ReactNode }) {
                 {c.name}
               </button>
             ))}
-            <button type="button" className="h6-stop" aria-label={playing ? "Pause the animation" : "Play the animation"} onClick={toggle}>
+            <button type="button" className="pn-stop" aria-label={playing ? "Pause the animation" : "Play the animation"} onClick={toggle}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {playing ? <path d="M7 5h4v14H7zM14 5h4v14h-4z" /> : <path d="M8 5l11 7-11 7z" />}
               </svg>
             </button>
           </div>
-        </div>
       </div>
     </div>
   );
