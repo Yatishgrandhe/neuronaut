@@ -31,7 +31,7 @@ const COLORS: { name: string; token: string; hex: string; use: string; dark?: bo
   { name: "Edge", token: "--v6-edge", hex: "#7C8492", use: "The outline of a control. 3.77 on white, 3.33 on mist.", dark: true },
   { name: "Edge, deep", token: "--v6-edge-deep", hex: "#646B78", use: "A darker edge under white controls (no lip). 5.36 on white.", dark: true },
   { name: "Midnight", token: "--v6-dark", hex: "#121633", use: "Page bands, the footer, the ground of every picture, and a mastered skill.", dark: true },
-  { name: "Gold", token: "--v6-gold", hex: "#FFB020", use: "The globe’s unit-opening nodes only. 9.66 on midnight." },
+  { name: "Gold", token: "--v6-gold", hex: "#FFB020", use: "Paper details in the pictures. 9.66 on midnight." },
 ];
 
 const TYPE: { cls: string; label: string; spec: string; sample: string }[] = [
@@ -142,7 +142,7 @@ export default function StyleGuide() {
           <StudyArt name="practice" sizes="(min-width: 768px) 560px, 100vw" />
           <p>
             One picture system: small cut-paper models on a midnight table, always 3:2, each showing the idea of its lesson. They are
-            made with an image model, so a large one says so underneath. A grey box standing in for a picture is a bug.
+            3D scenes built in Blender with AI help, and a large one says so underneath. A large one may also move, with a pause button. A grey box standing in for a picture is a bug.
           </p>
         </div>
       </section>

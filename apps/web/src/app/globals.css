@@ -354,5 +354,17 @@ html, body { overflow-x: clip; }
 input, textarea, select { font-family: var(--font-text); }
 
 /* Lesson artwork (components/lesson-art.tsx): the 3:2 box is held, on midnight, before the file arrives. */
-.lesson-art { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: #121633; }
+.lesson-art { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; background: #121633; }
+.lesson-art picture { display: contents; }
 .lesson-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lesson-art .loop-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The moving version (components/loop-video.tsx) starts on the frame the picture shows, so it only fades in. */
+.loop-v { opacity: 0; pointer-events: none; transition: opacity 400ms ease-out; }
+.loop-v[data-on] { opacity: 1; }
+.loop-b { position: absolute; z-index: 1; right: 4px; bottom: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.loop-b::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: rgb(18 22 51 / 0.78); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28); transition: background-color 150ms ease-out; }
+.loop-b:hover::before { background: #3c4373; }
+.loop-b:focus-visible { outline: 3px solid #8fa0ff; outline-offset: -3px; border-radius: 50%; }
+.loop-b svg { position: relative; width: 18px; height: 18px; fill: currentColor; }
+/* Thumbnail-sized on a phone: a moving picture would be mostly pause button, so it stays still. */
+@media (max-width: 599px) { :is(.lnext-art, .flow-art) :is(.loop-v, .loop-b) { display: none; } }

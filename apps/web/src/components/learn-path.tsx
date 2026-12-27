@@ -41,7 +41,7 @@ export function NextUp() {
     return (
       <section className="lnext" aria-labelledby="next-h">
         <div className="lnext-art">
-          <LessonArt name="review" sizes="(max-width: 599px) 120px, 420px" decorative priority />
+          <LessonArt name="review" sizes="(max-width: 599px) 120px, 420px" decorative priority loop />
         </div>
         <div className="lnext-copy">
           <p className="lnext-meta">Every lesson done</p>
@@ -57,7 +57,7 @@ export function NextUp() {
   return (
     <section className="lnext" aria-labelledby="next-h">
       <div className="lnext-art">
-        {hasArt(l.id) ? <LessonArt name={l.id} sizes="(max-width: 599px) 120px, 420px" decorative priority /> : null}
+        {hasArt(l.id) ? <LessonArt name={l.id} sizes="(max-width: 599px) 120px, 420px" decorative priority loop /> : null}
         <ArtCredit />
       </div>
       <div className="lnext-copy">

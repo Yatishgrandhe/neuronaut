@@ -29,7 +29,7 @@ export default function TrainPage() {
         <h2 id="tr-why-h">What just happened</h2>
         <div className="tr-why-grid">
           <article>
-            <LessonArt name="f2-learning-from-data" sizes="(max-width: 700px) 100vw, 33vw" decorative />
+            <LessonArt name="f2-learning-from-data" sizes="(max-width: 700px) 100vw, 33vw" decorative loop />
             <h3>It learned from examples, not rules</h3>
             <p>
               Nobody told it what a circle is. Training adjusted {paramCount(2).toLocaleString("en-US")} numbers, starting from random
@@ -38,7 +38,7 @@ export default function TrainPage() {
             <Link href="/lesson/f2-learning-from-data" className="tr-lesson">Lesson 1.2: How machines learn</Link>
           </article>
           <article>
-            <LessonArt name="e3-bias" sizes="(max-width: 700px) 100vw, 33vw" decorative />
+            <LessonArt name="e3-bias" sizes="(max-width: 700px) 100vw, 33vw" decorative loop />
             <h3>What you leave out matters too</h3>
             <p>
               A model has only its examples to go on. If a group is missing from them, test that group on its own before you trust the
@@ -55,7 +55,7 @@ export default function TrainPage() {
             </ul>
           </div>
         </div>
-        <p className="tr-tiny">Pictures made with AI. <Link href="/sources">How they were made</Link>.</p>
+        <p className="tr-tiny">3D paper models, built in Blender with AI help. <Link href="/sources#src-assets">How they were made</Link>.</p>
       </section>
     </div>
   );

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
-import { Suspense } from "react";
 import { Header } from "@/components/header";
 import { ProgressProvider } from "@/components/progress";
 import { RouteFade } from "@/components/route-fade";
@@ -85,13 +84,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main id="main">
             <RouteFade>{children}</RouteFade>
           </main>
-          {/* Its own hydration boundary (nothing suspends): the footer is hydrated apart from the page, in time-sliced steps. */}
-          <Suspense>
-            <PageEnd />
-            <FooterGate>
-              <SiteFooter />
-            </FooterGate>
-          </Suspense>
+          <PageEnd />
+          <FooterGate>
+            <SiteFooter />
+          </FooterGate>
         </ProgressProvider>
       </body>
     </html>

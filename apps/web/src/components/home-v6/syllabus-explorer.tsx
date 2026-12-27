@@ -190,7 +190,7 @@ export function SyllabusExplorer({ units }: { units: SyllabusUnit[] }) {
       <div className="cx-pane" ref={pane}>
         <div className="cx-pane-in">
           {/* Keyed, so a new lesson never shows the last one's picture while its own is loading. */}
-          <LessonArt key={lesson.id} name={lesson.id} sizes="(min-width: 1024px) 55vw, 100vw" className="cx-art" />
+          <LessonArt key={lesson.id} name={lesson.id} sizes="(min-width: 1024px) 55vw, 100vw" className="cx-art" loop />
           <p className="cx-top">
             <span className="cx-tag">
               Lesson <span className="num">{lesson.n}</span> · <span className="num">{lesson.minutes}</span> min
@@ -224,7 +224,7 @@ export function SyllabusExplorer({ units }: { units: SyllabusUnit[] }) {
             <strong>What you&rsquo;ll read:</strong> {lesson.ideas.join("; ")}. Then <span className="num">{lesson.questions}</span> questions.
           </p>
           <p className="cx-cred">
-            Picture made with AI. <Link href="/sources#src-assets">How we made it</Link>
+            3D paper model, built in Blender with AI help. <Link href="/sources#src-assets">How we made it</Link>
           </p>
         </div>
         <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">

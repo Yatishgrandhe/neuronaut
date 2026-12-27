@@ -171,6 +171,8 @@
 .fin-band { background: var(--v6-dark); color: var(--v6-on-dark); display: grid; gap: var(--v6-s16); padding-bottom: var(--v6-s32); }
 .fin-art { order: -1; position: relative; }
 .fin-art .lesson-art { max-height: 34svh; }
+/* The table's edge melts into the band. */
+.fin-art .lesson-art :is(img, .loop-v) { -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent); mask-image: linear-gradient(to bottom, #000 70%, transparent); }
 .fin-art .art-credit { position: absolute; right: 12px; bottom: 6px; }
 .fin-copy { width: min(100% - 2 * var(--v6-gutter), 560px); margin-inline: auto; }
 .v6 .fin-copy h1 { font-size: clamp(2.125rem, 1.4rem + 2.8vw, 4rem); color: #fff; }
@@ -208,6 +210,8 @@
   .fin-band { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0; padding: 0; min-height: min(62svh, 720px); }
   .fin-art { order: 0; align-self: stretch; min-height: 100%; }
   .fin-art .lesson-art { position: absolute; inset: 0; height: 100%; max-height: none; aspect-ratio: auto; }
+  .fin-art .lesson-art :is(img, .loop-v) { -webkit-mask-image: linear-gradient(to right, transparent, #000 16%); mask-image: linear-gradient(to right, transparent, #000 16%); }
+  .fin-locked .fin-art .lesson-art :is(img, .loop-v) { -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent); }
   .fin-copy { width: auto; margin: 0; padding: var(--v6-s48) var(--v6-s32) var(--v6-s48) max(48px, (100vw - 1200px) / 2); }
   .fin-body { width: min(100% - 96px, 1200px); padding-block: var(--v6-s48) var(--v6-s64); }
 }

@@ -82,7 +82,7 @@ export function SiteFooter() {
       </div>
       <div className="w6 ft-small">
         <p>
-          Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>. Photos are credited on <Link href="/about#credits">About</Link>. Lesson pictures are made with AI: see{" "}
+          Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>. Photos are credited on <Link href="/about#credits">About</Link>. The 3D pictures are our own, built with AI help: see{" "}
           <Link href="/sources#src-assets">Sources</Link>.
         </p>
       </div>

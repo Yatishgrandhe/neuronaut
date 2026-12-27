@@ -66,8 +66,8 @@ function Beside({ turns }: { turns: PipTurn[] }) {
   if (!lessons.length) {
     return (
       <figure className="pip-aside-art">
-        <LessonArt name="ask" sizes="(min-width: 1800px) 480px, 340px" />
-        <figcaption>Picture made with AI</figcaption>
+        <LessonArt name="ask" sizes="(min-width: 1800px) 480px, 340px" loop />
+        <figcaption>3D paper model, built in Blender with AI help</figcaption>
       </figure>
     );
   }
@@ -77,7 +77,7 @@ function Beside({ turns }: { turns: PipTurn[] }) {
       {hasArt(lessons[0].id) ? (
         <figure className="pip-aside-art">
           <LessonArt name={lessons[0].id} sizes="(min-width: 1800px) 480px, 340px" decorative />
-          <figcaption>Picture made with AI</figcaption>
+          <figcaption>3D paper model, built in Blender with AI help</figcaption>
         </figure>
       ) : null}
       <ul>
@@ -105,8 +105,8 @@ export function PipIntro({ onAccept }: { onAccept?: () => void }) {
           <p className="lede">Pip is an AI tutor that answers questions about the lessons. Before you start, here&rsquo;s how it works:</p>
         </div>
         <figure className="pip-consent-art">
-          <LessonArt name="ask" sizes="(min-width: 1800px) 480px, 360px" priority />
-          <figcaption>Picture made with AI</figcaption>
+          <LessonArt name="ask" sizes="(min-width: 1800px) 480px, 360px" priority loop />
+          <figcaption>3D paper model, built in Blender with AI help</figcaption>
         </figure>
       </header>
       <ConsentList />

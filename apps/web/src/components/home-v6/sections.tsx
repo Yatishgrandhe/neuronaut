@@ -199,7 +199,7 @@ export function Honor() {
   return (
     <section id="home-honor" className="h6-dark hc7" aria-labelledby="hc-h">
       <div className="hc7-art">
-        <LessonArt name="e1-integrity" sizes="(min-width: 1024px) 62vw, 100vw" />
+        <LessonArt name="e1-integrity" sizes="(min-width: 1024px) 62vw, 100vw" loop />
       </div>
       <div className="w6 hc7-in">
         <div className="hc7-side">
@@ -218,11 +218,11 @@ export function Honor() {
   );
 }
 
-/** v7: any page that shows a large lesson picture says what made it. */
+/** Any page that shows a large lesson picture says how it was made. */
 export function ArtCredit() {
   return (
     <p className="ai-cred">
-      Picture made with AI. <Link href="/sources#src-assets">How we made it</Link>
+      3D paper model, built in Blender with AI help. <Link href="/sources#src-assets">How we made it</Link>
     </p>
   );
 }
@@ -237,7 +237,7 @@ export function Train() {
     <section id="home-train" className="h6-sec tr7" aria-labelledby="tr-h">
       <div className="w6 tr7-grid">
         <div className="tr7-art">
-          <LessonArt name={TRAIN_LESSON} sizes="(min-width: 1024px) 50vw, 100vw" />
+          <LessonArt name={TRAIN_LESSON} sizes="(min-width: 1024px) 50vw, 100vw" loop />
           <ArtCredit />
         </div>
         <div className="tr7-say">

@@ -930,3 +930,33 @@ Palette, type, logo and the copy rules are unchanged. v7 wins where it differs f
   ratio at 2, and frees its buffers and listeners on unmount. Heavy code loads only when used.
 - **Home hero.** Two columns: the promise and one orange action on the left, the prompt check on the right.
   No goal chips. The header is `--nav-h` tall: 68px, 60px on phones.
+
+## v8: real 3D, and things that move (owner request 2026-12-27)
+
+The owner asked for real renders and smooth animation. Palette, type, logo, layout widths and the copy
+rules are unchanged. v8 wins where it differs from v7 and earlier.
+
+- **One picture system, now ours.** The paper models are 3D scenes built and rendered in Blender
+  (`apps/web/scripts/render`), in place of the image-model pictures. Same look: midnight table, white and mist
+  card, one Pip-orange thing, a little gold. No people, no faces, no glow, no purple. Each scene shows the
+  idea of its lesson, and its motion shows it better.
+- **Disclosure.** They are original work, AI-assisted (the scene code was written with Claude Code). Any page
+  with a large one says "3D paper model, built in Blender with AI help" and `/sources` says how.
+- **Loops** (`components/loop-video.tsx`, through `<LessonArt loop>`). Large pictures only, at most one or two on a
+  screen, never on list thumbnails. The still picture is the first frame, so nothing jumps. Nothing is
+  requested until the page has loaded and the picture is on screen; it pauses off screen. Always a 44px
+  pause button. Reduced motion and Save-Data: still, and the button plays it on request.
+- **Home hero.** The paper network fills the hero. The words sit in the dark left third; below 900px they come
+  first and the network stands under them. One orange button. The h1 is server text and never animates.
+  The h1 paints first; the still picture is the largest paint (measured 1.5 s on a 4x-slower phone with slow 4G,
+  0.3 s on a desktop), so it is small (under 60 KB) and fetched first.
+- **The scroll film** (`home-v6/film.tsx`, `film-engine.ts`). The one place where scrolling plays something. It
+  moves only as fast as the visitor scrolls and never takes the scroll over. Five captions, Back / Next, a
+  skip link. The server HTML is five pictures with words, and stays that way without JavaScript, under
+  reduced motion, with Save-Data, or on a screen under 480px tall. CSS alone picks the layout, so CLS is 0.
+  Frames load from a screen and a half away, coarse to fine; about 16 are decoded at a time.
+- **Captions tell the truth.** Say "likely", not "most likely"; example numbers are called examples; the word map
+  is "a 3D sketch of a much bigger space".
+- **Sections rise into view** by 36px with a fade, in CSS scroll timelines. Never the hero, never under reduced motion.
+- **Allowed by this section**, though earlier lists ban them: looping motion, scroll-linked motion and mask
+  fades at the edge of a render. Everything else in BANNED stands, including gradients as decoration.

@@ -54,7 +54,7 @@ async function ModuleBody({ params }: { params: PageProps<"/learn/[moduleId]">["
         </div>
         {heroArt ? (
           <div className="module-hero-art">
-            <LessonArt name={heroArt} sizes="(max-width: 767px) 1px, 42vw" priority />
+            <LessonArt name={heroArt} sizes="(max-width: 767px) 1px, 42vw" priority loop />
             <ArtCredit />
           </div>
         ) : null}

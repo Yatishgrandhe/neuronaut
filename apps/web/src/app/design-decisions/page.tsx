@@ -5,7 +5,7 @@ import "../docs.css";
 
 export const metadata: Metadata = {
   title: "Design decisions",
-  description: "Why Neuronaut looks and works the way it does: pictures, palette, type, the hero, the progress page and accessibility.",
+  description: "Why Neuronaut looks and works the way it does: pictures, palette, type, the hero, the film, the progress page and accessibility.",
 };
 
 const DECISIONS: { topic: string; choice: string; why: string }[] = [
@@ -16,8 +16,8 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
   },
   {
     topic: "Pictures",
-    choice: "Every lesson has one picture of a small cut-paper model on a midnight table, made with an image model that runs on our own computer. Each shows the idea of its lesson: a bridge that stops halfway for the limits of AI, a sieve that lets one shape through for bias.",
-    why: "One style makes twelve lessons feel like one course, in a way a mix of stock photos did not. A course about honest AI use has to be honest about its own, so the pictures are labelled as made with AI and the model is listed on the copyright checklist.",
+    choice: "Every lesson has one small paper model on a midnight table, built and rendered in Blender. Each shows the idea of its lesson: a bridge whose supports stop halfway for the limits of AI, a wall with a hole that lets only one shape through for bias.",
+    why: "One style makes twelve lessons feel like one course, in a way a mix of stock photos did not. A course about honest AI use has to be honest about its own, so every large picture says the scene was built with AI help, and the copyright checklist says how.",
   },
   {
     topic: "Color",
@@ -31,8 +31,18 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
   },
   {
     topic: "Hero",
-    choice: "The home page opens with a headline, one start button and a box where you type something you might ask an AI for schoolwork. It answers with where that request falls: fine, depends on your teacher, or over the line. The headline is plain text that paints on the first frame.",
-    why: "The picture in the hero is the product itself, working, rather than decoration. The answer comes from rules we wrote, on your device, not from a language model, so it is instant and nothing you type is sent.",
+    choice: "The home page opens with a headline, one start button and a neural network made of paper. A leaf goes in, signals pass from layer to layer, and one answer lights up. The headline is plain text that paints on the first frame.",
+    why: "It shows what the course is about before you read a word: a computer sorting a picture by passing numbers along. The still picture loads first, and the motion can be paused.",
+  },
+  {
+    topic: "Film",
+    choice: "The home page explains how a chatbot finds its next word with a short film that you play by scrolling. It has five captions, with Back and Next buttons.",
+    why: "The steps happen in order, so you can stop on any one and look. Nobody has to watch it move: with reduced motion, data saving or no JavaScript it becomes five pictures with the same words.",
+  },
+  {
+    topic: "Prompt check",
+    choice: "You type something you might ask an AI for schoolwork, and the page says where it falls: fine, depends on your teacher, or over the line.",
+    why: "The answer comes from rules we wrote, on your device, not from a language model, so it is instant and nothing you type is sent.",
   },
   {
     topic: "Progress page",

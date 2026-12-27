@@ -126,7 +126,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
           exitLabel: mod.title,
           art: art ? (
             <>
-              <LessonArt name={art} sizes="(max-width: 767px) 40vw, (max-width: 1023px) 300px, 42vw" priority />
+              <LessonArt name={art} sizes="(max-width: 767px) 40vw, (max-width: 1023px) 300px, 42vw" priority loop />
               <ArtCredit />
             </>
           ) : null,
@@ -197,7 +197,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
         </div>
         {art ? (
           <div className="fin-art">
-            <LessonArt name={art} sizes="(max-width: 767px) 60vw, 50vw" priority />
+            <LessonArt name={art} sizes="(max-width: 767px) 60vw, 50vw" priority loop />
             <ArtCredit />
           </div>
         ) : null}

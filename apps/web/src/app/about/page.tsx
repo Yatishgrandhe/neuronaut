@@ -150,8 +150,8 @@ export default function AboutPage() {
             <div>
               <h3>The paper models</h3>
               <p>
-                Every lesson picture was made with an AI image model running on our own computer. The model and its licence are listed
-                on <Link href="/sources#src-assets">Sources</Link>.
+                Every lesson picture is a small 3D scene we built and rendered in Blender on our own computer. The code that describes each
+                scene was written with Claude Code, an AI assistant. Details are on <Link href="/sources#src-assets">Sources</Link>.
               </p>
             </div>
           </li>

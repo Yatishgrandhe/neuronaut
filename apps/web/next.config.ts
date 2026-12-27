@@ -2,6 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // A day in the browser cache for the rendered pictures, loops and film frames (240 of them), then a
+  // quiet recheck. Their names carry no version, so not "immutable".
+  async headers() {
+    return ["/film/:path*", "/art/:path*", "/hero/:path*"].map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+    }));
+  },
   cacheComponents: true,
   partialPrefetching: true,
   images: {

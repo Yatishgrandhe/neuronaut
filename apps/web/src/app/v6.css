@@ -38,8 +38,8 @@
   --v6-orange-tint: #fff0e8;
   --v6-orange-line: #f5c2a8;
   --v6-line-solid: #c5cad4;     /* a tag's edge (a solid twin of the hairline) */
-  --v6-dark-2: #1d2250;         /* midnight, one step up: the globe's label */
-  --v6-gold: #ffb020;           /* the globe's unit-opening nodes only */
+  --v6-dark-2: #1d2250;         /* midnight, one step up */
+  --v6-gold: #ffb020;           /* gold paper; small marks on midnight */
   /* Dark variant (the honor section and the footer) */
   --v6-dark: #121633;
   --v6-on-dark: #f4f6fa;
