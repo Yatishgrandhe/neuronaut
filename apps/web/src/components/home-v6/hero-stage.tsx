@@ -127,7 +127,11 @@ export function HeroStage({ children }: { children: ReactNode }) {
       }
       // A chosen card whose answer slipped by (a hidden tab, a long stall): go back to it.
       if (goal.current !== null && (turn !== goal.current || k >= LEAVE)) {
+        // Stop there at once: on a very busy computer it could slip by again and again.
+        el.pause();
         el.currentTime = at(goal.current, 0.78);
+        setNow({ turn: goal.current, answered: true });
+        setResting(true);
         return;
       }
       if (k >= ANSWER && k < LEAVE) {

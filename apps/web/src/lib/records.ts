@@ -350,4 +350,12 @@ export const WORK_LOG: LogEntry[] = [
     minutes: null,
     ai: "AI-assisted (Claude Code): scene, page code and words written and rendered by Claude agents from the owner's request.",
   },
+  {
+    date: "2026-12-27",
+    task: "Home page grouped by unit, and a prompt builder",
+    detail: "Put the home page in the order of the course: the syllabus first, then one part for each unit with something to try, then how lessons and review work. Unit 1 has the chatbot film and the image trainer; Unit 3 has the prompt check and the honor code. Unit 2 had nothing on the home page, so it got a prompt builder: switch on a role, context and a format, and read what each one adds, using lesson 2.1's own example. It runs in the page and calls no AI model. Removed the logo screen that covered the first page of a visit.",
+    who: null,
+    minutes: null,
+    ai: "AI-assisted (Claude Code): layout, code and words written by Claude from the owner's request.",
+  },
 ];

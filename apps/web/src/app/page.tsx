@@ -1,32 +1,37 @@
 import { Film } from "@/components/home-v6/film";
 import { Hero } from "@/components/home-v6/hero";
+import { PromptBuilder } from "@/components/home-v6/prompt-builder";
 import { PromptCheck } from "@/components/home-v6/prompt-check";
 import { Faq, Honor, How, Review, Train, WhereNext } from "@/components/home-v6/sections";
 import { Syllabus } from "@/components/home-v6/syllabus";
+import { UnitHead } from "@/components/home-v6/unit-head";
 import "./home.css";
 
 // The home page is fully static; opt it out of instant-navigation validation (dev-only check).
 export const instant = false;
 
 /**
- * Home (DESIGN.md "v8"), top to bottom: the hero (what it is and one button, over the paper network),
- * the film of what happens inside a chatbot, the prompt check, a real lesson question to answer, the
- * syllabus with each lesson's picture, the honor code, the trainer, the review week, questions, and
- * where to go next. The header and footer come from the layout. Server HTML throughout; the client
- * islands only add to it.
+ * Home (DESIGN.md "v8.3"), top to bottom: the hero, the syllabus, then one part per unit, each with things
+ * from that unit to try: how AI works (the film, the trainer), using AI well (the prompt builder), ethics
+ * and integrity (the prompt check, the honor code). Then how the course itself works: a lesson, the review
+ * week, questions, and where to go next. Server HTML throughout; the client islands only add to it.
  */
 export default function Home() {
   return (
     <div className="home v6">
       <Hero />
+      <Syllabus />
       {/* No <Suspense> around these. React holds back a big boundary's HTML for a script to put in place,
           so without JavaScript everything after the film used to be missing. */}
+      <UnitHead n={1} />
       <Film />
-      <PromptCheck />
-      <How />
-      <Syllabus />
-      <Honor />
       <Train />
+      <UnitHead n={2} />
+      <PromptBuilder />
+      <UnitHead n={3} />
+      <PromptCheck />
+      <Honor />
+      <How />
       <Review />
       <Faq />
       <WhereNext />

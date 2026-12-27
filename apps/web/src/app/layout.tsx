@@ -4,7 +4,6 @@ import { Header } from "@/components/header";
 import { ProgressProvider } from "@/components/progress";
 import { RouteFade } from "@/components/route-fade";
 import { RouteProgress } from "@/components/route-progress";
-import { Loader } from "@/components/loader";
 import { FooterGate } from "@/components/footer-gate";
 import { PageEnd } from "@/components/page-end";
 import { SiteFooter } from "@/components/site-footer";
@@ -45,9 +44,8 @@ const schibsted = Schibsted_Grotesk({
   fallback: ["Schibsted Fallback"],
 });
 
-// Runs before anything paints: skip the first-load screen after the first page of a visit, and mark a
-// visitor who already agreed to Ask Pip so its consent screen is hidden until the chat replaces it.
-const BOOT_SCRIPT = `try{var d=document.documentElement;sessionStorage.getItem("neuronaut.boot")?d.setAttribute("data-boot","skip"):sessionStorage.setItem("neuronaut.boot","1");localStorage.getItem("neuronaut.ai-consent")==="yes"&&d.setAttribute("data-pip-ok","")}catch(e){}`;
+// Runs before anything paints: mark a visitor who already agreed to Ask Pip so its consent screen is hidden until the chat replaces it.
+const EARLY_SCRIPT = `try{var d=document.documentElement;localStorage.getItem("neuronaut.ai-consent")==="yes"&&d.setAttribute("data-pip-ok","")}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://neuronaut-six.vercel.app"),
@@ -72,12 +70,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${sourceSerif.variable} ${plex.variable} ${schibsted.variable}`} suppressHydrationWarning>
       {/* Extensions sometimes add attributes to <body>; don't treat that as a mismatch. */}
       <body suppressHydrationWarning>
-        {/* First page of a visit: the N loader on midnight for a moment, then it fades (CSS timing).
-            Shown once per tab session; the script decides before the first paint. */}
-        <div className="boot" aria-hidden="true">
-          <Loader label="Loading Neuronaut" />
-        </div>
-        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
         <a className="skip" href="#main">
           Skip to content
         </a>

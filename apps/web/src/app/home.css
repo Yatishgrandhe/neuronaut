@@ -141,6 +141,29 @@
 .pc-grid > * { min-width: 0; }
 .pc-ask .t6-lead { margin-block: var(--v6-s16) var(--v6-s24); }
 @media (min-width: 900px) { .pc-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); column-gap: var(--sp-2xl); } }
+
+/* The prompt builder: the prompt check's two columns, with switches in place of the text box. */
+.pb-parts { display: grid; gap: var(--v6-s8); }
+.v6 .pb-part { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; border: 1px solid var(--v6-line-solid); border-radius: 10px; background: #fff; color: var(--v6-muted); font: 400 var(--v6-small)/1.35 var(--v6-sans); text-align: left; }
+.pb-part b { margin-right: 6px; font-weight: 600; color: var(--v6-ink); }
+.pb-part i { font-style: normal; }
+.pb-part svg { flex: none; width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid var(--v6-muted); fill: none; stroke: transparent; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.pb-part[data-on] svg { background: var(--v6-dark); border-color: var(--v6-dark); stroke: #fff; }
+button.pb-part { cursor: pointer; transition: border-color 150ms ease-out; }
+@media (hover: hover) and (pointer: fine) { .v6 button.pb-part:hover { border-color: var(--v6-ink); } }
+.v6 .pb-text { margin-top: var(--v6-s8); min-height: 5.6em; font: 500 var(--v6-body)/1.4 var(--v6-sans); color: #fff; }
+.v6 .pb-why { min-height: 3em; }
+@media (max-width: 479px) { .v6 .pb-text { min-height: 7em; } .v6 .pb-why { min-height: 4.5em; } }
+
+/* The line that opens each unit's part of the page. */
+.uh { background: #fff; }
+.uh-in { display: grid; gap: var(--v6-s8); justify-items: start; padding-block: var(--v6-s32) var(--v6-s24); }
+.uh + .fm { border-top: 0; }
+.v6 .uh-n { font: 600 var(--v6-body)/1.4 var(--v6-sans); color: var(--v6-muted); }
+.v6 .uh-t { font: 500 var(--v6-h2)/1.1 var(--v6-serif); letter-spacing: -0.02em; }
+.v6 .uh-d { margin-top: 6px; max-width: 44em; font-size: var(--v6-body); line-height: 1.5; color: var(--v6-muted); text-wrap: pretty; }
+.v6 .uh-go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; font-size: var(--v6-body); }
+@media (min-width: 900px) { .uh-in { grid-template-columns: 5rem minmax(0, 1fr) auto; column-gap: var(--v6-s24); align-items: baseline; padding-block: var(--sp-xl) var(--sp-l); } }
 .lc-card { border-radius: 16px; background: var(--v6-dark); color: var(--v6-on-dark); overflow: hidden; }
 .lc-card :focus-visible { outline-color: var(--v6-accent-on-dark); }
 .lc-label { display: block; margin-bottom: 8px; font: 600 var(--v6-body)/1.35 var(--v6-sans); }

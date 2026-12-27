@@ -948,8 +948,8 @@ rules are unchanged. v8 wins where it differs from v7 and earlier.
   pause button. Reduced motion and Save-Data: still, and the button plays it on request.
 - **Home hero.** A paper network the visitor can show a card to; layout and behaviour are in v8.2. One orange
   button. The h1 is server text and never animates. The still picture is server HTML too, preloaded from `<head>`
-  (React does not do that inside `<picture>`); a phone gets a square picture of its own. The first-load screen
-  (v6.5, owner's choice) still covers the first page of a visit.
+  (React does not do that inside `<picture>`); a phone gets a square picture of its own. There is no
+  first-load screen (removed in v8.3).
 - **The scroll film** (`home-v6/film.tsx`, `film-engine.ts`). The one place where scrolling plays something. It
   moves only as fast as the visitor scrolls and never takes the scroll over. Five captions, Back / Next, a
   skip link. The server HTML is five pictures with words, and stays that way without JavaScript, under
@@ -1007,3 +1007,13 @@ Same look as v8.1. This section replaces every earlier layout of the home hero.
 - **The cards lie on a solid sheet of white paper**, never glass.
 - **Key times live in three files:** `scripts/render/big.py` (`hero()`), `scripts/render/encode.mjs` and
   `components/home-v6/hero-stage.tsx`. Change them together, then render and encode again.
+
+## v8.3: the home page follows the units (owner request 2026-12-27)
+
+- **Order.** Hero, syllabus, then one part per unit, then how the course works (a lesson, review, questions, where next).
+- **Each unit opens with `unit-head.tsx`**: its number, title and description from the course, and a link to its lessons.
+  Every section between two of these belongs to that unit. Nothing from another unit goes there.
+- **Each unit has something to try.** Unit 1: the film and the trainer. Unit 2: the prompt builder. Unit 3: the prompt
+  check and the honor code.
+- **The prompt builder** (`prompt-builder.tsx`) uses lesson 2.1's four parts and its own example. It calls no model.
+- **No first-load screen.** This replaces v6.5's. The page itself is the first thing anyone sees.
