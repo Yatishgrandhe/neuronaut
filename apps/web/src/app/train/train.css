@@ -1,8 +1,6 @@
 /* /train (DESIGN.md v7): a bench of three columns split by hairlines, not cards. */
-.train-page { padding-bottom: 96px; }
-.train-page .page-head { padding-top: var(--sp-m); padding-bottom: var(--sp-s); margin-bottom: var(--sp-s); }
-.train-page .page-head h1 { font-size: var(--v6-h1); }
-.train-page .page-head .lede { max-width: 52em; margin-top: 0; font-size: var(--v6-body); line-height: 1.5; text-wrap: pretty; }
+.train-page { padding-top: var(--sp-m); padding-bottom: 96px; }
+.tr-bench { scroll-margin-top: calc(var(--nav-h) + 16px); }
 .train-page h2 { font-size: var(--v6-h2); line-height: 1.15; margin: 0; }
 .train-page p { margin: 0; }
 .train-page :is(.tr-bench, .tr-break, .tr-why) a { text-decoration: underline; text-underline-offset: 3px; }

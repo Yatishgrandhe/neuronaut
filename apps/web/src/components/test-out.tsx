@@ -5,9 +5,9 @@ import { useMemo, useState } from "react";
 import { completeTestOut, hasArt, TEST_OUT_PASS, TEST_OUT_XP, testOutQuestions } from "@neuronaut/core";
 import { units } from "./home-sky/content";
 import { LessonArt } from "./lesson-art";
-import { ArtCredit } from "./path-bits";
 import { useProgress } from "./progress";
 import { Runner, type RunItem } from "./runner";
+import { SceneHead, UNIT_SCENES } from "./scene-head";
 import "../app/study.css";
 import "../app/test-out.css";
 
@@ -44,64 +44,76 @@ export function TestOut({ moduleId }: { moduleId: string }) {
   if (phase.kind === "result") {
     const { right, passed } = phase;
     return (
-      <div className="wrap study testout to-page">
-        <header className="study-head">
-          <Link href="/learn" className="back-link">
-            Back to the course
-          </Link>
-          <p className="testout-score num" data-pass={passed || undefined}>
-            {right} of {items.length}
-          </p>
-          <h1>{passed ? `Unit ${unit.n} is open` : "Not this time"}</h1>
-          <p className="lede">
-            {passed
+      <>
+        <SceneHead
+          name={UNIT_SCENES[(unit.n - 1) % UNIT_SCENES.length]}
+          size="compact"
+          above={
+            <>
+              <Link href="/learn" className="back-link">
+                Back to the course
+              </Link>
+              <p className="testout-score num" data-pass={passed || undefined}>
+                {right} of {items.length}
+              </p>
+            </>
+          }
+          title={passed ? `Unit ${unit.n} is open` : "Not this time"}
+          line={
+            passed
               ? phase.already
                 ? `You had already tested out of ${unit.title}, so there's no extra XP this time.`
                 : `Every lesson in ${unit.title} is open now, and you earned ${TEST_OUT_XP} XP and the Jump Ahead seal.`
-              : `You need ${TEST_OUT_PASS} right on the first try. The lessons are still there in order, and you can try again any time.`}
-          </p>
-        </header>
-        <div className="study-actions">
-          {passed ? (
-            <Link className="btn btn-primary btn-lg" href={`/lesson/${unit.lessons[1]?.id ?? unit.lessons[0].id}`}>
-              Go to lesson {unit.lessons[1]?.n ?? unit.lessons[0].n}
-            </Link>
-          ) : (
-            <button type="button" className="btn btn-primary btn-lg" onClick={() => setPhase({ kind: "run" })}>
-              Try again
-            </button>
-          )}
-          <Link className="btn btn-ghost btn-lg" href="/learn">
-            See the course
-          </Link>
-        </div>
-      </div>
+              : `You need ${TEST_OUT_PASS} right on the first try. The lessons are still there in order, and you can try again any time.`
+          }
+          action={
+            <>
+              {passed ? (
+                <Link className="btn btn-primary btn-lg" href={`/lesson/${unit.lessons[1]?.id ?? unit.lessons[0].id}`}>
+                  Go to lesson {unit.lessons[1]?.n ?? unit.lessons[0].n}
+                </Link>
+              ) : (
+                <button type="button" className="btn btn-primary btn-lg" onClick={() => setPhase({ kind: "run" })}>
+                  Try again
+                </button>
+              )}
+              <Link className="btn-secondary" href="/learn">
+                See the course
+              </Link>
+            </>
+          }
+        />
+      </>
     );
   }
 
   // The questions come from every lesson after the unit's first (testOutQuestions), and so do the lessons a pass opens.
   const opens = unit.lessons.slice(1);
-  const heroId = opens[opens.length - 1]?.id ?? "";
 
   return (
-    <div className="wrap study testout to-page">
-      <header className="study-head">
-        <div className="to-head-copy">
+    <>
+      <SceneHead
+        name={UNIT_SCENES[(unit.n - 1) % UNIT_SCENES.length]}
+        size="compact"
+        above={
           <Link href="/learn" className="back-link">
             Back to the course
           </Link>
-          <h1>Test out of unit {unit.n}</h1>
-          <p className="lede">
-            Three questions from {unit.title}. Get {TEST_OUT_PASS} right on the first try and every lesson in the unit opens.
-          </p>
-        </div>
-        {hasArt(heroId) ? (
-          <div className="to-art">
-            <LessonArt name={heroId} sizes="(max-width: 767px) 1px, 40vw" priority />
-            <ArtCredit />
-          </div>
-        ) : null}
-      </header>
+        }
+        title={`Test out of unit ${unit.n}`}
+        line={`Three questions from ${unit.title}. Get ${TEST_OUT_PASS} right on the first try and every lesson in the unit opens.`}
+        action={
+          <>
+            <button type="button" className="btn btn-primary btn-lg" onClick={() => setPhase({ kind: "run" })}>
+              Start the test
+            </button>
+            <Link className="btn-secondary" href="/learn">
+              Not now
+            </Link>
+          </>
+        }
+      />
+      <div className="wrap study testout to-page">
       <div className="to-body">
         <div>
           <dl className="to-rules">
@@ -119,14 +131,6 @@ export function TestOut({ moduleId }: { moduleId: string }) {
             </div>
           </dl>
           {already ? <p className="to-already">You already tested out of this unit. You can still take it for practice.</p> : null}
-          <div className="study-actions">
-            <button type="button" className="btn btn-primary btn-lg" onClick={() => setPhase({ kind: "run" })}>
-              Start the test
-            </button>
-            <Link className="btn-secondary" href="/learn">
-              Not now
-            </Link>
-          </div>
         </div>
         <section aria-labelledby="opens-h">
           <h2 id="opens-h">Asks about, and opens</h2>
@@ -142,6 +146,7 @@ export function TestOut({ moduleId }: { moduleId: string }) {
           </ul>
         </section>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

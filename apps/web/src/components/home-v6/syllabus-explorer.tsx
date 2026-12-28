@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { isLessonUnlocked, nextLesson, type ArtKey } from "@neuronaut/core";
 import { LessonArt } from "../lesson-art";
 import { useProgress } from "../progress";
@@ -62,6 +62,10 @@ export function SyllabusExplorer({ units }: { units: SyllabusUnit[] }) {
   const refs = useRef(new Map<string, HTMLButtonElement>());
   const pane = useRef<HTMLDivElement>(null);
   const timer = useRef(0);
+  const toc = useRef<HTMLDivElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
+  // Which way the last change went, so the preview slides the same way. Empty until the visitor picks.
+  const [dir, setDir] = useState<"" | "up" | "down">("");
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const lessons = units.flatMap((u) => u.lessons);
@@ -80,12 +84,35 @@ export function SyllabusExplorer({ units }: { units: SyllabusUnit[] }) {
   const before = at > 0 ? unit.lessons[at - 1] : undefined;
   const badge = status === "locked" && before ? `Locked · finish ${before.n} first` : WORDS[status];
 
+  /* ----- The selection marker: one block that slides to the current row ----- */
+  useLayoutEffect(() => {
+    const box = toc.current;
+    if (!box) return;
+    const place = () => {
+      const row = refs.current.get(activeId);
+      if (!row || !mark.current) return;
+      const a = row.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      mark.current.style.height = `${a.height}px`;
+      mark.current.style.transform = `translateY(${a.top - b.top}px)`;
+      box.dataset.marked = "";
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [activeId]);
+
   /* ----- Contents: one tab stop, arrow keys ----- */
   const keys = units.flatMap((u) => [`u${u.n}`, ...u.lessons.map((l) => l.id)]);
   const tabStop = stop ?? activeId;
+  const show = (id: string) => {
+    if (id !== activeId) setDir(keys.indexOf(id) > keys.indexOf(activeId) ? "down" : "up");
+    setPicked(id);
+  };
   const preview = (id: string) => {
     clearTimeout(timer.current);
-    setPicked(id);
+    show(id);
   };
   const select = (l: SyllabusLesson, i: number, scroll: boolean) => {
     preview(l.id);
@@ -114,17 +141,18 @@ export function SyllabusExplorer({ units }: { units: SyllabusUnit[] }) {
     onPointerEnter: (e: React.PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setPicked(id), HOVER_MS);
+      timer.current = window.setTimeout(() => show(id), HOVER_MS);
     },
     onPointerLeave: () => clearTimeout(timer.current),
   });
 
   return (
     <div className="cx-grid">
-      <div className="cx-toc" role="toolbar" aria-orientation="vertical" aria-label="Course contents" aria-describedby="cx-how">
+      <div className="cx-toc" ref={toc} role="toolbar" aria-orientation="vertical" aria-label="Course contents" aria-describedby="cx-how">
         <span id="cx-how" className="visually-hidden">
           Up and down arrows move through the units and lessons. Enter shows a lesson in the preview.
         </span>
+        <span ref={mark} className="cx-mark" aria-hidden="true" />
         {units.map((u) => (
           <div key={u.n} className="cx-unit" role="group" aria-labelledby={`cx-u${u.n}`}>
             <button
@@ -189,43 +217,45 @@ export function SyllabusExplorer({ units }: { units: SyllabusUnit[] }) {
 
       <div className="cx-pane" ref={pane}>
         <div className="cx-pane-in">
-          {/* Keyed, so a new lesson never shows the last one's picture while its own is loading. */}
-          <LessonArt key={lesson.id} name={lesson.id} sizes="(min-width: 1024px) 55vw, 100vw" className="cx-art" loop />
-          <p className="cx-top">
-            <span className="cx-tag">
-              Lesson <span className="num">{lesson.n}</span> · <span className="num">{lesson.minutes}</span> min
-            </span>
-            <span className="cx-badge" data-status={status}>
-              {badge}
-            </span>
-          </p>
-          <h3 className="cx-title">{lesson.title}</h3>
-          <p className="cx-about">{lesson.about}</p>
-          <p className="cx-cta">
-            {status === "locked" ? (
-              <Link href={door ? `/lesson/${door.id}` : "/learn"} className="btn btn-quiet">
-                {door ? (
+          <div key={lesson.id} className="cx-swap" data-dir={dir || undefined}>
+            {/* Keyed (the whole preview), so a new lesson never shows the last one's picture while its own is loading. */}
+            <LessonArt name={lesson.id} sizes="(min-width: 1024px) 55vw, 100vw" className="cx-art" loop />
+            <p className="cx-top">
+              <span className="cx-tag">
+                Lesson <span className="num">{lesson.n}</span> · <span className="num">{lesson.minutes}</span> min
+              </span>
+              <span className="cx-badge" data-status={status}>
+                {badge}
+              </span>
+            </p>
+            <h3 className="cx-title">{lesson.title}</h3>
+            <p className="cx-about">{lesson.about}</p>
+            <p className="cx-cta">
+              {status === "locked" ? (
+                <Link href={door ? `/lesson/${door.id}` : "/learn"} className="btn btn-quiet">
+                  {door ? (
+                    <span>
+                      Go to lesson <span className="num">{door.n}</span>
+                    </span>
+                  ) : (
+                    "See the course"
+                  )}
+                </Link>
+              ) : (
+                <Link href={`/lesson/${lesson.id}`} className="btn">
                   <span>
-                    Go to lesson <span className="num">{door.n}</span>
+                    {status === "done" ? "Open" : "Start"} lesson <span className="num">{lesson.n}</span> · <span className="num">{lesson.minutes}</span> min
                   </span>
-                ) : (
-                  "See the course"
-                )}
-              </Link>
-            ) : (
-              <Link href={`/lesson/${lesson.id}`} className="btn">
-                <span>
-                  {status === "done" ? "Open" : "Start"} lesson <span className="num">{lesson.n}</span> · <span className="num">{lesson.minutes}</span> min
-                </span>
-              </Link>
-            )}
-          </p>
-          <p className="cx-ideas">
-            <strong>What you&rsquo;ll read:</strong> {lesson.ideas.join("; ")}. Then <span className="num">{lesson.questions}</span> questions.
-          </p>
-          <p className="cx-cred">
-            3D paper model, built in Blender with AI help. <Link href="/sources#src-assets">How we made it</Link>
-          </p>
+                </Link>
+              )}
+            </p>
+            <p className="cx-ideas">
+              <strong>What you&rsquo;ll read:</strong> {lesson.ideas.join("; ")}. Then <span className="num">{lesson.questions}</span> questions.
+            </p>
+            <p className="cx-cred">
+              3D model, built in Blender with AI help. <Link href="/sources#src-assets">How we made it</Link>
+            </p>
+          </div>
         </div>
         <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
           {said}

@@ -1,0 +1,76 @@
+/* The picture header (components/scene-head.tsx). It runs up under the navbar; the scrim is one fading
+   midnight from the bottom and the left, where the words are, so they keep 4.5:1 on any pixel. */
+.scene-head.page-head {
+  --sh-h: clamp(440px, 74svh, 860px);
+  position: relative; isolation: isolate; overflow: hidden; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end;
+  min-height: var(--sh-h); margin: calc(-1 * var(--nav-h)) 0 0; padding: calc(var(--nav-h) + 24px) 0 clamp(40px, 6svh, 72px);
+  background: #0c1026; color: #fff;
+}
+.scene-head[data-size="compact"].page-head { --sh-h: clamp(360px, 54svh, 620px); }
+.scene-head[data-size="band"].page-head { --sh-h: clamp(250px, 34svh, 360px); padding-bottom: 36px; }
+.scene-head.page-head::before { content: none; }
+/* The white page's leading edge. */
+.scene-head.page-head::after { content: ""; position: absolute; z-index: 2; inset: auto 0 -1px; height: 24px; border-radius: 24px 24px 0 0; background: #fff; }
+.sh-pic { position: absolute; z-index: 0; inset: 0; }
+.scene-head .sh-pic .loop-b { z-index: 1; bottom: 36px; }
+.sh-pic::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 115% at 0% 100%, rgb(12 16 38 / 0.94) 20%, rgb(12 16 38 / 0.76) 56%, rgb(12 16 38 / 0) 96%),
+    linear-gradient(to bottom, rgb(12 16 38 / 0.62), rgb(12 16 38 / 0.55) 64px, rgb(12 16 38 / 0) 180px);
+}
+/* A moving scene stands to the right of the words and fades into the midnight behind them. */
+@media (min-width: 1024px) {
+  .scene-head[data-scene="clip"].page-head .sh-line { max-width: 25em; }
+  /* Long titles take two lines, so no word ends on the bright part of the clip. */
+  .scene-head[data-scene="clip"].page-head h1 { max-width: 7.6em; }
+  .scene-head[data-scene="clip"] .sh-pic::after {
+    background:
+      radial-gradient(ellipse 80% 115% at 0% 100%, rgb(12 16 38 / 0.94) 20%, rgb(12 16 38 / 0.76) 56%, rgb(12 16 38 / 0) 96%),
+      linear-gradient(to bottom, rgb(12 16 38 / 0.72), rgb(12 16 38 / 0.66) 64px, rgb(12 16 38 / 0) 180px);
+  }
+  .scene-head .sh-pic .clip { left: 36%; background: none; }
+  .scene-head .sh-pic .clip :is(img, video) { -webkit-mask-image: linear-gradient(to right, transparent, #000 46%); mask-image: linear-gradient(to right, transparent, #000 46%); }
+}
+/* Pictures with bright paper or metal where the words end: the midnight reaches further. */
+@media (min-width: 768px) {
+  .scene-head:is([data-scene="desk"], [data-scene="classroom"], [data-scene="leaves"], [data-scene="hallway"]) .sh-pic::after {
+    background:
+      radial-gradient(ellipse 112% 150% at 0% 100%, rgb(12 16 38 / 0.94) 20%, rgb(12 16 38 / 0.8) 58%, rgb(12 16 38 / 0) 92%),
+      linear-gradient(to bottom, rgb(12 16 38 / 0.62), rgb(12 16 38 / 0.55) 64px, rgb(12 16 38 / 0) 180px);
+  }
+}
+.sh-in { position: relative; z-index: 1; pointer-events: none; display: grid; justify-items: start; gap: 12px; width: min(100% - 2 * var(--v6-gutter), var(--site-w)); margin-inline: auto; }
+.scene-head.page-head h1 { max-width: 14em; margin: 0; font-size: clamp(2.75rem, 1.2rem + 5.6vw, 7.25rem); line-height: 0.98; letter-spacing: -0.03em; text-wrap: balance; }
+.scene-head[data-size="compact"].page-head h1 { font-size: clamp(2.5rem, 1.5rem + 3.6vw, 5rem); }
+.scene-head[data-size="band"].page-head h1 { font-size: clamp(2.25rem, 1.6rem + 2.4vw, 4rem); }
+.scene-head.page-head .sh-line { max-width: 32em; margin: 0; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); line-height: 1.45; color: #e6e9f4; text-wrap: pretty; }
+.sh-in > * { pointer-events: auto; }
+.sh-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 12px; }
+.sh-act .btn-secondary { display: inline-flex; align-items: center; min-height: 44px; }
+.scene-head .sh-act .btn-ghost { box-shadow: var(--v6-shade-1); }
+.ai-line { margin: 0; font-size: var(--v6-small); line-height: 1.4; }
+.ai-line a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.scene-head.page-head .ai-line a { color: #c3c9dc; text-decoration-color: rgb(255 255 255 / 0.35); }
+.sh-in > .ai-line { margin-bottom: -12px; }
+
+@media (max-width: 767px) {
+  .scene-head.page-head { --sh-h: clamp(420px, 66svh, 640px); }
+  .scene-head[data-size="compact"].page-head { --sh-h: clamp(340px, 50svh, 480px); }
+  .scene-head[data-size="band"].page-head { --sh-h: clamp(250px, 34svh, 320px); }
+  .sh-in { gap: 8px; }
+  .sh-pic::after { background: linear-gradient(to top, rgb(12 16 38 / 0.94), rgb(12 16 38 / 0.84) 56%, rgb(12 16 38 / 0.45) 84%, rgb(12 16 38 / 0.45)); }
+}
+/* A phone on its side: as tall as its words. */
+@media (max-height: 500px) {
+  .scene-head.page-head[data-size] { --sh-h: 0px; padding-bottom: 36px; }
+  .scene-head.page-head[data-size] h1 { font-size: var(--v6-h1); }
+}
+
+/* The picture lags behind the page, so the page slides up over it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sh-pic { animation: sh-lag linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    @keyframes sh-lag { to { transform: translateY(36%); } }
+  }
+}

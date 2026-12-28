@@ -1,0 +1,130 @@
+/* Motion below the home hero (DESIGN.md v8). Each piece explains something or answers an action. Only
+   transform, opacity and clip-path move (the FAQ's height is the one exception), and nothing runs under
+   reduced motion. `data-view` comes from home-v6/in-view.tsx: unset without JavaScript, so it all shows. */
+
+/* ---------- Prompt builder: the card on the left, so it does not read like the prompt check ---------- */
+@media (min-width: 900px) {
+  #home-prompt .pc-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); }
+  #home-prompt .lc-card { order: -1; }
+}
+.pb-count { overflow: hidden; }
+.pb-count > span { display: block; }
+.pb-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: var(--v6-s12); }
+.pb-meter i { height: 6px; border-radius: 999px; background: var(--v6-line-dark); overflow: hidden; }
+.pb-meter i::after { content: ""; display: block; height: 100%; background: var(--v6-pip); transform: scaleX(0); transform-origin: left; }
+.pb-meter i[data-on]::after { transform: none; }
+.v6 .pb-text { min-height: 0; margin-top: var(--v6-s16); display: grid; gap: var(--v6-s8); }
+.pb-line { display: flex; align-items: center; min-height: 3em; }
+@media (min-width: 640px) { .pb-line { min-height: 2.2em; } }
+.pb-line > span { position: relative; isolation: isolate; }
+.pb-gap { padding: 0 var(--v6-s12); border: 1px dashed var(--v6-line-dark); border-radius: 8px; color: var(--v6-on-dark-muted); font-weight: 400; font-size: var(--v6-small); }
+
+/* ---------- Prompt check: the scale slides to the new split ---------- */
+.lc-track { position: relative; overflow: hidden; border-radius: 999px; }
+.lc-track > span { position: absolute; inset: 0; border-radius: 999px; }
+.lc-you { width: auto; transform: translateX(calc(var(--you) - 100%)); }
+.lc-ai { transform: translateX(calc(var(--you) + 4px)); }
+
+/* ---------- Honor code ---------- */
+.hc7-strike { position: relative; display: block; min-width: 0; }
+.hc7-strike s { display: block; text-decoration-color: transparent; }
+.v6 .hc7-line { position: absolute; inset: 0; color: transparent; text-decoration: line-through 2px var(--v6-pip); pointer-events: none; user-select: none; }
+.hc7-ico path { stroke-dasharray: 1 1; }
+
+/* ---------- The selection markers that slide ---------- */
+.cx-toc { position: relative; isolation: isolate; }
+.cx-mark { position: absolute; z-index: -1; top: 0; left: 0; right: 0; display: none; border-radius: 8px; background: var(--v6-sand); box-shadow: inset 3px 0 0 var(--v6-btn); }
+.cx-toc[data-marked] .cx-mark { display: block; }
+.cx-toc[data-marked] .cx-row[aria-current="true"] { background: none; box-shadow: none; }
+
+.h6-tabs { position: relative; }
+.h6-tab-mark { position: absolute; top: 0; left: 0; display: none; width: 3px; height: 100px; background: var(--v6-pip); transform-origin: top; }
+.h6-tabs[data-marked] .h6-tab-mark { display: block; }
+.h6-tabs[data-marked] .h6-tab[aria-selected="true"] { border-left-color: var(--v6-line-2); }
+
+.cx-swap { min-width: 0; }
+
+/* ---------- Where to next: a real closing line ---------- */
+.v6 .h6-next-h { font: 500 clamp(3rem, 1rem + 7vw, 9rem)/1 var(--v6-serif); letter-spacing: -0.035em; color: #fff; text-wrap: balance; }
+.v6 .h6-next-btn { min-height: 52px; padding-inline: 24px; font-size: var(--v6-body); }
+
+/* ---------- FAQ: the plus turns into a minus ---------- */
+.h6-acc-v { transform-origin: 10px 10px; }
+.h6-acc-btn[aria-expanded="true"] .h6-acc-v { opacity: 1; transform: rotate(90deg); }
+.h6-acc-panel { padding-bottom: 0; }
+.h6-acc-panel > :last-child { padding-bottom: var(--v6-s24); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Syllabus: the marker slides, and the preview comes in from the side the choice moved to. */
+  .cx-mark, .h6-tab-mark { transition: transform 300ms var(--v6-ease); }
+  .cx-swap[data-dir] > * { animation: hm-in 320ms var(--v6-ease) both; }
+  .cx-swap[data-dir="up"] > * { --from: -14px; }
+  .cx-swap[data-dir] > :nth-child(n + 3) { animation-delay: 60ms; }
+
+  /* Prompt builder: the new words drop into their line and stay lit for a moment; the count rolls. */
+  .pb-line > span[data-new] { animation: hm-drop 320ms var(--v6-ease) both; }
+  .pb-line > span[data-new]::before { content: ""; position: absolute; inset: -3px -8px; z-index: -1; border-radius: 6px; background: rgb(255 90 31 / 0.38); opacity: 0; animation: hm-lit 600ms ease-out 250ms; }
+  .pb-count > span[data-roll] { animation: hm-roll 280ms var(--v6-ease) both; }
+  .pb-count > span[data-roll="down"] { --from: -100%; }
+  .pb-meter i::after { transition: transform 360ms var(--v6-ease); }
+  .pb-part path { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 260ms var(--v6-ease); }
+  .pb-part[data-on] path { stroke-dashoffset: 0; }
+
+  /* Prompt check: the verdict swaps, the scale springs. */
+  .lc-swap[data-swapped] > * { animation: hm-in 300ms var(--v6-ease) both; }
+  .lc-swap[data-swapped] > :nth-child(2) { animation-delay: 60ms; }
+  .lc-swap[data-swapped] > :nth-child(3) { animation-delay: 120ms; }
+  .lc-track > span { transition: transform 520ms cubic-bezier(0.34, 1.3, 0.64, 1); }
+
+  /* Honor code: the tick draws, then the other side is struck through. */
+  .hc7-row[data-view="wait"] .hc7-fine .hc7-ico path { stroke-dashoffset: 1; }
+  .hc7-row[data-view="wait"] .hc7-line { clip-path: inset(0 100% 0 0); }
+  .hc7-row[data-view="in"] .hc7-fine .hc7-ico path { animation: hm-dash 300ms ease-out 200ms both; }
+  .hc7-row[data-view="in"] .hc7-line { animation: hm-draw 450ms var(--v6-ease) 550ms both; }
+
+  /* A lesson: the panel follows the direction of the tab; its progress fills; the chat arrives in turn. */
+  .h6-panels[data-dir] .h6-panel:not([hidden]) { animation: hm-in 360ms var(--v6-ease) both; }
+  .h6-panels[data-dir="up"] .h6-panel { --from: -14px; }
+  .h6-how-grid[data-view="wait"] .ld-prog i[data-on] { background: #dfe3eb; }
+  .ld-prog i[data-on] { position: relative; overflow: hidden; }
+  .h6-how-grid[data-view="in"] .ld-prog i[data-on]::after { content: ""; position: absolute; inset: 0; background: var(--v6-pip); transform-origin: left; animation: hm-fill 500ms var(--v6-ease) 250ms both; }
+  .h6-how-grid[data-view="in"] .ld-prog i[data-on] { background: #dfe3eb; }
+  .h6-panels[data-dir] :is(.h6-chat-line, .mt dl > div) { animation: hm-in 320ms var(--v6-ease) both; }
+  .h6-panels[data-dir] :is(.h6-chat-line, .mt dl > div):nth-child(2) { animation-delay: 160ms; }
+  .h6-panels[data-dir] :is(.h6-chat-line, .mt dl > div):nth-child(3) { animation-delay: 320ms; }
+  .h6-panels[data-dir] .h6-chat-line:nth-child(4) { animation-delay: 480ms; }
+
+  /* Review week: chips hop from today to the day they come back, one after another. */
+  .wk[data-view="wait"] .wk-day[data-today] ~ .wk-day .wk-chip { opacity: 0; }
+  .wk[data-view="in"] .wk-chip[data-hop] { z-index: 1; animation: hm-hop 520ms var(--v6-ease) calc(250ms + var(--i) * 140ms) both; }
+
+  /* FAQ: the answer opens and closes by height, where the browser can. */
+  .h6-faq { interpolate-size: allow-keywords; }
+  @media (scripting: enabled) {
+    .h6-acc-panel { height: auto; overflow: clip; transition: height 300ms var(--v6-ease), opacity 250ms ease-out, display 300ms allow-discrete; }
+    .h6-acc-panel[hidden] { height: 0; opacity: 0; }
+    @starting-style { .h6-acc-panel:not([hidden]) { height: 0; opacity: 0; } }
+  }
+  .h6-acc-ico, .h6-acc-v { transition: transform 280ms var(--v6-ease); }
+
+  /* Press and hover. */
+  .v6 :is(.h6-next-btn, .btn, .lc-start, .lc-try button, button.pb-part, .h6-tab, .cx-row, .fc-card, .q6-opt) { transition: translate 180ms var(--v6-ease), transform 150ms var(--v6-ease), background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out; }
+  .v6 :is(.h6-next-btn, .lc-start, .lc-try button, button.pb-part, .cx-row, .q6-opt, .h6-tab):active { transform: scale(0.98); }
+  @media (hover: hover) and (pointer: fine) {
+    .v6 :is(.h6-next-btn, .h6-sec .btn, .lc-start, .lc-try button, button.pb-part):hover { translate: 0 -2px; }
+  }
+}
+
+@keyframes hm-draw { from { clip-path: inset(-8px 100% -8px -4px); } to { clip-path: inset(-8px -4px -8px -4px); } }
+@keyframes hm-in { from { opacity: 0; translate: 0 var(--from, 14px); } }
+@keyframes hm-drop { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes hm-lit { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hm-roll { from { opacity: 0; transform: translateY(var(--from, 100%)); } }
+@keyframes hm-dash { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes hm-fill { from { transform: scaleX(0); } }
+@keyframes hm-hop {
+  0% { opacity: 0; translate: var(--dx) 0; }
+  15% { opacity: 1; }
+  55% { translate: calc(var(--dx) * 0.4) -22px; }
+  100% { opacity: 1; translate: 0 0; }
+}

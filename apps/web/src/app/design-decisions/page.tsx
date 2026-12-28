@@ -16,8 +16,13 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
   },
   {
     topic: "Pictures",
-    choice: "Every lesson has one small paper model on a midnight table, built and rendered in Blender. Each shows the idea of its lesson: a bridge whose supports stop halfway for the limits of AI, a wall with a hole that lets only one shape through for bias.",
+    choice: "Every lesson has one small 3D model on a dark wooden table, in ceramic, copper and glass with one glowing orange part, built and rendered in Blender. Each shows the idea of its lesson: a bridge whose supports stop halfway for the limits of AI, a wall with a hole that lets only one shape through for bias.",
     why: "One style makes twelve lessons feel like one course, in a way a mix of stock photos did not. A course about honest AI use has to be honest about its own, so every large picture says the scene was built with AI help, and the copyright checklist says how.",
+  },
+  {
+    topic: "Scenes",
+    choice: "Large, realistic pictures of one school evening: a desk, a library, a classroom, a lit door. They have depth, so scrolling moves the camera into them, and one scene leads into the next thing to try. They were made with an AI image model on our own computer.",
+    why: "AI lives in ordinary places, a desk or a classroom, not in glowing robots. The movement says where you are in the course. A site about disclosing AI has to disclose its own, so every page with one of these pictures says so.",
   },
   {
     topic: "Color",
@@ -31,8 +36,8 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
   },
   {
     topic: "Hero",
-    choice: "The home page opens with a headline, one start button and a neural network made of paper. A leaf goes in, signals pass from layer to layer, and one answer lights up. The headline is plain text that paints on the first frame.",
-    why: "It shows what the course is about before you read a word: a computer sorting a picture by passing numbers along. The still picture loads first, and the motion can be paused.",
+    choice: "The home page opens with one centred column that fits one screen: a headline, one start button, and a prompt you finish one piece at a time. A network of glass and copper scores what could come next, you pick, and the page says whether your prompt crosses the line.",
+    why: "It is the whole course in one toy: how a chatbot chooses words, and how to use one without cheating. The scores are examples, and the page says so. The headline is plain text that paints on the first frame.",
   },
   {
     topic: "Film",

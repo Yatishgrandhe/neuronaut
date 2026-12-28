@@ -13,7 +13,7 @@ html[data-ob="done"] .ob[data-pre] .ob-first { display: none; }
 html:not([data-ob="done"]) .ob[data-pre] .ob-set { display: none; }
 
 .ob-flow, .ob-set { display: grid; min-height: calc(100svh - var(--nav-h)); }
-.ob-flow { grid-template-rows: auto 1fr auto; }
+.ob-flow { grid-template-rows: auto auto 1fr auto; }
 .ob-flow > *, .ob-set > * { min-width: 0; }
 
 /* ----- Progress ----- */
@@ -116,10 +116,17 @@ html:not([data-ob="done"]) .ob[data-pre] .ob-set { display: none; }
 
 @media (max-width: 359px) { .ob-say-pip { display: none; } .ob-choice { gap: 8px; padding-right: 40px; } .ob-choice-check { right: 10px; } }
 
-/* ----- The midnight panel (wide screens) ----- */
-.ob-stage { display: none; }
+/* ----- The hallway: a strip on a phone, the whole left side on a wide screen ----- */
+.ob-stage { position: relative; }
+.ob-stage-art { position: relative; height: clamp(150px, 24svh, 260px); background: #0c1026; }
+.ob-stage-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(12 16 38 / 0.88), rgb(12 16 38 / 0) 55%); }
+.ob-stage-art .ai-line { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: 0; }
+.ob-stage-art .ai-line a { color: #e6e9f4; }
+.ob-stage-units { display: none; }
+@media (max-height: 560px) { .ob-stage { display: none; } }
 @media (min-width: 1024px) and (min-height: 560px) {
   .ob { --ob-w: var(--site-w); }
+  .ob-flow { grid-template-rows: auto 1fr auto; }
   .ob-flow, .ob-set { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--sp-xl); width: min(100% - 2 * var(--pad), var(--ob-w)); margin-inline: auto; }
   .ob-flow > .ob-wrap, .ob-set > .ob-wrap, .ob-foot { grid-column: 2; }
   .ob-wrap { width: 100%; }
@@ -130,10 +137,9 @@ html:not([data-ob="done"]) .ob[data-pre] .ob-set { display: none; }
   }
   .ob-set > .ob-stage { grid-row: 1; }
   .ob-set > .ob-body { align-self: center; }
-  .ob-stage-art { position: relative; flex: 1 1 0; min-height: 0; }
-  .ob-stage-art .lesson-art { height: 100%; aspect-ratio: auto; }
-  .ob-stage-art .art-credit { position: absolute; left: 32px; top: 24px; }
-  .ob-stage-units { list-style: none; margin: 0; padding: 12px var(--sp-s) var(--sp-s); }
+  .ob-stage-art { flex: 1 1 0; height: auto; min-height: 0; }
+  .ob-stage-art .ai-line { left: var(--sp-s); }
+  .ob-stage-units { display: block; list-style: none; margin: 0; padding: 12px var(--sp-s) var(--sp-s); }
   .ob-stage-units li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: clamp(12px, 1.6svh, 16px) 0; border-top: 1px solid var(--v6-line-dark); font-size: var(--v6-body); line-height: 1.35; }
   .ob-stage-units li:first-child { border-top: 0; }
   .ob-stage-t { font: 500 var(--v6-h3)/1.2 var(--v6-serif); color: var(--v6-on-dark); }

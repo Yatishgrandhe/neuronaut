@@ -1,34 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { modules, photoCredit, photos } from "@neuronaut/core";
+import { modules } from "@neuronaut/core";
 import { LessonArt } from "@/components/lesson-art";
-import { Photo, PhotoCredit, USED_PHOTOS } from "@/components/photo";
+import { SceneHead } from "@/components/scene-head";
 import { Mark, Pip } from "@/components/brand";
 import "../docs.css";
 
 export const metadata: Metadata = {
   title: "About & sources",
-  description: "Why Neuronaut exists, how it's designed, where the content comes from, and photo credits.",
+  description: "Why Neuronaut exists, how it's designed, where the content comes from, and picture credits.",
 };
 
 export default function AboutPage() {
   return (
     <div className="about ab">
-      <header className="wrap about-hero">
-        <div>
-          <h1>Why Neuronaut exists</h1>
-          <p className="lede">
-            Students are already using AI. Most were never taught how it works, when it&rsquo;s wrong, or how to use it
-            honestly. Neuronaut teaches those three things in short lessons that feel like progress, not a lecture.
-          </p>
-        </div>
-        <figure className="ab-photo">
-          <Photo name="classroom" width={720} height={480} priority sizes="(min-width: 1024px) 520px, 100vw" />
-          <figcaption>
-            <PhotoCredit name="classroom" />
-          </figcaption>
-        </figure>
-      </header>
+      <SceneHead
+        name="classroom"
+        title="Why Neuronaut exists"
+        line="Students are already using AI. Most were never taught how it works, when it&rsquo;s wrong, or how to use it honestly. Neuronaut teaches those three things in short lessons that feel like progress, not a lecture."
+        action={
+          <Link href="/learn" className="btn btn-primary btn-lg">
+            See the course
+          </Link>
+        }
+      />
 
       <section className="wrap ab-sec" aria-labelledby="design-h">
         <h2 id="design-h">How it&rsquo;s designed</h2>
@@ -129,29 +124,25 @@ export default function AboutPage() {
       <section className="wrap ab-sec" id="credits" aria-labelledby="cr-h">
         <h2 id="cr-h">Picture and type credits</h2>
         <ul className="ab-credits">
-          {USED_PHOTOS.map((k) => {
-            const p = photos[k];
-            const c = photoCredit(p);
-            return (
-              <li key={k}>
-                <Photo name={k} width={480} height={320} sizes="(min-width: 768px) 260px, 100vw" />
-                <div>
-                  <h3>{p.alt}</h3>
-                  <p>
-                    Photo by <a href={c.photographerUrl}>@{p.by}</a> on <a href={c.photoUrl}>Unsplash</a>, used under the{" "}
-                    <a href="https://unsplash.com/license">Unsplash License</a>. At the top of this page.
-                  </p>
-                </div>
-              </li>
-            );
-          })}
+          <li>
+            <img src="/scenes/library-640.webp" width={640} height={360} alt="" loading="lazy" />
+            <div>
+              <h3>The realistic scenes</h3>
+              <p>
+                The rooms and objects behind page headings look like photographs, but they are not. We made them with an AI image
+                model, Z-Image Turbo, on our own computer. The models, licences and settings are on{" "}
+                <Link href="/sources#src-assets">Sources</Link>.
+              </p>
+            </div>
+          </li>
           <li>
             <LessonArt name="f3-how-llms-work" sizes="(min-width: 768px) 260px, 100vw" />
             <div>
-              <h3>The paper models</h3>
+              <h3>The lesson models</h3>
               <p>
                 Every lesson picture is a small 3D scene we built and rendered in Blender on our own computer. The code that describes each
-                scene was written with Claude Code, an AI assistant. Details are on <Link href="/sources#src-assets">Sources</Link>.
+                scene was written with Claude Code, an AI assistant. Details are on{" "}
+                <Link href="/sources#src-assets">Sources</Link>.
               </p>
             </div>
           </li>

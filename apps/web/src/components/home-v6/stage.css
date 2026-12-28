@@ -1,0 +1,62 @@
+/* A unit's opening (stage.tsx): one screen of picture and words. With JavaScript and motion it is pinned
+   while the page scrolls under it; everything that moves reads --e (arriving), --out (the words leaving)
+   and --veil (into the midnight below), which fall back to "all there". */
+.st { position: relative; background: var(--v6-dark); color: #fff; }
+.st-pin { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: calc(100svh - var(--nav-h)); overflow: clip; }
+.st-scene, .st-still, .st-shade, .st-veil, .st-sheet { position: absolute; inset: 0; }
+.st-still { overflow: hidden; visibility: hidden; opacity: 0; background: #0c1026; z-index: 1; }
+.st-cam { position: absolute; top: 0; left: 0; }
+.st-cam img { display: block; width: 100%; height: 100%; }
+/* Midnight behind the words: at least 0.8 wherever they sit, clear on the far side of the picture. */
+.st-shade { z-index: 2; pointer-events: none; opacity: calc(1 - var(--out, 0)); background:
+  linear-gradient(to top, rgb(10 13 32 / 0.95) 0%, rgb(10 13 32 / 0.78) 30%, rgb(10 13 32 / 0) 64%),
+  linear-gradient(to right, rgb(10 13 32 / 0.86) 0%, rgb(10 13 32 / 0.68) 34%, rgb(10 13 32 / 0) 62%); }
+.st-veil { z-index: 3; pointer-events: none; opacity: var(--veil, 0); background: var(--v6-dark); }
+.st-1 .st-pin::after { content: ""; position: absolute; z-index: 3; inset: 0 0 auto; height: 18%; background: linear-gradient(var(--v6-dark), transparent); opacity: calc(1 - var(--e, 1) * var(--e, 1)); pointer-events: none; }
+.st-sheet { z-index: 4; visibility: hidden; pointer-events: none; }
+
+.st-copy { position: relative; z-index: 5; padding-block: var(--v6-s48) var(--v6-s32); opacity: calc(1 - var(--out, 0)); translate: 0 calc(var(--out, 0) * -12svh); }
+.st[data-live] .st-copy:focus-within { opacity: 1; translate: none; }
+/* Each line comes up in turn as the camera arrives. */
+.st-line { --a: clamp(0, calc((var(--e, 1) - 0.34 - var(--i) * 0.09) * 4), 1); opacity: var(--a); translate: 0 calc((1 - var(--a)) * 48px); }
+.st-lessons .st-line:focus-within, .st-foot:focus-within { opacity: 1; translate: none; }
+.v6 .st-t { font: 500 clamp(3rem, min(10.5vw, 15svh), 9rem)/0.96 var(--v6-serif); letter-spacing: -0.035em; color: #fff; }
+.v6 .st-t > span { display: block; }
+.v6 .st-unit { margin-bottom: var(--v6-s12); font: 500 var(--v6-h3)/1.3 var(--v6-sans); letter-spacing: 0; color: #ffb08f; }
+.v6 .st-about { max-width: 30em; margin-top: var(--v6-s16); font-size: var(--v6-body); line-height: 1.5; color: #e1e5f0; text-wrap: pretty; }
+.st-lessons { list-style: none; margin: var(--v6-s24) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--v6-s16); }
+.st-lessons li { border-top: 1px solid rgb(255 255 255 / 0.3); }
+.v6 .st-lessons a { display: flex; gap: 8px; min-height: 52px; height: 100%; padding-block: 12px; color: #fff; font: 500 var(--v6-small)/1.35 var(--v6-sans); text-decoration: none; }
+.v6 .st-lessons a .num { color: #ffb08f; }
+.v6 .st-lessons a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.v6 .st-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--v6-s24); margin-top: var(--v6-s8); font-size: var(--v6-small); }
+.v6 .st-foot a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-weight: 500; }
+.st-cred { color: #c3c9db; }
+.v6 .st-cred a { justify-content: center; min-width: 44px; color: inherit; }
+.v6 .st :focus-visible { outline-color: var(--v6-accent-on-dark); }
+@media (min-width: 900px) {
+  .st-lessons { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--v6-s24); }
+  .st-lessons li { border-top-width: 2px; }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  .st { height: 180svh; }
+  .st-pin { position: sticky; top: 0; height: 100svh; min-height: 0; }
+  /* What a picture opened into carries straight on: the next section starts on the end of the stage, see
+     through there, so its words come up over the paper (or the midnight) without an empty screen. */
+  .home :is(#home-film, #home-prompt, #home-check) { --lap: 58svh; position: relative; z-index: 2; margin-top: calc(-1 * var(--lap)); background: linear-gradient(transparent var(--lap), var(--v6-sand) 0); }
+  /* The film's words rise over the foot of the picture, so its midnight comes up softly under them. */
+  .home #home-film { --lap: 46svh; background: linear-gradient(transparent, rgb(18 22 51 / 0.9) 7svh, var(--v6-dark) 34svh); }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 500px) and (max-width: 767px) {
+  .st { height: 172svh; }
+}
+
+/* The notebook's pages are the brightest thing on any of the three, so its midnight reaches further. */
+@media (min-width: 768px) {
+  .st-2 .st-shade { background: linear-gradient(to top, rgb(10 13 32 / 0.95) 0%, rgb(10 13 32 / 0.82) 34%, rgb(10 13 32 / 0) 68%), linear-gradient(to right, rgb(10 13 32 / 0.92) 0%, rgb(10 13 32 / 0.84) 42%, rgb(10 13 32 / 0) 70%); }
+}
+/* Tall screens: the words span the whole width, so the midnight does too. */
+@media (max-width: 767px) {
+  .st-shade { background: linear-gradient(to top, rgb(10 13 32 / 0.95) 0%, rgb(10 13 32 / 0.86) 52%, rgb(10 13 32 / 0.55) 68%, rgb(10 13 32 / 0) 86%); }
+}

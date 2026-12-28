@@ -1,8 +1,6 @@
 /* My progress (/dashboard). Hairlines and space do the separating; the one filled block is the next step. */
 .dash { padding-bottom: 96px; }
-.dash .band-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; }
-.dash .band-row > div { display: grid; gap: 8px; }
-@media (max-width: 599px) { .dash .page-head .lede { min-height: 3em; } }
+.wrap.dash { padding-top: var(--sp-s); }
 
 .pg-big { display: block; font: 600 var(--v6-h2)/1.1 var(--v6-sans); letter-spacing: -0.02em; }
 .pg-of { font-size: var(--v6-body); font-weight: 400; letter-spacing: 0; color: var(--v6-muted); }
@@ -14,8 +12,8 @@
 .pg-lead { min-height: 214px; }
 .pg-next { display: grid; gap: 24px; align-items: center; height: 100%; padding: 24px 20px; border-radius: 20px; background: var(--v6-tint); }
 .pg-next h2 span { color: var(--v6-orange-text); }
+.pg-next h2 a { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
 .pg-next p { margin-top: 8px; color: var(--v6-muted); line-height: 1.5; }
-.pg-next .btn { margin-top: 16px; }
 .pg-next .st-art { display: none; }
 .pg-stats { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
 .pg-stats > div { padding: 16px 16px 16px 0; border-top: 1px solid var(--v6-line); }

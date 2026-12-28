@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { paramCount } from "@neuronaut/core";
 import { LessonArt } from "@/components/lesson-art";
+import { SceneHead } from "@/components/scene-head";
 import { SkewLab } from "@/components/train/skew-lab";
 import { TrainLab } from "@/components/train/train-lab";
 import "./train.css";
@@ -13,15 +14,19 @@ export const metadata: Metadata = {
 
 export default function TrainPage() {
   return (
-    <div className="wrap train-page">
-      <header className="page-head">
-        <h1>Train a model</h1>
-        <p className="lede">
-          Draw examples, train a small image model on this device, then find where it fails. Your drawings stay in this tab: nothing is
-          uploaded, and leaving the page erases them.
-        </p>
-      </header>
-
+    <>
+      <SceneHead
+        name="leaves"
+        size="compact"
+        title="Train a model"
+        line="Draw examples, train a small image model on this device, then find where it fails. Your drawings stay in this tab: nothing is uploaded, and leaving the page erases them."
+        action={
+          <a className="btn btn-ghost btn-lg" href="#tr-bench">
+            Go to the drawing pad
+          </a>
+        }
+      />
+      <div className="wrap train-page">
       <TrainLab />
       <SkewLab />
 
@@ -57,6 +62,7 @@ export default function TrainPage() {
         </div>
         <p className="tr-tiny">3D paper models, built in Blender with AI help. <Link href="/sources#src-assets">How they were made</Link>.</p>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

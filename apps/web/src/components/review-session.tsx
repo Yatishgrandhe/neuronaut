@@ -8,6 +8,7 @@ import { lessonIndex } from "./home-sky/content";
 import { StartCta, useStartTarget } from "./onboarding/start-cta";
 import { useProgress } from "./progress";
 import { Runner, type RunItem } from "./runner";
+import { SceneHead } from "./scene-head";
 import { StudyArt } from "./study-art";
 import "../app/study.css";
 
@@ -17,6 +18,8 @@ export function ReviewSession() {
   const { state, setState, ready } = useProgress();
   const [items, setItems] = useState<RunItem[] | null>(null);
   const [result, setResult] = useState<{ xp: number; right: number; of: number } | null>(null);
+  // Where the cards were before the run just finished, so the week below can move them.
+  const [before, setBefore] = useState<ProgressState["review"] | undefined>(undefined);
   const start = useStartTarget();
   const resultH = useRef<HTMLParagraphElement>(null);
   // The run replaces the page; when it ends, start the reader at the result.
@@ -40,6 +43,7 @@ export function ReviewSession() {
           xp={{ first: 5, retry: 0 }}
           onFinish={(results) => {
             const r = completeReview(state, results.map((x) => ({ key: x.key, correct: !x.retried })));
+            setBefore(state.review);
             setState(r.state);
             setResult({
               xp: r.events.reduce((n, e) => n + (e.type === "xp" ? e.amount : 0), 0),
@@ -62,13 +66,39 @@ export function ReviewSession() {
     perLesson.set(id, (perLesson.get(id) ?? 0) + 1);
   }
 
-  return (
-    <div className="wrap review-page study-wrap">
-      <header className="page-head">
-        <h1>Review</h1>
-        <p className="lede">Questions you missed, back on the day you&rsquo;re about to forget them.</p>
-      </header>
+  const begin = () => {
+    setResult(null);
+    setItems(
+      batch.flatMap((key) => {
+        const r = resolveReviewKey(key);
+        return r ? [{ key, exercise: r.exercise }] : [];
+      }),
+    );
+    window.scrollTo(0, 0);
+  };
 
+  return (
+    <>
+      <SceneHead
+        name="window"
+        clip="rain"
+        title="Review"
+        line="Questions you missed, back on the day you&rsquo;re about to forget them."
+        action={
+          ready && due.length > 0 ? (
+            <button type="button" className="btn btn-primary btn-lg" onClick={begin}>
+              Start review
+            </button>
+          ) : start.finished ? (
+            <Link className="btn btn-primary btn-lg" href="/practice">
+              Practise instead
+            </Link>
+          ) : (
+            <StartCta />
+          )
+        }
+      />
+      <div className="wrap review-page study-wrap">
       <div className="st-lead">
         <div className="st-copy">
           {result ? (
@@ -100,24 +130,6 @@ export function ReviewSession() {
                   </li>
                 ))}
               </ul>
-              <div className="st-actions">
-                <button
-                  type="button"
-                  className="btn btn-primary btn-lg"
-                  onClick={() => {
-                    setResult(null);
-                    setItems(
-                      batch.flatMap((key) => {
-                        const r = resolveReviewKey(key);
-                        return r ? [{ key, exercise: r.exercise }] : [];
-                      }),
-                    );
-                    window.scrollTo(0, 0);
-                  }}
-                >
-                  Start review
-                </button>
-              </div>
             </>
           ) : (
             <>
@@ -132,16 +144,7 @@ export function ReviewSession() {
                   "Miss a question in a lesson or in practice and it lands here the same day."
                 )}
               </p>
-              {/* One next step: the next lesson (setup first on a first visit), or practice once
-                  every lesson is done. The other route is a text link. */}
               <div className="st-actions">
-                {start.finished ? (
-                  <Link className="btn btn-primary btn-lg" href="/practice">
-                    Practise instead
-                  </Link>
-                ) : (
-                  <StartCta />
-                )}
                 {start.started && !start.finished ? (
                   <Link className="btn-secondary" href="/practice">
                     Practise instead
@@ -164,10 +167,11 @@ export function ReviewSession() {
       {ready && Object.keys(state.review).length > 0 ? (
         <section className="st-more" aria-labelledby="week-h">
           <h2 id="week-h">The next seven days</h2>
-          <Planner />
+          <Planner from={before} />
         </section>
       ) : null}
-    </div>
+      </div>
+    </>
   );
 }
 

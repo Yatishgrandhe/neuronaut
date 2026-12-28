@@ -57,7 +57,7 @@
 }
 
 @media (min-width: 1024px) {
-  .runner-flow { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .runner-flow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .runner-flow > .runner-main { display: contents; }
   .runner-flow > .flow-top, .runner-flow > .runner-foot, .flow-stack { grid-column: 2; }
   .runner-flow > .flow-top { grid-row: 1; }
@@ -222,6 +222,42 @@
 .fin-locked .fin-band { min-height: 100svh; align-content: center; }
 .v6 .stamp { transform: none; border-width: 1px; }
 @media (min-width: 768px) { .lesson6:has(.fin) .lesson-sources { width: min(100% - 96px, var(--site-w)); } }
+
+/* ----- Lesson complete: the unit's scene, the result on its dark side ----- */
+.fin-band.fin-scene { position: relative; isolation: isolate; overflow: hidden; overflow: clip; display: flex; flex-direction: column; justify-content: flex-end; min-height: 82svh; padding: 96px 0 var(--v6-s32); background: #0c1026; }
+.fin-pic { position: absolute; inset: 0; z-index: -1; }
+.fin-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgb(12 16 38 / 0.72), rgb(12 16 38 / 0.3) 55%, rgb(12 16 38 / 0)), linear-gradient(to top, rgb(12 16 38 / 0.95), rgb(12 16 38 / 0.78) 62%, rgb(12 16 38 / 0.25) 92%); }
+.fin-scene .fin-copy { max-width: none; }
+.fin-scene .ai-line { margin: var(--v6-s8) 0 -12px; }
+.v6 .fin-scene .ai-line a { color: #c3c9dc; }
+@media (min-width: 768px) {
+  .fin-band.fin-scene { min-height: max(560px, 82svh); padding: 96px 0 var(--v6-s48); }
+  .fin-scene .fin-copy { width: min(100% - 96px, var(--site-w)); margin-inline: auto; padding: 0; }
+  .fin-scene .fin-copy > * { max-width: 640px; }
+  .fin-pic::after { background: linear-gradient(to right, rgb(12 16 38 / 0.86), rgb(12 16 38 / 0.62) 38%, rgb(12 16 38 / 0) 68%), linear-gradient(to top, rgb(12 16 38 / 0.6), rgb(12 16 38 / 0) 45%); }
+}
+.v6 .fin-scene .fin-copy h1 { font-size: clamp(2.75rem, 1.4rem + 4.6vw, 6rem); line-height: 1; }
+/* On to the next lesson: the camera goes into the picture and the words let go. */
+@media (prefers-reduced-motion: no-preference) {
+  .fin-pic { animation: fin-arrive 1600ms cubic-bezier(0.16, 1, 0.3, 1) backwards; transition: transform 700ms cubic-bezier(0.6, 0, 0.8, 0.4), opacity 400ms ease-in 250ms; }
+  @keyframes fin-arrive { from { transform: scale(1.14); } }
+  .fin-scene .fin-copy { transition: opacity 260ms ease-out, transform 500ms ease-in; }
+  .fin-scene[data-leaving] .fin-pic { transform: scale(1.7); opacity: 0; }
+  .fin-scene[data-leaving] .fin-copy { opacity: 0; transform: scale(1.04); }
+}
+
+/* ----- The lesson's start: the camera comes to rest on its picture ----- */
+.flow-art { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .flow-art .lesson-art > * { animation: fl-arrive 1400ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  @keyframes fl-arrive { from { transform: translateY(5%) scale(1.28); } }
+}
+@media (max-width: 599px) and (min-height: 481px) {
+  .flow-head { grid-template-columns: minmax(0, 1fr); padding-top: 0; padding-inline: var(--v6-gutter); gap: var(--v6-s12); }
+  .flow-art { order: -1; margin-inline: calc(-1 * var(--v6-gutter)); }
+  .flow-art .lesson-art { display: block; height: 30svh; aspect-ratio: auto; border-radius: 0; }
+  .flow-art .lesson-art :is(img, picture, .loop-v) { width: 100%; height: 100%; object-fit: cover; }
+}
 
 /* ----- Ask Pip: a drawer on the right ----- */
 .pd {

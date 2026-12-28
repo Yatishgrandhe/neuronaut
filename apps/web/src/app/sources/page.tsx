@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { modules, photoCredit, photos } from "@neuronaut/core";
+import { modules } from "@neuronaut/core";
 import { DocToc } from "@/components/doc-toc";
-import { USED_PHOTOS } from "@/components/photo";
 import { ASSETS, TEAM_GAP } from "@/lib/records";
 import "../docs.css";
 
@@ -29,7 +28,6 @@ export default function SourcesPage() {
         items={[
           ...modules.map((m) => ({ id: `src-${m.id}`, label: m.title })),
           { id: "src-assets", label: "Images, fonts and code" },
-          { id: "src-photos", label: "Photographers" },
         ]}
       />
 
@@ -75,24 +73,6 @@ export default function SourcesPage() {
               </ul>
             </section>
           ))}
-        </section>
-
-        <section aria-labelledby="src-photos">
-          <h2 id="src-photos">Photographers</h2>
-          <ul className="doc-refs">
-            {USED_PHOTOS.map((k) => {
-              const p = photos[k];
-              const c = photoCredit(p);
-              return (
-                <li key={k}>
-                  <a href={c.photoUrl}>{p.alt}</a>
-                  <span>
-                    <a href={c.photographerUrl}>@{p.by}</a> on Unsplash
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
         </section>
       </div>
     </article>

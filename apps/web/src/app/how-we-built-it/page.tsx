@@ -17,7 +17,8 @@ const PARTS: { part: string; student: string | null; ai: string | null }[] = [
   { part: "Learning engine (mastery, review, practice)", student: null, ai: "Written with Claude Code, with automated tests." },
   { part: "Word planet renderer (Rust/WebAssembly), no longer on the home page", student: null, ai: null },
   { part: "Site code and design", student: null, ai: "Built with Claude Code." },
-  { part: "3D pictures, loops and film", student: null, ai: "The Blender scenes are Python code written with Claude Code, then rendered on our own computer. No image or video model was used." },
+  { part: "3D pictures, loops and film", student: null, ai: "The Blender scenes are Python code written with Claude Code, then rendered on our own computer." },
+  { part: "Scene pictures and moving scenes", student: null, ai: "Generated on our own computer: pictures with Z-Image Turbo, short clips with Wan 2.2. Claude Code wrote the prompts and chose the results." },
   { part: "Design review", student: null, ai: "AI role-play (not real judges): Haiku agents acted as five reviewers." },
 ];
 
@@ -188,10 +189,12 @@ export default function HowWeBuiltItPage() {
 
       <h2 id="hero">Where the home page hero came from</h2>
       <p>
-        The home page now opens with a neural network made of paper: a leaf goes in, signals pass from layer to layer, and one of
-        three answers lights up. We built it in Blender, the free 3D program, and rendered it on our own computer. The film further down
+        The home page now opens with a prompt you finish one piece at a time. The network under it is laid out by the browser, with
+        glass balls rendered in Blender, and the room behind it is a picture made with an AI image model on our own computer; the scores on the cards are examples we wrote, and the verdict comes from the same rules as the prompt check. The
+        version before it was a paper network that sorts a leaf, which now sits beside the image trainer. We built that one in Blender,
+        the free 3D program, and rendered it on our own computer. The film further down
         the page, which shows how a chatbot finds its next word, was made the same way: 240 pictures that the page draws one by one as you
-        scroll. The version before that opened with the prompt check, which now has its own section, over a canvas that drew the twelve
+        scroll. An earlier version opened with the prompt check, which now has its own section, over a canvas that drew the twelve
         lessons as a network. An earlier version showed Pip and the first question of lesson 1. Before that (until December 9, 2026) it was an animated particle field, the React Bits Particles background by
         David Haz, licensed MIT with the Commons Clause, drawn in raw WebGL2; it now lives only in the design lab. Before it, the hero was a NASA photograph of the
         Milky Way taken from the International Space Station; that photo is no longer on the home page and stays in the repo

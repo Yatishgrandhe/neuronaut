@@ -1,0 +1,64 @@
+/* The home page's trainer section: a small network of glass and copper with leaves from our own photo, and
+   the cards to show it underneath (components/home-v6/paper-net.tsx). */
+.pn-sec { position: relative; overflow: clip; padding-block: var(--sp-2xl); border-top: 1px solid var(--v6-line-dark); background: var(--v6-dark); color: var(--v6-on-dark); text-align: center; }
+.v6 .pn-sec :focus-visible { outline-color: var(--v6-accent-on-dark); }
+.pn-head, .pn-foot { display: grid; justify-items: center; gap: var(--v6-s16); }
+.v6 .pn-head h2 { max-width: 14em; font: 500 clamp(2rem, 1.2rem + 3.2vw, 4.5rem)/1.04 var(--v6-serif); letter-spacing: -0.025em; color: #fff; text-wrap: balance; }
+.v6 .pn-lead { max-width: 30em; font-size: var(--v6-body); line-height: 1.5; color: var(--v6-on-dark-2); text-wrap: pretty; }
+.pn { margin-top: var(--v6-s32); }
+
+.pn-board { position: relative; width: calc(100% - 2 * var(--v6-s16)); max-width: 1180px; margin: 0 auto var(--v6-s24); aspect-ratio: 1000 / 900; container-type: inline-size; }
+@media (min-width: 640px) { .pn-board { aspect-ratio: 1000 / 560; } }
+.pn-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pn-wires path { fill: none; stroke: #6d4a3a; stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke 260ms ease-out, stroke-width 260ms ease-out; }
+.pn-wires path[data-on] { stroke: #ff9d63; stroke-width: 2.5; }
+/* Frosted glass, one warm lamp. The rendered ball goes over the drawn one. */
+.pn-ball { position: absolute; width: clamp(24px, 6cqw, 68px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; }
+.pn-ball::before, .pn-ball::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.pn-ball::before { background: url("/hero/ball.webp") center / contain no-repeat, radial-gradient(circle at 34% 30%, #eef3fb 0 4%, #9fb0cc 20%, #48557a 62%, #2a3356 100%); box-shadow: 0 10px 18px -6px rgb(0 0 0 / 0.6); }
+.pn-ball::after { background: url("/hero/ball-lit.webp") center / contain no-repeat, radial-gradient(circle at 40% 36%, #fff6e6 0 8%, #ffc27d 34%, #ee6a2a 72%, #a8400f 100%); box-shadow: 0 0 34px 6px rgb(255 122 48 / 0.45); opacity: 0; transition: opacity 260ms ease-out; }
+.pn-ball[data-on]::after { opacity: 1; }
+
+/* A square cut from the 1920 by 1080 photo: x, y and side of the cut, in its pixels. */
+.pn-leaf { --x: 330; --y: 350; --s: 345; display: block; aspect-ratio: 1; border-radius: 10px; background: url("/scenes/leaves-1280.webp") no-repeat; background-size: calc(192000% / var(--s)) auto; background-position: calc(var(--x) * 100% / (1920 - var(--s))) calc(var(--y) * 100% / (1080 - var(--s))); }
+.pn-leaf--pine { --x: 362; --y: 32; --s: 320; }
+.pn-leaf--oval { --x: 1090; --y: 668; --s: 360; }
+/* The star is not a leaf: a paper one on a bare bit of the same slate. */
+.pn-leaf--star { --x: 610; --y: 610; --s: 90; position: relative; }
+.pn-leaf--star::after { content: ""; position: absolute; inset: 14%; background: #e9b45c; clip-path: polygon(50% 0, 62% 35%, 98% 36%, 69% 58%, 80% 93%, 50% 72%, 20% 93%, 31% 58%, 2% 36%, 38% 35%); }
+
+.pn-in, .pn-ans { position: absolute; translate: -50% -50%; }
+.pn-in { width: 18%; padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 16px 30px -10px rgb(0 0 0 / 0.65); }
+.pn-ans { width: 13%; display: grid; gap: 4px; padding: 4px 4px 6px; border: 2px solid transparent; border-radius: 14px; background: #1f2547; transition: border-color 260ms ease-out, background-color 260ms ease-out, scale 320ms var(--v6-ease); }
+.pn-name { font: 600 var(--v6-small)/1.2 var(--v6-sans); color: #fff; }
+.pn-ans[data-on] { border-color: var(--v6-pip); background: #fff; scale: 1.06; }
+.pn-ans[data-on] .pn-name { color: var(--v6-ink); }
+
+@media (max-width: 639px) { .pn-ans { width: 18%; padding: 3px 3px 4px; } .pn-in { width: 22%; } }
+
+/* The cards to show it: one sheet of paper. */
+.pn-try { display: grid; gap: var(--v6-s12); width: calc(100% - 2 * var(--v6-s16)); max-width: 620px; margin-inline: auto; padding: 16px; border-radius: 14px; background: #fff; color: var(--v6-ink); }
+.v6 .pn-ask { font: 600 var(--v6-body)/1.35 var(--v6-sans); }
+.v6 .pn-says { min-height: 2.8em; font: 400 var(--v6-small)/1.4 var(--v6-sans); color: var(--v6-muted); text-wrap: balance; }
+.pn-cards { display: grid; grid-template-columns: repeat(4, 1fr) 44px; gap: 6px; }
+.v6 .pn-cards button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 64px; padding: 6px 4px; border: 1px solid var(--v6-line-solid); border-radius: 10px; background: #fff; color: var(--v6-ink); font: 500 var(--v6-small)/1.2 var(--v6-sans); cursor: pointer; transition: background-color 150ms ease-out, transform 120ms ease-out; -webkit-tap-highlight-color: transparent; }
+.pn-cards .pn-leaf { width: min(100%, 72px); }
+.pn-cards svg { width: 26px; height: 26px; fill: currentColor; }
+.v6 .pn-cards button[aria-pressed="true"] { background: var(--v6-dark); border-color: var(--v6-dark); color: #fff; }
+.v6 .pn-cards .pn-stop { border-color: transparent; padding: 0; }
+.v6 .pn-sec .pn-try :focus-visible { outline-color: var(--v6-accent); }
+@media (hover: hover) and (pointer: fine) { .v6 .pn-cards button:not([aria-pressed="true"]):hover { background: var(--v6-sand); } }
+@media (prefers-reduced-motion: no-preference) {
+  .v6 .pn-cards button:active { transform: scale(0.96); }
+  .pn-in .pn-leaf { animation: pn-in 360ms var(--v6-ease) both; }
+}
+@media (prefers-reduced-motion: reduce) { .pn-sec * { transition: none !important; } }
+@keyframes pn-in { from { opacity: 0; transform: translateX(-16px) rotate(-6deg); } }
+@media (scripting: none) { .pn-try { display: none; } }
+
+.pn-foot { margin-top: var(--v6-s32); }
+.v6 .pn-own { font-size: var(--v6-body); color: #fff; font-weight: 500; }
+.v6 .pn-more { color: var(--v6-on-dark-2); }
+.v6 .pn-more a { color: #fff; }
+.v6 .pn-foot .ai-cred { color: var(--v6-on-dark-muted); }
+.v6 .pn-foot .ai-cred a { color: inherit; }

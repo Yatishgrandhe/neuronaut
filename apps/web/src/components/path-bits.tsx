@@ -25,7 +25,7 @@ export function StateDot({ state }: { state: LessonState }) {
 
 /** The honest label on every large lesson picture (DESIGN.md v8). */
 export function ArtCredit() {
-  return <p className="art-credit">3D paper model, built in Blender with AI help</p>;
+  return <p className="art-credit">3D model, built in Blender with AI help</p>;
 }
 
 /** The two lessons that /train puts into practice: learning from data, and bias in the data. */

@@ -3,30 +3,20 @@
 
 /* ---------- Consent ---------- */
 .tutor-consent.pip-consent { min-height: 0; padding: 0 max(var(--pad), env(safe-area-inset-right)) 72px max(var(--pad), env(safe-area-inset-left)); gap: 0; }
-.pip-consent .page-head { width: 100%; margin-bottom: 20px; padding-block: var(--sp-m) var(--sp-m); }
-.pip-consent .page-head h1 { font-size: var(--v6-h1); }
-.pip-consent .page-head .lede { margin-top: 12px; max-width: 34em; font-size: var(--v6-body); line-height: 1.45; }
-.pip-consent-art { display: none; }
+.pip-consent-lede { max-width: 34em; margin: 20px 0 12px; font-size: var(--v6-body); line-height: 1.5; }
+.pip-consent > .consent-list, .pip-consent > .btn, .pip-consent > .consent-note { justify-self: start; }
+.scene-head.ask-head[data-size] { --sh-h: clamp(230px, 32svh, 330px); }
 .pip-consent .consent-list { margin: 0; padding-block: 4px 24px; border: 0; max-width: 42em; }
 .pip-consent .consent-note { margin-top: 8px; }
 .pip-consent .consent-note a, .pip-aside a, .pip-meta a, .pip-text a, .pip-quiz-note a { display: inline-block; padding-block: 2px; }
-@media (min-width: 860px) {
-  .pip-consent .page-head { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 26vw, 460px); gap: var(--sp-xl); align-items: center; }
-  .pip-consent-art { display: grid; gap: 8px; margin: 0; }
-  .pip-consent-art .lesson-art, .pip-aside-art .lesson-art { border-radius: 14px; overflow: hidden; }
-}
 @media (min-width: 1280px) {
   .pip-consent .consent-list { max-width: none; width: 100%; display: block; columns: 2; column-gap: var(--sp-2xl); }
   .pip-consent .consent-list li { break-inside: avoid; margin-bottom: 12px; max-width: 36em; }
 }
-/* A phone on its side: the picture would push the button off the screen. */
-@media (max-height: 500px) {
-  .pip-consent .page-head { grid-template-columns: minmax(0, 1fr); padding-block: 16px 16px; margin-bottom: 12px; }
-  .pip-consent-art { display: none; }
-}
-:is(.pip-consent-art, .pip-aside-art) .lesson-art { display: block; aspect-ratio: 3 / 2; background: var(--v6-dark); }
-:is(.pip-consent-art, .pip-aside-art) .lesson-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.pip-consent-art figcaption, .pip-aside-art figcaption { font-size: var(--v6-small); line-height: 1.4; color: var(--v6-muted); }
+.pip-aside-art .lesson-art { display: block; aspect-ratio: 3 / 2; background: var(--v6-dark); }
+.pip-aside-art .lesson-art { border-radius: 14px; overflow: hidden; }
+.pip-aside-art .lesson-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pip-aside-art figcaption { font-size: var(--v6-small); line-height: 1.4; color: var(--v6-muted); }
 
 /* ---------- Layout ---------- */
 .pip-chat { color: var(--v6-ink); font: 400 var(--v6-body)/1.6 var(--v6-sans); }
@@ -34,6 +24,7 @@
   display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); width: min(760px, 100% - 32px); margin-inline: auto;
   min-height: calc(100dvh - var(--nav-h));
 }
+.ask-head + .pip-chat-page { min-height: calc(100dvh - clamp(230px, 32svh, 330px)); }
 .pip-aside { display: none; }
 @media (min-width: 1200px) and (min-height: 501px) {
   .pip-chat-page { grid-template-columns: minmax(0, 780px) minmax(300px, 1fr); column-gap: var(--sp-2xl); width: min(var(--site-w), 100% - 2 * var(--pad)); }

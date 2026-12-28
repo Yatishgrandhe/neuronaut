@@ -19,10 +19,10 @@ export function HeroLead() {
           Welcome back. You&rsquo;re on {at.n}, {at.title} ({at.minutes} minutes).
         </>
       ) : started ? (
-        <>Welcome back. You&rsquo;ve finished all {countWord(allLessons.length)} lessons. Review keeps them fresh.</>
+        <>Welcome back. You&rsquo;ve finished all {countWord(allLessons.length)} lessons. </>
       ) : (
         <>
-          {Count} free lessons for high schoolers, {lessonMinutesPhrase} each. No account, and your progress stays in this browser.
+          {Count} free lessons, {lessonMinutesPhrase} each. No account needed.
         </>
       )}
     </p>

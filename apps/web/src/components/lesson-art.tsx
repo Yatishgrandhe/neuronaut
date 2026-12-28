@@ -2,7 +2,7 @@ import { ART_WIDTHS, art, type ArtKey } from "@neuronaut/core";
 import { LoopVideo } from "./loop-video";
 
 /**
- * A lesson's cut-paper picture (DESIGN.md v8). Always 3:2; the box is reserved before it loads. With
+ * A lesson's 3D picture (DESIGN.md v10). Always 3:2; the box is reserved before it loads. With
  * `loop`, the same scene also moves once it is on screen: for large pictures only, one or two a page.
  */
 export function LessonArt({

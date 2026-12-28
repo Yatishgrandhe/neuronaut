@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { GOALS, useDailyGoal } from "../daily-goal";
-import { hasArt, type ArtKey } from "@neuronaut/core";
+import { hasArt } from "@neuronaut/core";
 import { lessonIndex, units } from "../home-sky/content";
+import { Scene } from "../scene";
+import { AiLine } from "../scene-head";
 import { LessonArt } from "../lesson-art";
-import { ArtCredit } from "../path-bits";
 import { Pip, type PipPose } from "../Pip";
 import { TileIcon } from "./icons";
 import { GOAL_OPTIONS, buildPlan, days, goalLabel, pace } from "./plan";
@@ -203,7 +204,7 @@ function Flow({
 
   return (
     <form className="ob-first ob-flow" onSubmit={onSubmit} onKeyDown={onKeyDown} noValidate>
-      <Stage step={step} />
+      <Stage />
       <div className="ob-wrap ob-top">
         <div className="ob-prog-row" aria-hidden="true">
           <span className="ob-prog-step">{stepText}</span>
@@ -273,24 +274,20 @@ function Flow({
 
 /* ------------------------------------------------------------------ */
 
-const STEP_ART: ArtKey[] = ["t4-ai-as-tutor", "t2-iterate"];
-
 /**
- * Wide screens only: a midnight panel beside the questions, with a lesson's picture and the three
- * units. The unit your goal leans on lights up as you choose. The same facts are in the steps
- * themselves, so nothing is missing on a phone.
+ * The hallway, beside the questions on a wide screen (a strip above them on a phone), with the three
+ * units under it. The unit your goal leans on lights up as you choose. The same facts are in the
+ * steps themselves, so nothing is missing where the list is not shown.
  */
-function Stage({ step }: { step: number }) {
+function Stage() {
   const { state } = useOnboarding();
   const plan = buildPlan(state);
   const focus = plan && plan.goal !== "curious" ? plan.focus.id : null;
-  const marked = plan?.tagged[0];
-  const art = STEP_ART[step] ?? (marked && hasArt(marked) ? marked : "f1-what-is-ai");
   return (
     <aside className="ob-stage" aria-label="The course">
       <div className="ob-stage-art">
-        <LessonArt name={art} sizes="(max-width: 1023px) 1px, 42vw" decorative />
-        <ArtCredit />
+        <Scene name="hallway" priority sizes="(max-width: 1023px) 100vw, 42vw" travel={0.4} />
+        <AiLine />
       </div>
       <ol className="ob-stage-units">
         {units.map((u) => (
@@ -401,7 +398,7 @@ function AllSet({ first, onRedo }: { first: FirstLesson; onRedo: () => void }) {
 
   return (
     <section className="ob-set" aria-labelledby="ob-set-h">
-      <Stage step={PATH_STEP} />
+      <Stage />
       <div className="ob-wrap ob-body">
         <div className="ob-head">
           <h1 id="ob-set-h" className="ob-h">

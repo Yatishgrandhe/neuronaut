@@ -1,7 +1,8 @@
 "use client";
 
+import NumberFlow from "@number-flow/react";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { checkLine, isLessonUnlocked, LINE_LABEL, nextLesson, type LineCheck, type ProgressState } from "@neuronaut/core";
 import { lessonIndex } from "../home-sky/content";
 import { buildPlan } from "../onboarding/plan";
@@ -106,6 +107,7 @@ export function PromptCheck() {
         <section className="lc-card" aria-label="Result" data-verdict={result.verdict}>
           <div className="lc-verdict">
             <div aria-live={picked ? "polite" : "off"} aria-atomic="true">
+              <div key={shown} className="lc-swap" data-swapped={picked !== null ? "" : undefined}>
               {/* One status line. Until the visitor checks something of their own, the card says plainly that this is an example. */}
               <p className="lc-status" data-verdict={result.verdict}>
                 <span className="lc-dot" aria-hidden="true" />
@@ -116,16 +118,21 @@ export function PromptCheck() {
                 <span className="visually-hidden">{picked === null ? "The example request: " : "You asked: "}</span>&ldquo;{shown}&rdquo;
               </p>
               <p className="lc-why">{result.why}</p>
+              </div>
             </div>
             <div className="lc-scale" role="img" aria-label={`Your thinking ${result.you} percent, AI doing the work ${ai} percent. A rule of thumb.`}>
               <span className="lc-end" aria-hidden="true">
-                Your thinking <b className="num">{result.you}%</b>
+                Your thinking <b className="num">
+                  <NumberFlow value={result.you} suffix="%" />
+                </b>
               </span>
               <span className="lc-end" aria-hidden="true">
-                AI&rsquo;s work <b className="num">{ai}%</b>
+                AI&rsquo;s work <b className="num">
+                  <NumberFlow value={ai} suffix="%" />
+                </b>
               </span>
-              <div className="lc-track" aria-hidden="true">
-                <span className="lc-you" style={{ width: `${result.you}%` }} />
+              <div className="lc-track" aria-hidden="true" style={{ "--you": `${result.you}%` } as CSSProperties}>
+                <span className="lc-you" />
                 <span className="lc-ai" />
               </div>
             </div>

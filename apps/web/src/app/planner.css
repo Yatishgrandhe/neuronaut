@@ -7,6 +7,7 @@
 .pl-day[data-today] .pl-name { color: var(--v6-orange-text); }
 .pl-day[data-today] .pl-name .num { color: inherit; }
 .pl-slips { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: var(--v6-body); line-height: 1.5; }
+.pl-slips li { position: relative; padding: 6px 10px; border-radius: 10px; background: var(--v6-sand); }
 .pl-slips .num { font-weight: 600; }
 .pl-none { color: var(--v6-muted); font-size: var(--v6-small); line-height: 1.6; }
 @media (min-width: 900px) {

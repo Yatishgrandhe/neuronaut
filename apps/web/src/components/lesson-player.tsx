@@ -1,6 +1,8 @@
 "use client";
 
+import NumberFlow from "@number-flow/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   completeLesson,
@@ -8,6 +10,7 @@ import {
   dueReviewKeys,
   getLesson,
   getModule,
+  modules,
   hasArt,
   isLessonUnlocked,
   levelProgress,
@@ -23,6 +26,8 @@ import { Mark } from "./notebook";
 import { ArtCredit, TrainExtra, TRAIN_LESSONS } from "./path-bits";
 import { PipDrawer } from "./pip-drawer";
 import { useProgress } from "./progress";
+import { Scene } from "./scene";
+import { AiLine, UNIT_SCENES } from "./scene-head";
 import { exercisePrompt } from "./exercise";
 import { Runner, type RunMeta, type RunResult } from "./runner";
 
@@ -51,11 +56,35 @@ function CardBody({ body }: { body: string }) {
   );
 }
 
+/** Counts from zero once, when the finish screen appears. */
+function CountUp({ to, prefix }: { to: number; prefix?: string }) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    const t = setTimeout(() => setValue(to), 250);
+    return () => clearTimeout(t);
+  }, [to]);
+  return <NumberFlow value={value} prefix={prefix} />;
+}
+
+/** A few flat paper pieces that fall once (motion.css; not drawn under reduced motion). */
+function Confetti() {
+  return (
+    <span className="confetti" aria-hidden="true">
+      {Array.from({ length: 18 }, (_, i) => (
+        <i key={i} style={{ "--x": `${4 + ((i * 37) % 92)}%`, "--d": `${(i % 6) * 70}ms`, "--dx": `${((i * 53) % 90) - 45}px`, "--r": `${((i * 97) % 540) - 270}deg` } as React.CSSProperties} />
+      ))}
+    </span>
+  );
+}
+
 export function LessonPlayer({ lessonId }: { lessonId: string }) {
   const lesson = getLesson(lessonId)!;
   const mod = getModule(lesson.moduleId)!;
   const { state, setState, ready } = useProgress();
   const [phase, setPhase] = useState<Phase>("run");
+  const router = useRouter();
+  /** The finish screen's way on: the camera goes into the picture, then the next page opens. */
+  const [leaving, setLeaving] = useState(false);
   const [outcome, setOutcome] = useState<{ events: ProgressEvent[]; accuracy: number; meta: RunMeta; missed: string[]; next?: { id: string; title: string } } | null>(null);
 
   const n = lessonIndex[lesson.id]?.n ?? "";
@@ -164,7 +193,11 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
 
   return (
     <div className="fin">
-      <div className="fin-band">
+      <Confetti />
+      <div className="fin-band fin-scene" data-leaving={leaving || undefined}>
+        <div className="fin-pic">
+          <Scene name={UNIT_SCENES[modules.indexOf(mod) % UNIT_SCENES.length]} priority travel={0.5} />
+        </div>
         <div className="fin-copy">
           <h1 ref={doneH} tabIndex={-1}>
             Lesson {n} complete
@@ -177,7 +210,9 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
             </div>
             <div>
               <dt>XP earned</dt>
-              <dd className="num">+{xp}</dd>
+              <dd className="num">
+                <CountUp to={xp} prefix="+" />
+              </dd>
             </div>
             <div>
               <dt>Time</dt>
@@ -190,17 +225,23 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
               </div>
             ) : null}
           </dl>
-          <Link className="btn btn-primary btn-lg fin-cta" href={primary.href}>
+          <Link
+            className="btn btn-primary btn-lg fin-cta"
+            href={primary.href}
+            onClick={(e) => {
+              // A new tab, or less motion: an ordinary link.
+              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+              e.preventDefault();
+              if (leaving) return;
+              setLeaving(true);
+              setTimeout(() => router.push(primary.href), 620);
+            }}
+          >
             {primary.label}
           </Link>
           <p className="fin-note">{primary.note}</p>
+          <AiLine />
         </div>
-        {art ? (
-          <div className="fin-art">
-            <LessonArt name={art} sizes="(max-width: 767px) 60vw, 50vw" priority loop />
-            <ArtCredit />
-          </div>
-        ) : null}
       </div>
 
       <div className="fin-body">

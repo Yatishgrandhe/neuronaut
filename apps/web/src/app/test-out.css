@@ -1,12 +1,5 @@
 /* /test-out/[moduleId] (v7): the unit's picture in the band, the rules, and the lessons it covers. */
-.to-page.wrap { width: 100%; padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); padding-bottom: 72px; }
-.to-page > .study-head { padding-block: var(--sp-m) var(--sp-l); margin-bottom: var(--sp-m); }
-.to-page > .study-head h1 { font-size: var(--v6-h1); }
-.to-page > .study-head .lede { max-width: 32em; font-size: var(--v6-body); line-height: 1.5; }
-.to-head-copy { display: grid; gap: 8px; }
-.to-art { display: none; }
-.to-art .lesson-art { border-radius: 16px; }
-.to-art .art-credit { margin-top: 8px; text-align: right; }
+.to-page.wrap { width: 100%; padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right)); padding-bottom: 72px; padding-top: var(--sp-m); }
 .to-body { display: grid; gap: 32px var(--sp-2xl); }
 .to-rules { margin: 0; }
 .to-rules > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--v6-line); }
@@ -21,8 +14,6 @@
 .to-opens li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; align-items: center; padding: 8px 0; }
 .to-thumb .lesson-art { border-radius: 8px; }
 @media (min-width: 768px) {
-  .to-page > .study-head:has(.to-art) { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: var(--sp-xl); }
-  .to-art { display: block; }
   .to-body { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .to-opens li { grid-template-columns: 112px minmax(0, 1fr); }
 }

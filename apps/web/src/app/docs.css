@@ -95,23 +95,8 @@
 @media (min-width: 900px) { .doc7 .log-day li { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 40px; } }
 
 /* ----- About ----- */
-.ab .about-hero { padding-top: var(--sp-l); padding-bottom: var(--sp-l); margin-bottom: 0; gap: 24px var(--sp-2xl); }
-.ab .about-hero h1 { font-size: var(--v6-h1); }
-.ab .about-hero .lede { margin-top: 12px; font-size: var(--v6-body); }
-.ab-photo { margin: 0; }
-.ab-photo img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 16px; }
-.ab-photo figcaption { margin-top: 8px; font-size: var(--v6-small); line-height: 1.5; }
 /* Stacked, the band stops under the words and the photo sits below it: these two layers are placed in
    the header grid's first row, so "bottom" means the end of the text. */
-@media (max-width: 1023px) {
-  .ab .about-hero { grid-template-rows: auto auto; padding-bottom: 0; gap: 0; }
-  .ab .about-hero > div { padding-bottom: 24px; }
-  .ab .about-hero::before, .ab .about-hero::after { grid-row: 1 / 2; }
-  .ab .about-hero::before { top: calc(-1px - var(--sp-l)); }
-  .ab .ab-photo { padding-top: 24px; max-width: 720px; }
-  .ab .about-hero figcaption { color: var(--v6-muted); }
-  .ab .about-hero figcaption a:not(.btn) { color: var(--v6-ink); text-decoration-color: rgb(20 23 28 / 0.4); }
-}
 .ab-sec { display: grid; gap: 16px var(--sp-2xl); padding-top: var(--sp-xl); }
 .ab-sec > h2 { font-size: var(--v6-h2); line-height: 1.12; }
 .ab-sec > * { min-width: 0; }
@@ -142,7 +127,6 @@
 @media (min-width: 600px) { .ab-credits { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ab-src, .ab-brand { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) {
   .ab-sec { grid-template-columns: 17rem minmax(0, 1fr); }
-  .ab .about-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); }
   .ab-credits, .ab-src { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ab-all { grid-column: 2; }
 }

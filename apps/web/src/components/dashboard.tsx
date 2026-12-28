@@ -1,5 +1,6 @@
 "use client";
 
+import NumberFlow from "@number-flow/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import {
@@ -31,6 +32,7 @@ import { goalLabel } from "./onboarding/plan";
 import { useOnboarding } from "./onboarding/store";
 import { useProgress } from "./progress";
 import { StudyArt } from "./study-art";
+import { SceneHead } from "./scene-head";
 import "../app/study.css";
 import "../app/progress.css";
 
@@ -92,43 +94,57 @@ export function Dashboard() {
     setMsg("Backup downloaded. Import it on another device to carry your progress over.");
   };
 
-  return (
-    <div className="wrap dash study-wrap">
-      <header className="page-head band-row">
-        <div>
-          <h1>My progress</h1>
-          <p className="lede">
-            {demo.on
-              ? "This is sample progress, not yours: six days of lessons run through the real engine."
-              : lessonsDone === 0
-                ? "Finish your first lesson to start your streak and earn your first badge."
-                : `${lessonsDone} of ${totalLessons} lessons complete.`}
-          </p>
-        </div>
-        {demo.on ? (
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => {
-              demo.disable();
-              setMsg(null);
-            }}
-          >
-            Restore my progress
-          </button>
-        ) : null}
-      </header>
+  const next = rec ? nextStep(rec, lessonsDone === 0 && needsSetup, state) : null;
 
+  return (
+    <>
+      <SceneHead
+        name="library"
+        clip="library"
+        size="compact"
+        title="My progress"
+        line={
+          demo.on
+            ? "This is sample progress, not yours: six days of lessons run through the real engine."
+            : lessonsDone === 0
+              ? "Finish your first lesson to start your streak and earn your first badge."
+              : `${lessonsDone} of ${totalLessons} lessons complete.`
+        }
+        action={
+          <>
+            {next ? (
+              <Link className="btn btn-primary btn-lg" href={next.href}>
+                {next.cta}
+              </Link>
+            ) : null}
+            {demo.on ? (
+              <button
+                type="button"
+                className="btn btn-ghost btn-lg"
+                onClick={() => {
+                  demo.disable();
+                  setMsg(null);
+                }}
+              >
+                Restore my progress
+              </button>
+            ) : null}
+          </>
+        }
+      />
+      <div className="wrap dash study-wrap">
       <div className="pg-top">
         {/* Progress loads after hydration: the block keeps its height while it does. */}
-        <div className="pg-lead">{rec ? <NextUp rec={rec} setup={lessonsDone === 0 && needsSetup} state={state} /> : null}</div>
+        <div className="pg-lead">{next ? <NextUp next={next} /> : null}</div>
 
         <section className="pg-sum" aria-label="Summary">
           <dl className="pg-stats">
             <div>
               <dt>Level</dt>
               <dd>
-                <span className="pg-big">{lp.level}</span>
+                <span className="pg-big">
+                  <NumberFlow value={lp.level} />
+                </span>
                 <span className="pg-meter" aria-hidden="true">
                   <span style={{ width: `${(lp.into / lp.span) * 100}%` }} />
                 </span>
@@ -140,14 +156,18 @@ export function Dashboard() {
             <div>
               <dt>Day streak</dt>
               <dd>
-                <span className="pg-big">{streak}</span>
+                <span className="pg-big">
+                  <NumberFlow value={streak} />
+                </span>
                 <span className="pg-sub num">Best: {state.streak.longest}</span>
               </dd>
             </div>
             <div>
               <dt>Total XP</dt>
               <dd>
-                <span className="pg-big">{state.xp.toLocaleString()}</span>
+                <span className="pg-big">
+                  <NumberFlow value={state.xp} />
+                </span>
                 <span className="pg-sub num">{week} this week</span>
               </dd>
             </div>
@@ -355,7 +375,8 @@ export function Dashboard() {
           </button>
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -394,7 +415,8 @@ function Glance({ skills }: { skills: Skill[] }) {
   );
 }
 
-function NextUp({ rec, setup, state }: { rec: ReturnType<typeof recommendNext>; setup: boolean; state: ProgressState }) {
+/** What to do next: the header's button and the block under it say the same thing. */
+function nextStep(rec: ReturnType<typeof recommendNext>, setup: boolean, state: ProgressState) {
   const lessonArt = (id: string): ArtKey => (hasArt(id) ? id : "practice");
   const body: { title: string; why: string; href: string; cta: string; art: ArtKey } =
     rec.kind === "review"
@@ -430,16 +452,17 @@ function NextUp({ rec, setup, state }: { rec: ReturnType<typeof recommendNext>; 
               cta: "Browse lessons",
               art: "practice",
             };
+  return body;
+}
+
+function NextUp({ next: body }: { next: ReturnType<typeof nextStep> }) {
   return (
     <section className="pg-next" aria-labelledby="next-h">
       <div>
         <h2 id="next-h">
-          <span>Next:</span> {body.title}
+          <span>Next:</span> <Link href={body.href}>{body.title}</Link>
         </h2>
         <p>{body.why}</p>
-        <Link className="btn btn-primary btn-lg" href={body.href}>
-          {body.cta}
-        </Link>
       </div>
       <StudyArt name={body.art} sizes="(min-width: 1024px) 360px, 45vw" />
     </section>
