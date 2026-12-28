@@ -46,3 +46,26 @@ Every prompt ends with the shared style line in `shots.json`.
 **library_a** (seed 25): A dark library aisle at night between tall wooden bookshelves. At the end of the aisle a small brass lamp lights a single open book on a wooden stand. The camera glides slowly and steadily forward down the empty aisle toward the book.
 
 **stairs_a** (seed 26): Wide old stone steps at night lead up to a tall open wooden double door, warm orange light pouring out of the doorway onto the steps. The camera rises and moves slowly and steadily up the empty steps toward the open door.
+
+## Second pass (2026-12-28)
+
+**Loops.** The first four moving-camera clips showed a double image for 0.8 s where the end was dissolved into the
+start. `finish.py` now plays such a take forward, eases it to a stop and plays it back (`--loop pingpong`), so no two
+frames are mixed. `--loop fade` is kept for a locked-off camera where only rain or steam differs.
+
+**Run.** `scripts/clips/wanq.sh <ids>` renders raw shots, then `python3 scripts/clips/finish.py <name> <id> [--loop fade]`.
+
+**New shots** (same style line; seeds: `a` 201 to 203, `b` 331 to 333): `classroom_a/b`, `hallway_a/b`, `desk_a/b`.
+Their prompts are in `shots.json`.
+
+| File | Shot | Seed | Loop |
+| --- | --- | --- | --- |
+| clip-neurons | neurons_c | 41 | ping-pong |
+| clip-library | library_a | 25 | ping-pong |
+| clip-pencil | pencil_a | 24 | ping-pong |
+| clip-stairs | stairs_a | 26 | ping-pong |
+| clip-classroom | classroom_a | 201 | ping-pong |
+| clip-hallway | hallway_a | 202 | ping-pong, `--gamma 0.82` |
+| clip-desk | desk_a | 203 | `--loop fade --fade 1.5` (desk_b was rejected: the lamp looked doubled) |
+
+This table replaces the loop notes for these files under "Clips used"; rain and cards are unchanged.

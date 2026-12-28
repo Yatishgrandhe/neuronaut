@@ -138,7 +138,7 @@ export default function AboutPage() {
           <li>
             <LessonArt name="f3-how-llms-work" sizes="(min-width: 768px) 260px, 100vw" />
             <div>
-              <h3>The paper models</h3>
+              <h3>The lesson models</h3>
               <p>
                 Every lesson picture is a small 3D scene we built and rendered in Blender on our own computer. The code that describes each
                 scene was written with Claude Code, an AI assistant. Details are on{" "}

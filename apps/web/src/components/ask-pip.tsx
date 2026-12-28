@@ -18,7 +18,7 @@ function subscribeUrl(onChange: () => void) {
 const useSearch = () => useSyncExternalStore(subscribeUrl, () => location.search, () => "");
 
 /** The band over both screens of the page; the chat or the consent text comes straight under it. */
-const head = <SceneHead name="desk" size="band" className="ask-head" title="Ask Pip" line="An AI tutor for the lessons. Pip explains; you do the work." />;
+const head = <SceneHead name="desk" clip="desk" size="band" className="ask-head" title="Ask Pip" line="An AI tutor for the lessons. Pip explains; you do the work." />;
 
 export function AskPip() {
   const params = new URLSearchParams(useSearch());
@@ -71,7 +71,7 @@ function Beside({ turns }: { turns: PipTurn[] }) {
     return (
       <figure className="pip-aside-art">
         <LessonArt name="ask" sizes="(min-width: 1800px) 480px, 340px" loop />
-        <figcaption>3D paper model, built in Blender with AI help</figcaption>
+        <figcaption>3D model, built in Blender with AI help</figcaption>
       </figure>
     );
   }
@@ -81,7 +81,7 @@ function Beside({ turns }: { turns: PipTurn[] }) {
       {hasArt(lessons[0].id) ? (
         <figure className="pip-aside-art">
           <LessonArt name={lessons[0].id} sizes="(min-width: 1800px) 480px, 340px" decorative />
-          <figcaption>3D paper model, built in Blender with AI help</figcaption>
+          <figcaption>3D model, built in Blender with AI help</figcaption>
         </figure>
       ) : null}
       <ul>

@@ -2,18 +2,21 @@
 
 Every lesson picture, the moving version of each one, the home page's loose hero pieces and the "What happens
 inside a chatbot" film are small models built and lit in Blender 5.3 and rendered on our own Mac with Cycles.
-The lesson pictures are cut paper. The film and the hero pieces are glazed ceramic, frosted glass, copper and
-dark oiled wood under one warm lamp.
+The lesson pictures, the film and the hero pieces are glazed ceramic, frosted glass, copper and dark oiled wood
+under one warm lamp.
 The models are Python code, written with Claude Code (AI). No image or video model made any of the pixels.
 
 | File | What it does |
 |---|---|
-| `paper.py` | The kit: card, strips, text, lights, the table, easing |
+| `paper.py` | Easing, outlines and the render settings (and the older paper kit) |
+| `studio.py` | The lesson pictures' kit: materials, shapes, the room and a drifting camera, on top of `film.py` |
 | `scenes.py` | One looping scene per lesson, plus review, practice and ask |
 | `film.py` | The scroll film: the table, the room, the materials and one camera (keyframes for wide and tall) |
 | `pieces.py`, `pieces.mjs` | The hero pieces in `public/hero`: three balls, two cards and a contact shadow |
 | `big.py` | The older paper hero loop |
 | `render.py` | Renders one scene; finished frames are skipped, so a stopped run carries on |
+| `look.py`, `post.py` | One frame of several scenes (look tests and stills); the halo, shade and vignette laid on after |
+| `artq.sh` | Renders, finishes and publishes the lesson pictures |
 | `all.sh` | Renders everything into `out/` (not in the repo), one job at a time |
 | `encode.mjs` | Turns the frames into the files in `public/art`, `public/hero` and `public/film` |
 
@@ -21,6 +24,18 @@ The models are Python code, written with Claude Code (AI). No image or video mod
 ./all.sh                  # about two hours on an M5 Max
 node encode.mjs           # or one part: stills, hero, film, loops
 ```
+
+The lesson pictures go through `artq.sh`, which queues behind the GPU lock and this Mac's shared memory gate:
+
+```bash
+./artq.sh stills && ./artq.sh publish stills   # 1440x960, 224 samples
+./artq.sh loops && ./artq.sh publish loops     # 120 frames each, 1080x720, 48 samples, 24 fps
+```
+
+Raw frames are in `out/art-raw`, finished ones in `out/art`, encoded files in `out/art-new`; `publish` copies to
+`public/art` only when all fifteen are there. After changing a model, delete its frames in `out/art-raw` first.
+`t = 0` is the still; the camera drifts and every motion returns to it, so each loop is seamless. Each loop file has
+a size budget in `encode.mjs`.
 
 The film is 240 frames wide (1600x900) and tall (800x1000), 56 samples, denoised: about 2 to 3 s a frame.
 Its five captions sit at fixed places in the take (`home-v6/film.tsx`), so keep those beats where they are.

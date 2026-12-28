@@ -84,6 +84,36 @@
    "id": "cards_d",
    "seed": 88,
    "prompt": "A neat stack of blank white paper index cards resting on a dark wooden desk, against a plain navy blue background. One single blank card drifts slowly down through the air, tilting gently, and lands flat on top of the stack. A warm orange light from the right side catches the falling card. Slow motion, the camera is still."
+  },
+  {
+   "id": "classroom_a",
+   "seed": 201,
+   "prompt": "An empty high school classroom at dusk, seen straight down the middle: rows of wooden school desks, each with one completely blank sheet of white paper, nobody in the room. A warm orange beam of late sunlight from a high window at the side lies across the desks and very slowly moves over the blank sheets. Dark blue evening outside. The camera is locked off and perfectly still."
+  },
+  {
+   "id": "classroom_b",
+   "seed": 331,
+   "prompt": "An empty high school classroom at dusk, seen straight down the middle: rows of wooden school desks, each with one completely blank sheet of white paper, nobody in the room. A warm orange beam of late sunlight from a high window at the side lies across the desks and very slowly moves over the blank sheets. Dark blue evening outside. The camera is locked off and perfectly still."
+  },
+  {
+   "id": "hallway_a",
+   "seed": 202,
+   "prompt": "A long empty school hallway at night lined with rows of closed dark navy blue metal lockers on both sides, polished floor with soft reflections. One single locker in the middle distance stands open and glows warm orange from inside. The camera drifts very slowly straight forward toward the open locker."
+  },
+  {
+   "id": "hallway_b",
+   "seed": 332,
+   "prompt": "A long empty school hallway at night lined with rows of closed dark navy blue metal lockers on both sides, polished floor with soft reflections. One single locker in the middle distance stands open and glows warm orange from inside. The camera drifts very slowly straight forward toward the open locker."
+  },
+  {
+   "id": "desk_a",
+   "seed": 203,
+   "prompt": "A wooden desk by a window at night, an empty chair, nobody in the room. An open laptop with a soft blank glowing screen, a ceramic mug of hot tea with thin white steam rising and curling from it, a small orange desk lamp. Rain runs down the dark window pane behind the desk, deep blue night outside. The camera is locked off on a tripod and perfectly still."
+  },
+  {
+   "id": "desk_b",
+   "seed": 333,
+   "prompt": "A wooden desk by a window at night, an empty chair, nobody in the room. An open laptop with a soft blank glowing screen, a ceramic mug of hot tea with thin white steam rising and curling from it, a small orange desk lamp. Rain runs down the dark window pane behind the desk, deep blue night outside. The camera is locked off on a tripod and perfectly still."
   }
  ]
 }

@@ -15,6 +15,9 @@ export const CLIPS = {
   cards: { alt: "Blank index cards falling slowly onto a stack on a dark wooden table.", focus: [46, 60] },
   pencil: { alt: "A pencil lying on a blank open notebook in lamp light.", focus: [40, 62] },
   library: { alt: "A walk down a dark library aisle towards an open book lit by a lamp.", focus: [50, 50] },
+  classroom: { alt: "Rows of empty wooden desks with blank paper on them, in low evening sun.", focus: [48, 60] },
+  hallway: { alt: "A dark school hallway lined with blue lockers, with a warm light at the far end.", focus: [50, 55] },
+  desk: { alt: "A desk by a rainy window at night: an open laptop, a steaming mug and a lit orange lamp.", focus: [60, 60] },
   stairs: { alt: "Wide stone steps leading up to an open, lit door at night.", focus: [50, 30] },
 } as const satisfies Record<string, { alt: string; focus: readonly [number, number] }>;
 

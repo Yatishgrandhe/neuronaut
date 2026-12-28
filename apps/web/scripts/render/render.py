@@ -29,6 +29,9 @@ for i in only:
     p = os.path.join(out, f"{i:04d}.png")
     if os.path.exists(p):
         continue
+    if time.time() > float(os.environ.get("DEADLINE", "inf")):
+        print("turn over", flush=True)
+        break
     if i % 10 == 0:
         wait_for_memory()
     update(i / n)

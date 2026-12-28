@@ -10,6 +10,7 @@ export default function NotFound() {
     <>
       <SceneHead
         name="hallway"
+        clip="hallway"
         title="This locker is empty"
         line="There&rsquo;s no page at this address. The link may be old or mistyped, and the course is just down the hall."
         action={

@@ -1055,7 +1055,9 @@ copy rules, accessibility rules and the centred one-screen hero with its next-wo
   or large; never small decoration, never two next to each other. The light in the picture is the orange accent.
 - **They have depth.** A depth map lets the camera move into a picture as the page scrolls and lean with the pointer.
 - **Glass and copper.** New 3D renders use frosted glass, copper and dark oiled wood under the same single warm lamp, to
-  sit beside the photos. They replace flat paper models and flat CSS shapes as they are redone.
+  sit beside the photos. All 15 lesson pictures and
+  loops use this look since 2026-12-28; only the trainer section's leaf network is still paper. Credit line: "3D model, built
+  in Blender with AI help".
 - **Travel.** Scenes hand over to each other: the camera arrives, stops while there is something to read, and moves on.
   Scrolling is never taken over; pinned stages use `position: sticky`.
 - **Scrolling holds up at any speed** (2026-12-28). One shared clock (`lib/scroll-clock.ts`) and time-based damping of about

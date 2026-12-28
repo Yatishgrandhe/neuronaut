@@ -22,6 +22,13 @@
 /* A moving scene stands to the right of the words and fades into the midnight behind them. */
 @media (min-width: 1024px) {
   .scene-head[data-scene="clip"].page-head .sh-line { max-width: 25em; }
+  /* Long titles take two lines, so no word ends on the bright part of the clip. */
+  .scene-head[data-scene="clip"].page-head h1 { max-width: 7.6em; }
+  .scene-head[data-scene="clip"] .sh-pic::after {
+    background:
+      radial-gradient(ellipse 80% 115% at 0% 100%, rgb(12 16 38 / 0.94) 20%, rgb(12 16 38 / 0.76) 56%, rgb(12 16 38 / 0) 96%),
+      linear-gradient(to bottom, rgb(12 16 38 / 0.72), rgb(12 16 38 / 0.66) 64px, rgb(12 16 38 / 0) 180px);
+  }
   .scene-head .sh-pic .clip { left: 36%; background: none; }
   .scene-head .sh-pic .clip :is(img, video) { -webkit-mask-image: linear-gradient(to right, transparent, #000 46%); mask-image: linear-gradient(to right, transparent, #000 46%); }
 }

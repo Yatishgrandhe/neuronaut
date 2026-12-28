@@ -253,7 +253,7 @@ export function SyllabusExplorer({ units }: { units: SyllabusUnit[] }) {
               <strong>What you&rsquo;ll read:</strong> {lesson.ideas.join("; ")}. Then <span className="num">{lesson.questions}</span> questions.
             </p>
             <p className="cx-cred">
-              3D paper model, built in Blender with AI help. <Link href="/sources#src-assets">How we made it</Link>
+              3D model, built in Blender with AI help. <Link href="/sources#src-assets">How we made it</Link>
             </p>
           </div>
         </div>
