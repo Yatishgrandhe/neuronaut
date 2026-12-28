@@ -218,7 +218,8 @@ export function mount(el: HTMLElement, { name, to, travel, pointer }: Options) {
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
 
-      c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); failed = true; end(); }, { once: true });
+      // Only a real loss counts: end() gives the context back itself, and this event then arrives late.
+      c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (canvas !== c) return; failed = true; end(); }, { once: true });
       width = el.clientWidth;
       height = el.clientHeight;
       // First frame is the still itself, pixel for pixel; the camera then eases to where the page is.
