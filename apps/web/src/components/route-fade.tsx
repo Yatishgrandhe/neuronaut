@@ -79,13 +79,18 @@ class Direction extends Component<{ path: string; children: ReactNode }> {
     if (!popped || !window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
     const out = root.getAttribute("data-travel") === "out";
     const page = [...document.querySelectorAll<HTMLElement>("#main > .route")].find((el) => el.getClientRects().length);
-    page?.animate(
+    // Safari's scroll anchoring reads the zoom below as content moving, and shifts the restored place.
+    root.style.overflowAnchor = "none";
+    const move = page?.animate(
       [
         { opacity: 0, transform: `scale(${out ? 1.08 : 0.93})`, transformOrigin: `50% ${middle()}` },
         { opacity: 1, transform: "none", transformOrigin: `50% ${middle()}` },
       ],
       { duration: 460, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
     );
+    const free = () => root.style.removeProperty("overflow-anchor");
+    if (move) move.finished.then(free, free);
+    else free();
   }
   render() {
     return this.props.children;
