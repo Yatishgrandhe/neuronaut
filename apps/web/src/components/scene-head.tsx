@@ -11,11 +11,11 @@ export const UNIT_SCENES = ["neurons", "desk", "classroom"] as const satisfies r
 /** The moving version, where a unit has one. */
 export const UNIT_CLIPS: readonly (ClipName | undefined)[] = ["neurons", "pencil", "classroom"];
 
-/** The honest label on every page with a scene photo (DESIGN.md v10). */
+/** Every page with a scene picture links to how it was made (DESIGN.md, "Picture credits"). */
 export function AiLine({ className = "" }: { className?: string }) {
   return (
     <p className={`ai-line ${className}`}>
-      <Link href="/sources#src-assets">Pictures made with AI on our own computer.</Link>
+      <Link href="/sources#src-assets">Picture credits</Link>
     </p>
   );
 }

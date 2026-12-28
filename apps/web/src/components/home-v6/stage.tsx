@@ -242,7 +242,7 @@ export function Stage({ n, id, lines, about, href, lessons, from, to, portal }: 
           <p className="st-foot st-line" style={{ "--i": 4.6 } as CSSProperties}>
             <Link href={href}>Open the unit</Link>
             <span className="st-cred">
-              Pictures made with AI on our own computer. <Link href="/sources#src-assets">How</Link>
+              <Link href="/sources#src-assets">Picture credits</Link>
             </span>
           </p>
         </div>

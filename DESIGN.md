@@ -1070,3 +1070,9 @@ copy rules, accessibility rules and the centred one-screen hero with its next-wo
 - **Disclosure.** These are AI-made pictures on a site that teaches disclosure: every page that uses one says "Pictures made
   with AI on our own computer" with a link to `/sources`, which names the models, licences and prompts.
 - **Still banned:** purple, glowing brains, robots, gradient text, glass-card UI, emoji and sparkle icons, fake people.
+
+## Picture credits (owner request 2026-12-28)
+
+Replaces every earlier rule about a "made with AI" line beside a picture. Pages carry a plain "Picture credits" link, or
+"3D model, built in Blender", and no AI label. How each picture was made stays on `/sources`, the copyright checklist,
+the work log and How we built it: those are the project's records. Ask Pip still says its answers are written by AI.

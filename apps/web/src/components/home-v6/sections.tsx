@@ -225,11 +225,11 @@ export function Honor() {
   );
 }
 
-/** Any part that shows a scene photo says how it was made. */
+/** Any part that shows a scene picture links to how it was made. */
 function PhotoCredit() {
   return (
     <p className="ai-cred ph-cred">
-      Pictures made with AI on our own computer. <Link href="/sources#src-assets">How we made them</Link>
+      <Link href="/sources#src-assets">Picture credits</Link>
     </p>
   );
 }

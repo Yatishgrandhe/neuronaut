@@ -29,7 +29,7 @@ export const ASSETS: Asset[] = [
     license: "Ours. Blender is free software (GNU GPL); what you make with it is yours",
     licenseUrl: "https://www.blender.org/about/license/",
     howUsed: "One picture for each of the 12 lessons, plus Review, Practice and Ask Pip, each with a five-second loop; the paper network in the home page's trainer section, which the visitor can show one of four cards; the film that plays as you scroll; and the glass balls of the network in the home page hero. The lesson models, the film and the hero pieces look like ceramic, frosted glass, copper and dark wood; the network in the trainer section looks like cut paper. They are computer graphics, not photographs of real objects. Each model is described in Python code written with Claude Code, an AI assistant, then rendered on our own Mac. No image or video model made any of these. The code is in apps/web/scripts/render.",
-    permission: "Original work, AI-assisted. A short note says so wherever a large one appears.",
+    permission: "Original work, AI-assisted. Disclosed here and in How we built it.",
   },
   {
     item: "The scene pictures: the evening rooms, desk, chip, library, scales and others behind page headings",
@@ -39,7 +39,7 @@ export const ASSETS: Asset[] = [
     license: "Model under Apache 2.0",
     licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0",
     howUsed: "Large pictures at the top of pages and between parts of the home page. They look like photographs but the places are not real, and no person appears in them. The prompt, seed and settings of each one are saved in the repo in apps/web/scripts/scenes. Their depth, which lets the camera move into them, was estimated with Depth Anything V2 Small (Apache 2.0).",
-    permission: "The licence allows this use. Every page that shows one says it was made with AI.",
+    permission: "The licence allows this use. Pages that show one link to this list.",
   },
   {
     item: "The short moving scenes",
@@ -49,7 +49,7 @@ export const ASSETS: Asset[] = [
     license: "Model under Apache 2.0",
     licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0",
     howUsed: "Silent loops with a pause button: rain on a window, falling cards, light moving through glass balls, a pencil on a notebook, a library aisle, an empty classroom, a school hallway and a desk by a rainy window. Not real footage. Sped up with Wan2.2-Lightning and enlarged with SeedVR2, both also under Apache 2.0. Prompts and seeds are saved in the repo in apps/web/scripts/clips.",
-    permission: "The licence allows this use. Every page that shows one says it was made with AI.",
+    permission: "The licence allows this use. Pages that show one link to this list.",
   },
   {
     item: "The drawing model on the Train page",

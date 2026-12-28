@@ -82,7 +82,7 @@ export function SiteFooter() {
       </div>
       <div className="w6 ft-small">
         <p>
-          Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>. The realistic scenes were made with AI on our own computer, and the 3D models are our own, built with AI help: see{" "}
+          Last updated <time dateTime={lastUpdatedIso}>{lastUpdated}</time>. Picture credits are on{" "}
           <Link href="/sources#src-assets">Sources</Link>.
         </p>
       </div>

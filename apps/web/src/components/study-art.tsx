@@ -8,7 +8,7 @@ export function StudyArt({ name, sizes, priority, className = "" }: { name: ArtK
     <figure className={`st-art ${className}`}>
       <LessonArt name={name} sizes={sizes} priority={priority} decorative loop />
       <figcaption>
-        3D model, built in Blender with AI help. <Link href="/sources#src-assets">Details</Link>
+        3D model, built in Blender. <Link href="/sources#src-assets">Details</Link>
       </figcaption>
     </figure>
   );

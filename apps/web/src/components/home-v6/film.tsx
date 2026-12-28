@@ -255,7 +255,7 @@ export function Film() {
           Read how chatbots work
         </Link>
         <p className="ai-cred">
-          3D film we built in Blender, with AI-assisted scene code. <Link href="/sources#src-assets">How we made it</Link>
+          3D film, built in Blender. <Link href="/sources#src-assets">How we made it</Link>
         </p>
       </div>
     </section>

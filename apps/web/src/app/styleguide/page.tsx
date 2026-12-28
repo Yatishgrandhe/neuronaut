@@ -142,7 +142,7 @@ export default function StyleGuide() {
           <StudyArt name="practice" sizes="(min-width: 768px) 560px, 100vw" />
           <p>
             One picture system: small ceramic, copper and glass models on a dark wooden table, always 3:2, each showing the idea of its lesson. They are
-            3D scenes built in Blender with AI help, and a large one says so underneath. A large one may also move, with a pause button. A grey box standing in for a picture is a bug.
+            3D scenes built in Blender, and a large one says so underneath. A large one may also move, with a pause button. A grey box standing in for a picture is a bug.
           </p>
         </div>
       </section>

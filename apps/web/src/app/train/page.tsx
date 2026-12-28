@@ -60,7 +60,7 @@ export default function TrainPage() {
             </ul>
           </div>
         </div>
-        <p className="tr-tiny">3D paper models, built in Blender with AI help. <Link href="/sources#src-assets">How they were made</Link>.</p>
+        <p className="tr-tiny">3D paper models, built in Blender. <Link href="/sources#src-assets">How they were made</Link>.</p>
       </section>
       </div>
     </>

@@ -17,7 +17,7 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
   {
     topic: "Pictures",
     choice: "Every lesson has one small 3D model on a dark wooden table, in ceramic, copper and glass with one glowing orange part, built and rendered in Blender. Each shows the idea of its lesson: a bridge whose supports stop halfway for the limits of AI, a wall with a hole that lets only one shape through for bias.",
-    why: "One style makes twelve lessons feel like one course, in a way a mix of stock photos did not. A course about honest AI use has to be honest about its own, so every large picture says the scene was built with AI help, and the copyright checklist says how.",
+    why: "One style makes twelve lessons feel like one course, in a way a mix of stock photos did not. How each one was made is on Sources and the copyright checklist.",
   },
   {
     topic: "Scenes",
