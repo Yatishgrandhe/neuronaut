@@ -139,20 +139,30 @@ export function Flashcards() {
           ) : card ? (
             <>
               <button type="button" className="fc-card" data-flipped={flipped} data-stack={Math.min(2, left - 1)} onClick={() => setFlipped((f) => !f)}>
-                <span key={`f-${round}-${card.id}`} className="fc-face fc-front" aria-hidden={flipped}>
-                  <span className="fc-kind">{card.kind === "idea" ? "Big idea" : "True or false?"}</span>
-                  <span className="fc-text">{card.front}</span>
-                  <span className="fc-from">
-                    <span>{card.lesson}</span>
-                    <span>Flip</span>
+                <span key={`${round}-${card.id}`} className="fc-body">
+                  {/* The card's thickness: thin layers between the two faces. */}
+                  <span className="fc-edge" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                    <i />
                   </span>
-                </span>
-                <span key={`b-${round}-${card.id}`} className="fc-face fc-back" aria-hidden={!flipped}>
-                  <span className="fc-kind">Answer</span>
-                  <span className="fc-text fc-text-sm">{card.back}</span>
-                  <span className="fc-from">
-                    <span>{card.lesson}</span>
-                    <span>Flip back</span>
+                  <span className="fc-face fc-front" aria-hidden={flipped}>
+                    <span className="fc-kind">{card.kind === "idea" ? "Big idea" : "True or false?"}</span>
+                    <span className="fc-text">{card.front}</span>
+                    <span className="fc-from">
+                      <span>{card.lesson}</span>
+                      <span>Flip</span>
+                    </span>
+                  </span>
+                  <span className="fc-face fc-back" aria-hidden={!flipped}>
+                    <span className="fc-kind">Answer</span>
+                    <span className="fc-text fc-text-sm">{card.back}</span>
+                    <span className="fc-from">
+                      <span>{card.lesson}</span>
+                      <span>Flip back</span>
+                    </span>
                   </span>
                 </span>
               </button>

@@ -1,0 +1,79 @@
+{
+ "name": "neuronaut",
+ "w": 832,
+ "h": 480,
+ "frames": 81,
+ "style": "Photorealistic cinematic footage, 35mm lens, shallow depth of field, deep midnight navy blue shadows, one single warm orange light source, real physical materials with fine texture, quiet and empty, slow smooth camera, calm night mood.",
+ "shots": [
+  {
+   "id": "neurons_a",
+   "seed": 21,
+   "prompt": "A macro tabletop sculpture of round frosted glass spheres joined by thin straight copper rods, on a dark oiled wood surface. One sphere glows warm orange from inside, and the warm light slowly travels along a copper rod into the next sphere, which begins to glow. The camera dollies forward very slowly."
+  },
+  {
+   "id": "rain_a",
+   "seed": 22,
+   "prompt": "Seen from inside a dark room at night, rain drops and thin streams of water run down a window pane in sharp focus. Across the street, far out of focus, one house has a single warm lit window with a soft orange glow, the rest of the night is deep blue. The camera is still."
+  },
+  {
+   "id": "cards_a",
+   "seed": 23,
+   "prompt": "A neat stack of blank white paper index cards on a dark wooden desk. A few more blank cards float down slowly from above, turning gently, and settle flat onto the stack. A warm orange lamp from the side lights the edges of the cards against a navy blue background. The camera is still."
+  },
+  {
+   "id": "pencil_a",
+   "seed": 24,
+   "prompt": "A wooden pencil lies across an open notebook with completely blank cream pages on a dark desk at night. A warm desk lamp lights the page, and tiny specks of dust drift slowly through the beam of light. The camera pushes in slowly and smoothly toward the pencil."
+  },
+  {
+   "id": "library_a",
+   "seed": 25,
+   "prompt": "A dark library aisle at night between tall wooden bookshelves. At the end of the aisle a small brass lamp lights a single open book on a wooden stand. The camera glides slowly and steadily forward down the empty aisle toward the book."
+  },
+  {
+   "id": "stairs_a",
+   "seed": 26,
+   "prompt": "Wide old stone steps at night lead up to a tall open wooden double door, warm orange light pouring out of the doorway onto the steps. The camera rises and moves slowly and steadily up the empty steps toward the open door."
+  },
+  {
+   "id": "neurons_b",
+   "seed": 121,
+   "prompt": "A macro tabletop sculpture of round frosted glass spheres joined by thin straight copper rods, on a dark oiled wood surface. One sphere glows warm orange from inside, and the warm light slowly travels along a copper rod into the next sphere, which begins to glow. The camera dollies forward very slowly."
+  },
+  {
+   "id": "rain_b",
+   "seed": 122,
+   "prompt": "Seen from inside a dark room at night, rain drops and thin streams of water run down a window pane in sharp focus. Across the street, far out of focus, one house has a single warm lit window with a soft orange glow, the rest of the night is deep blue. The camera is still."
+  },
+  {
+   "id": "cards_b",
+   "seed": 123,
+   "prompt": "A neat stack of blank white paper index cards on a dark wooden desk. A few more blank cards float down slowly from above, turning gently, and settle flat onto the stack. A warm orange lamp from the side lights the edges of the cards against a navy blue background. The camera is still."
+  },
+  {
+   "id": "pencil_b",
+   "seed": 124,
+   "prompt": "A wooden pencil lies across an open notebook with completely blank cream pages on a dark desk at night. A warm desk lamp lights the page, and tiny specks of dust drift slowly through the beam of light. The camera pushes in slowly and smoothly toward the pencil."
+  },
+  {
+   "id": "library_b",
+   "seed": 125,
+   "prompt": "A dark library aisle at night between tall wooden bookshelves. At the end of the aisle a small brass lamp lights a single open book on a wooden stand. The camera glides slowly and steadily forward down the empty aisle toward the book."
+  },
+  {
+   "id": "stairs_b",
+   "seed": 126,
+   "prompt": "Wide old stone steps at night lead up to a tall open wooden double door, warm orange light pouring out of the doorway onto the steps. The camera rises and moves slowly and steadily up the empty steps toward the open door."
+  },
+  {
+   "id": "neurons_c",
+   "seed": 41,
+   "prompt": "A wide network of many frosted white glass spheres joined by thin copper rods, floating in front of a plain deep navy blue background. At first only the one sphere on the left glows warm orange and all the others are cool and unlit. A bright bead of orange light runs along a copper rod from the glowing sphere to the next sphere, which then lights up orange, then the light runs on to another sphere. The camera dollies forward very slowly."
+  },
+  {
+   "id": "neurons_d",
+   "seed": 57,
+   "prompt": "A wide network of many frosted white glass spheres joined by thin copper rods, floating in front of a plain deep navy blue background. At first only the one sphere on the left glows warm orange and all the others are cool and unlit. A bright bead of orange light runs along a copper rod from the glowing sphere to the next sphere, which then lights up orange, then the light runs on to another sphere. The camera dollies forward very slowly."
+  }
+ ]
+}

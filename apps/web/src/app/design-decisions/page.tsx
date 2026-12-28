@@ -20,6 +20,11 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
     why: "One style makes twelve lessons feel like one course, in a way a mix of stock photos did not. A course about honest AI use has to be honest about its own, so every large picture says the scene was built with AI help, and the copyright checklist says how.",
   },
   {
+    topic: "Scenes",
+    choice: "Large, realistic pictures of one school evening: a desk, a library, a classroom, a lit door. They have depth, so scrolling moves the camera into them, and one scene leads into the next thing to try. They were made with an AI image model on our own computer.",
+    why: "AI lives in ordinary places, a desk or a classroom, not in glowing robots. The movement says where you are in the course. A site about disclosing AI has to disclose its own, so every page with one of these pictures says so.",
+  },
+  {
     topic: "Color",
     choice: "Ink on white, midnight for the page bands, and Pip orange for the main button and for anything in progress. Muted red marks a miss, and cobalt is the focus ring.",
     why: "One loud colour means the next step is always easy to find. Text on the orange button is ink, not white, which gives 5.8:1 contrast; body text is at least 4.5:1 everywhere. Right and wrong are never shown by colour alone; a mark and words say it too.",
@@ -31,7 +36,7 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
   },
   {
     topic: "Hero",
-    choice: "The home page opens with one centred column that fits one screen: a headline, one start button, and a prompt you finish one piece at a time. A paper network scores what could come next, you pick, and the page says whether your prompt crosses the line.",
+    choice: "The home page opens with one centred column that fits one screen: a headline, one start button, and a prompt you finish one piece at a time. A network of glass and copper scores what could come next, you pick, and the page says whether your prompt crosses the line.",
     why: "It is the whole course in one toy: how a chatbot chooses words, and how to use one without cheating. The scores are examples, and the page says so. The headline is plain text that paints on the first frame.",
   },
   {

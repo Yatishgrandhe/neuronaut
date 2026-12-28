@@ -4,6 +4,8 @@
  * The compressed frames (a few megabytes) are fetched coarse to fine, so a rough version of the whole
  * film is there almost at once, and only while the track is near the screen. Decoded frames are large
  * (about 6 MB each), so only the ones around the current place are kept, and freed as it moves on.
+ * While the film moves, the two frames either side of the exact place are blended, so slow scrolling
+ * shows no steps. At rest it settles on a whole frame, so words are never doubled.
  * Nothing runs while the page is still.
  */
 export interface FilmHandle {
@@ -36,6 +38,7 @@ export function mountFilm(track: HTMLElement, canvas: HTMLCanvasElement, url: (i
   let goal = 0;
   let at = -1;
   let drawn = -1;
+  let drawnKey = "";
   let raf = 0;
 
   const frame = () => Math.round(Math.max(0, at) * (count - 1));
@@ -90,6 +93,40 @@ export function mountFilm(track: HTMLElement, canvas: HTMLCanvasElement, url: (i
       });
   }
 
+  /** Draws the exact place in the film: one frame, or two neighbours blended. `i` is the loaded frame nearest it. */
+  function paint(i: number) {
+    if (!ctx) return;
+    const exact = Math.max(0, at) * (count - 1);
+    const lo = Math.floor(exact);
+    let under = bitmaps.get(lo);
+    let over = bitmaps.get(lo + 1);
+    let mix = Math.round((exact - lo) * 20) / 20;
+    let show = lo;
+    if (!under || !over || mix <= 0 || mix >= 1) {
+      // Not both there, or right on a frame: the nearest one that is decoded.
+      show = -1;
+      for (const k of bitmaps.keys()) if (show < 0 || Math.abs(k - i) < Math.abs(show - i)) show = k;
+      under = bitmaps.get(show);
+      over = undefined;
+      mix = 0;
+    }
+    const key = `${show}:${mix}`;
+    if (!under || key === drawnKey) return;
+    if (canvas.width !== under.width) {
+      canvas.width = under.width;
+      canvas.height = under.height;
+    }
+    ctx.globalAlpha = 1;
+    ctx.drawImage(under, 0, 0);
+    if (over) {
+      ctx.globalAlpha = mix;
+      ctx.drawImage(over, 0, 0);
+    }
+    drawn = show;
+    drawnKey = key;
+    canvas.dataset.ready = "true";
+  }
+
   function tick() {
     raf = 0;
     if (abort.signal.aborted) return;
@@ -104,18 +141,7 @@ export function mountFilm(track: HTMLElement, canvas: HTMLCanvasElement, url: (i
         decode(goal >= at ? i + d : i - d);
         decode(goal >= at ? i - d : i + d);
       }
-      let show = -1;
-      for (const k of bitmaps.keys()) if (show < 0 || Math.abs(k - i) < Math.abs(show - i)) show = k;
-      if (show >= 0 && show !== drawn && ctx) {
-        const bmp = bitmaps.get(show)!;
-        if (canvas.width !== bmp.width) {
-          canvas.width = bmp.width;
-          canvas.height = bmp.height;
-        }
-        ctx.drawImage(bmp, 0, 0);
-        drawn = show;
-        canvas.dataset.ready = "true";
-      }
+      paint(i);
       for (const [k, bmp] of bitmaps) {
         if (Math.abs(k - i) > KEEP + 1 && k !== drawn) {
           bmp.close();
@@ -132,7 +158,8 @@ export function mountFilm(track: HTMLElement, canvas: HTMLCanvasElement, url: (i
   function read() {
     const box = track.getBoundingClientRect();
     const run = box.height - innerHeight;
-    goal = run > 0 ? Math.min(1, Math.max(0, -box.top / run)) : 0;
+    const p = run > 0 ? Math.min(1, Math.max(0, -box.top / run)) : 0;
+    goal = Math.round(p * (count - 1)) / (count - 1); // rest on a whole frame
     wake();
   }
 

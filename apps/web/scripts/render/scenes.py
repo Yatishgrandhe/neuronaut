@@ -598,6 +598,7 @@ def ask():
     return up
 
 
-from big import hero, film
+from big import hero
+from film import film
 
 SCENES = {"hero": hero, "film": film, "f1-what-is-ai": f1, "f2-learning-from-data": f2, "f3-how-llms-work": f3, "f4-limits": f4, "t1-prompt-basics": t1, "t2-iterate": t2, "t3-verify": t3, "t4-ai-as-tutor": t4, "e1-integrity": e1, "e2-citing-ai": e2, "e3-bias": e3, "e4-privacy-impact": e4, "review": review, "practice": practice, "ask": ask}

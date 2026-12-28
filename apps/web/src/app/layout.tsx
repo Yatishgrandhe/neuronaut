@@ -4,6 +4,7 @@ import { Header } from "@/components/header";
 import { ProgressProvider } from "@/components/progress";
 import { RouteFade } from "@/components/route-fade";
 import { RouteProgress } from "@/components/route-progress";
+import { BootScreen } from "@/components/loader";
 import { FooterGate } from "@/components/footer-gate";
 import { PageEnd } from "@/components/page-end";
 import { SiteFooter } from "@/components/site-footer";
@@ -16,6 +17,7 @@ import "./v6.css";
 import "./nav.css";
 import "./inner.css";
 import "./motion.css";
+import "./boot.css";
 
 // Every page: Source Serif 4 for h1/h2, IBM Plex Sans for everything else. Both are variable in weight only (one small
 // file each; the serif's optical-size axis would triple its file). Their fallbacks are
@@ -72,6 +74,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       {/* Extensions sometimes add attributes to <body>; don't treat that as a mismatch. */}
       <body suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
+        <BootScreen />
         <a className="skip" href="#main">
           Skip to content
         </a>

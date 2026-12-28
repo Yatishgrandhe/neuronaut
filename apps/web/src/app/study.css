@@ -113,6 +113,8 @@
   border: 1px solid var(--v6-line-2); border-radius: 20px; background: #fff; transition: opacity 150ms ease-out, visibility 0s linear 150ms;
 }
 .fc-back { background: var(--v6-tint); border-color: var(--v6-orange-line); }
+.fc-body { grid-area: 1 / 1; display: grid; border-radius: 20px; }
+.fc-edge { display: none; }
 /* The cards still to come, under the top one */
 .fc-card[data-stack="1"] .fc-face { box-shadow: var(--v6-ply), var(--v6-shade-2); }
 .fc-card[data-stack="2"] .fc-face { box-shadow: var(--v6-ply-2), var(--v6-shade-2); }
@@ -178,7 +180,19 @@
 .mg-switch input:checked + .mg-track { background: var(--v6-ink); }
 .mg-switch input:checked + .mg-track::after { transform: translateX(16px); }
 .mg-switch input:focus-visible + .mg-track { outline: 3px solid var(--ballpoint); outline-offset: 3px; }
-.mg-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px 8px; }
+.mg-board { position: relative; }
+/* The rod: copper with a bead at each end, run through the gap between the pair. */
+.mg-rod { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: #c47438; filter: drop-shadow(0 2px 3px rgb(90 45 16 / 0.35)); }
+.mg-rod path { fill: none; stroke-linecap: round; }
+.mg-rod-body { stroke: #b2622b; stroke-width: 5; }
+.mg-rod-shine { stroke: #f3c29a; stroke-width: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .mg-rod { animation: mg-out 900ms ease-in both; }
+  .mg-rod path { stroke-dasharray: 1; animation: mg-run 380ms var(--v6-ease) both; }
+  @keyframes mg-out { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes mg-run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+}
+.mg-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px 16px; }
 .mg-col { display: grid; grid-template-rows: auto 1fr; gap: 8px; }
 .study-wrap .mg-col h2 { font: 600 var(--v6-small)/1.4 var(--v6-sans); letter-spacing: 0; color: var(--v6-muted); }
 /* Both columns are as tall as the taller one, with even rows, so row lines agree. Held before the deal. */

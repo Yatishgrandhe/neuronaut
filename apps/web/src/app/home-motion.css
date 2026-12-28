@@ -2,20 +2,6 @@
    transform, opacity and clip-path move (the FAQ's height is the one exception), and nothing runs under
    reduced motion. `data-view` comes from home-v6/in-view.tsx: unset without JavaScript, so it all shows. */
 
-/* ---------- Unit openings ---------- */
-.uh-in { padding-block: var(--v6-s48) var(--v6-s24); column-gap: var(--v6-s32); }
-.v6 .uh-n { display: flex; align-items: baseline; gap: var(--v6-s8); }
-.v6 .uh-n .num { font: 500 4rem/1 var(--v6-serif); color: var(--v6-orange-text); }
-.v6 .uh-t { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem); line-height: 1.15; }
-.uh-mark { position: relative; display: inline-block; padding-bottom: 8px; }
-.uh-mark svg { position: absolute; left: 0; bottom: -2px; width: 100%; height: 14px; overflow: visible; fill: none; stroke: var(--v6-pip); stroke-width: 4; stroke-linecap: round; }
-@media (min-width: 900px) {
-  .uh-in { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; padding-block: var(--sp-l) var(--v6-s32); }
-  .v6 .uh-n { display: grid; gap: 0; min-width: 4.5rem; }
-  .v6 .uh-n .num { font-size: 7rem; line-height: 0.95; }
-  .v6 .uh-go { align-self: end; }
-}
-
 /* ---------- Prompt builder: the card on the left, so it does not read like the prompt check ---------- */
 @media (min-width: 900px) {
   #home-prompt .pc-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); }
@@ -59,9 +45,8 @@
 .cx-swap { min-width: 0; }
 
 /* ---------- Where to next: a real closing line ---------- */
-.h6-next { padding-block: var(--v6-s48); }
-.v6 .h6-next-h { font: 500 var(--v6-h2)/1.1 var(--v6-serif); letter-spacing: -0.02em; }
-.v6 .h6-next-btn { min-height: 52px; padding-inline: 24px; border-color: var(--v6-line-2); font-size: var(--v6-body); }
+.v6 .h6-next-h { font: 500 clamp(3rem, 1rem + 7vw, 9rem)/1 var(--v6-serif); letter-spacing: -0.035em; color: #fff; text-wrap: balance; }
+.v6 .h6-next-btn { min-height: 52px; padding-inline: 24px; font-size: var(--v6-body); }
 
 /* ---------- FAQ: the plus turns into a minus ---------- */
 .h6-acc-v { transform-origin: 10px 10px; }
@@ -70,10 +55,6 @@
 .h6-acc-panel > :last-child { padding-bottom: var(--v6-s24); }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Unit title: the stroke is drawn left to right as the unit arrives. */
-  .uh[data-view="wait"] .uh-mark svg { clip-path: inset(-8px 100% -8px -4px); }
-  .uh[data-view="in"] .uh-mark svg { animation: hm-draw 600ms var(--v6-ease) 150ms both; }
-
   /* Syllabus: the marker slides, and the preview comes in from the side the choice moved to. */
   .cx-mark, .h6-tab-mark { transition: transform 300ms var(--v6-ease); }
   .cx-swap[data-dir] > * { animation: hm-in 320ms var(--v6-ease) both; }

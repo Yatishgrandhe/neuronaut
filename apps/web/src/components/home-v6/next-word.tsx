@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { checkLine, type LineCheck } from "@neuronaut/core";
+import { whenReady } from "@/lib/boot";
 import { lessonIndex } from "../home-sky/content";
 
 /**
  * The toy in the hero: a prompt that is finished one piece at a time, the way a chatbot writes. The words so
- * far go into a small paper network, every possible next piece gets a score, and the visitor picks one. The
+ * far go into a small network of glass and copper, every possible next piece gets a score, and the visitor picks one. The
  * finished prompt is then judged by the same rules as the prompt check further down (`checkLine`: on this
  * device, no model). The scores are examples and the page says so.
  *
  * Everything is placed in percent, so the network fills whatever height the screen has left. The threads
- * are one stretched SVG; the discs are HTML, so they keep their shape.
+ * are one stretched SVG; the balls are HTML, so they stay round.
  */
 
 type Option = { word: string; p: number };
@@ -53,10 +54,10 @@ const VERDICT: Record<LineCheck["verdict"], string> = {
   depends: "That depends. Ask your teacher.",
 };
 
-/** The discs: three rows on the table, wider and nearer as they come towards the visitor. */
+/** The glass balls (public/hero/ball.webp, ball-lit.webp): three rows, wider and nearer as they come towards the visitor. */
 const row = (n: number, from: number, to: number, y: number, size: number) =>
   Array.from({ length: n }, (_, i) => ({ x: from + ((to - from) * i) / (n - 1), y, size }));
-const ROWS = [row(5, 28, 72, 20, 0.78), row(6, 17, 83, 50, 0.9), row(7, 7, 93, 80, 1)];
+const ROWS = [row(5, 28, 72, 20, 0.74), row(6, 17, 83, 50, 0.9), row(7, 7, 93, 80, 1.12)];
 
 type P = { x: number; y: number };
 type Edge = [P, P];
@@ -107,8 +108,15 @@ export function NextWord() {
   // One opening turn along the four words, then it rests. Anything the visitor does ends it.
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timers = [1, 2, 3, 0].map((i, k) => setTimeout(() => !touched.current && !document.hidden && setOver(i), 1400 + k * 1000));
-    return () => timers.forEach(clearTimeout);
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    // After the loading animation, so that the whole turn is seen.
+    const cancel = whenReady(() => {
+      timers = [1, 2, 3, 0].map((i, k) => setTimeout(() => !touched.current && !document.hidden && setOver(i), 1500 + k * 1000));
+    });
+    return () => {
+      cancel();
+      timers.forEach(clearTimeout);
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -219,7 +227,9 @@ export function NextWord() {
           </div>
         )}
       </div>
-      <p className="nw-note">The scores are examples.</p>
+      <p className="nw-note">
+        The scores are examples. <Link href="/sources#src-assets">The room is an AI-made picture.</Link>
+      </p>
     </div>
   );
 }

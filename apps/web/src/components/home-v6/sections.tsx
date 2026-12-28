@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { allPairs, flashcards } from "@neuronaut/core";
 import { faq, first, firstCard, heroQuestion, lessonIndex, units } from "../home-sky/content";
-import { LessonArt } from "../lesson-art";
 import { Pip } from "../Pip";
+import { Scene } from "../scene";
 import { Accordion, type QA } from "./accordion";
+import { Climb } from "./climb";
 import { HonorRows, type HonorRow } from "./honor-rows";
 import { FlipCard, TryQuestion } from "./lesson-demo";
 import { PaperNet } from "./paper-net";
@@ -195,35 +196,39 @@ const ROWS: HonorRow[] = [
   },
 ];
 
-/** The page's one full-width picture: the paper scale, bleeding off the edge of the honor section. */
+/** The brass balance across the screen: handwritten pages on one side, a glass ball on the other. */
 export function Honor() {
   return (
     <section id="home-honor" className="h6-dark hc7" aria-labelledby="hc-h">
-      <div className="hc7-art">
-        <LessonArt name="e1-integrity" sizes="(min-width: 1024px) 62vw, 100vw" loop />
-      </div>
-      <div className="w6 hc7-in">
-        <div className="hc7-side">
-          <h2 id="hc-h" className="h6-dark-h hc7-h">
-            Using AI isn&rsquo;t cheating. Handing it your thinking is.
-          </h2>
-          <p className="hc7-sub">Your teacher&rsquo;s rules beat ours. When in doubt, ask them.</p>
-          <Link href={LESSON_31_HREF} className="hc7-cta">
-            Practice the gray areas in lesson 3.1
-          </Link>
-          <ArtCredit />
+      <div className="hc7-top">
+        <div className="hc7-art">
+          <Scene name="scales" travel={0.45} described />
         </div>
+        <div className="w6">
+          <div className="hc7-side">
+            <h2 id="hc-h" className="h6-dark-h hc7-h">
+              Using AI isn&rsquo;t cheating. Handing it your thinking is.
+            </h2>
+            <p className="hc7-sub">Your teacher&rsquo;s rules beat ours. When in doubt, ask them.</p>
+            <Link href={LESSON_31_HREF} className="hc7-cta">
+              Practice the gray areas in lesson 3.1
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div className="w6">
         <HonorRows rows={ROWS} />
+        <PhotoCredit />
       </div>
     </section>
   );
 }
 
-/** Any page that shows a large lesson picture says how it was made. */
-export function ArtCredit() {
+/** Any part that shows a scene photo says how it was made. */
+function PhotoCredit() {
   return (
-    <p className="ai-cred">
-      3D paper model, built in Blender with AI help. <Link href="/sources#src-assets">How we made it</Link>
+    <p className="ai-cred ph-cred">
+      Pictures made with AI on our own computer. <Link href="/sources#src-assets">How we made them</Link>
     </p>
   );
 }
@@ -249,7 +254,7 @@ export function Train() {
         <p className="pn-more">
           It pairs with lesson <span className="num">{l.n}</span>, <Link href={`/lesson/${TRAIN_LESSON}`}>{l.title}</Link>.
         </p>
-        <ArtCredit />
+        <PhotoCredit />
       </div>
     </section>
   );
@@ -259,9 +264,10 @@ export function Train() {
 
 export function Review() {
   return (
-    <section id="home-review" className="h6-sec h6-review" aria-labelledby="pl-h">
-      <div className="w6 h6-review-grid">
-        <div className="h6-head">
+    <section id="home-review" className="h6-review" aria-labelledby="pl-h">
+      <div className="rv-band">
+        <Scene name="window" travel={0.35} />
+        <div className="w6 h6-head rv-head">
           <h2 id="pl-h" className="h6-h2">
             How review works
           </h2>
@@ -272,7 +278,10 @@ export function Review() {
             Open Review
           </Link>
         </div>
+      </div>
+      <div className="w6 rv-week">
         <WeekPlan />
+        <PhotoCredit />
       </div>
     </section>
   );
@@ -329,22 +338,23 @@ const NEXT = [
 export function WhereNext() {
   return (
     <section className="h6-next" aria-labelledby="next-h">
-      <div className="w6 h6-next-row">
+      <Climb className="nx-scene">
+        <Scene name="stairs" travel={1} />
+      </Climb>
+      <div className="w6 nx-in">
         <h2 id="next-h" className="h6-next-h">
           Where to next?
         </h2>
         <ul className="h6-next-list">
           {NEXT.map((n) => (
             <li key={n.href}>
-              <Link
-                href={n.href}
-                className={n.pip ? "h6-next-btn h6-next-btn--pip" : "h6-next-btn"}
-              >
+              <Link href={n.href} className={n.pip ? "h6-next-btn h6-next-btn--pip" : "h6-next-btn"}>
                 {n.label}
               </Link>
             </li>
           ))}
         </ul>
+        <PhotoCredit />
       </div>
     </section>
   );

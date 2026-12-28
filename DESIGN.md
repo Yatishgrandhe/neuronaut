@@ -1040,3 +1040,26 @@ This replaces v8.2 for the home hero. The palette, type and paper look are uncha
 - **The leaf network** (`paper-net.tsx`) lives in the trainer section. Its star card stays wrong on purpose (v8.2).
 - **Menu.** Four links in the middle of the page (Learn, Practice, Ask Pip, Progress); Learn and Practice open one shared
   paper panel. About and the start button on the right.
+
+## v10: travel (owner request 2026-12-27)
+
+The owner wants cinematic, realistic pictures, much more motion, and the loading animation back. The bar is a site that
+feels like one camera moving through a real place. v10 wins where it differs from anything above. Palette, type, logo,
+copy rules, accessibility rules and the centred one-screen hero with its next-word toy stay.
+
+- **The loading animation is back** on every full page load: the N on midnight plays one whole pass, and only then does
+  the page appear and its own entrances start. Never cut short. It is CSS, so it always ends. Moving between pages never
+  shows it. Reduced motion: no loader.
+- **Scene photos** (`components/scene.tsx`, `lib/scenes.ts`, `public/scenes`): realistic pictures made on our own Mac
+  with Z-Image Turbo. One look: midnight navy shadows, one warm orange light, real materials, no people, no text. Full-bleed
+  or large; never small decoration, never two next to each other. The light in the picture is the orange accent.
+- **They have depth.** A depth map lets the camera move into a picture as the page scrolls and lean with the pointer.
+- **Glass and copper.** New 3D renders use frosted glass, copper and dark oiled wood under the same single warm lamp, to
+  sit beside the photos. They replace flat paper models and flat CSS shapes as they are redone.
+- **Travel.** Scenes hand over to each other: the camera arrives, stops while there is something to read, and moves on.
+  Scrolling is never taken over; pinned stages use `position: sticky`.
+- **Text on a picture** sits on its dark part, or on a flat or fading midnight scrim (allowed here): 4.5:1 measured at the
+  brightest pixel behind it. Display type may go up to 9rem on a scene.
+- **Disclosure.** These are AI-made pictures on a site that teaches disclosure: every page that uses one says "Pictures made
+  with AI on our own computer" with a link to `/sources`, which names the models, licences and prompts.
+- **Still banned:** purple, glowing brains, robots, gradient text, glass-card UI, emoji and sparkle icons, fake people.

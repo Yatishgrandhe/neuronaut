@@ -24,6 +24,7 @@ os.makedirs(out, exist_ok=True)
 paper.reset()
 update = scenes.SCENES[name]()
 paper.setup(w, h, spp)
+getattr(update, "tune", lambda sc: None)(bpy.context.scene)
 for i in only:
     p = os.path.join(out, f"{i:04d}.png")
     if os.path.exists(p):

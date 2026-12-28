@@ -186,7 +186,7 @@ export function TrainLab() {
 
   return (
     <>
-      <div className="tr-bench">
+      <div className="tr-bench" id="tr-bench">
         <section className="tr-col tr-examples" aria-labelledby="tr-ex-h">
           <div className="tr-colhead">
             <h2 id="tr-ex-h">Give it examples</h2>

@@ -11,3 +11,5 @@ apps/web/graphify-out
 screenshots
 **/__pycache__
 .hallmark
+apps/web/scripts/scenes/masters
+apps/web/scripts/clips

@@ -22,14 +22,34 @@ export interface Asset {
 
 export const ASSETS: Asset[] = [
   {
-    item: "The 3D paper models: 15 lesson and page pictures, their moving versions, the leaf network and the chatbot film",
+    item: "The 3D paper models: 15 lesson and page pictures, their moving versions, the leaf network, the chatbot film and the glass balls in the hero",
     kind: "Original work",
     creator: "Neuronaut team, built and rendered in Blender (Cycles)",
     source: null,
     license: "Ours. Blender is free software (GNU GPL); what you make with it is yours",
     licenseUrl: "https://www.blender.org/about/license/",
-    howUsed: "One picture for each of the 12 lessons, plus Review, Practice and Ask Pip, each with a five-second loop; the paper network in the home page's trainer section, which the visitor can show one of four cards; and the film that plays as you scroll. They are computer graphics, not photographs of real objects. Each model is described in Python code written with Claude Code, an AI assistant, then rendered on our own Mac. No image or video model was used. The code is in apps/web/scripts/render.",
+    howUsed: "One picture for each of the 12 lessons, plus Review, Practice and Ask Pip, each with a five-second loop; the paper network in the home page's trainer section, which the visitor can show one of four cards; the film that plays as you scroll; and the glass balls of the network in the home page hero. They are computer graphics, not photographs of real objects. Each model is described in Python code written with Claude Code, an AI assistant, then rendered on our own Mac. No image or video model made any of these. The code is in apps/web/scripts/render.",
     permission: "Original work, AI-assisted. A short note says so wherever a large one appears.",
+  },
+  {
+    item: "The scene pictures: the evening rooms, desk, chip, library, scales and others behind page headings",
+    kind: "Image",
+    creator: "Made by the Neuronaut team with Z-Image Turbo, an AI image model, on our own Mac",
+    source: "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+    license: "Model under Apache 2.0",
+    licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0",
+    howUsed: "Large pictures at the top of pages and between parts of the home page. They look like photographs but the places are not real, and no person appears in them. The prompt, seed and settings of each one are saved in the repo in apps/web/scripts/scenes. Their depth, which lets the camera move into them, was estimated with Depth Anything V2 Small (Apache 2.0).",
+    permission: "The licence allows this use. Every page that shows one says it was made with AI.",
+  },
+  {
+    item: "The short moving scenes",
+    kind: "Image",
+    creator: "Made by the Neuronaut team with Wan 2.2, an AI video model, on our own Mac",
+    source: "https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B",
+    license: "Model under Apache 2.0",
+    licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0",
+    howUsed: "A few silent loops with a pause button, such as rain on a window. Not real footage. Prompts and seeds are saved in the repo in apps/web/scripts/clips.",
+    permission: "The licence allows this use. Every page that shows one says it was made with AI.",
   },
   {
     item: "The drawing model on the Train page",
@@ -67,7 +87,7 @@ export const ASSETS: Asset[] = [
     source: "https://unsplash.com/photos/students-in-classroom-with-teacher-presenting-zFSo6bnZJTw",
     license: "Unsplash License",
     licenseUrl: "https://unsplash.com/license",
-    howUsed: "The picture at the top of About, loaded from Unsplash's image server.",
+    howUsed: "The picture at the top of About until December 27, 2026. No longer on any page.",
     permission: "Free to use without permission; the photographer is credited anyway.",
   },
   {
@@ -365,5 +385,13 @@ export const WORK_LOG: LogEntry[] = [
     who: null,
     minutes: null,
     ai: "AI-assisted (Claude Code): designed, written and tested by Claude agents from the owner's request.",
+  },
+  {
+    date: "2026-12-27",
+    task: "Redesign v10: a camera that travels, realistic pictures and the loading animation",
+    detail: "The loading animation is back: the N draws itself, then flies into the header as the page opens. It plays once in full on each page load and never when moving between pages. Added realistic pictures of one school evening, made with Z-Image Turbo on our own Mac, and a few short moving scenes made with Wan 2.2. Each picture has a depth map, so scrolling moves the camera into it, and on the home page one scene leads into the next part to try. The hero's network is now glass and copper on a table in one of those rooms. The chatbot film was rendered again in Blender with the same materials. Inner pages open with a picture too. Every page that shows an AI-made picture says so. With reduced motion everything is still, and without JavaScript all the content is there.",
+    who: null,
+    minutes: null,
+    ai: "AI-assisted (Claude Code): directed, built and tested by Claude agents from the owner's request. The scene pictures and clips were generated by AI.",
   },
 ];

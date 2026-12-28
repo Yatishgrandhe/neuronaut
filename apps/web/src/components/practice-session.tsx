@@ -19,6 +19,7 @@ import {
 import { lessonIndex } from "./home-sky/content";
 import { StartCta } from "./onboarding/start-cta";
 import { useProgress } from "./progress";
+import { SceneHead } from "./scene-head";
 import { Runner, type RunItem } from "./runner";
 import { StudyArt } from "./study-art";
 import "../app/study.css";
@@ -84,14 +85,22 @@ export function PracticeSession() {
   };
 
   return (
-    <div className="wrap review-page study-wrap">
-      <header className="page-head">
-        <h1>Practice</h1>
-        <p className="lede">
-          {PRACTICE_SIZE} questions from the lessons you know least. Each answer updates your mastery, and a miss goes into Review.
-        </p>
-      </header>
-
+    <>
+      <SceneHead
+        name="cards"
+        title="Practice"
+        line={`${PRACTICE_SIZE} questions from the lessons you know least. Each answer updates your mastery, and a miss goes into Review.`}
+        action={
+          ready && queue.length ? (
+            <button type="button" className="btn btn-primary btn-lg" onClick={start}>
+              {result ? `Practise ${queue.length} more` : "Start practice"}
+            </button>
+          ) : (
+            <StartCta />
+          )
+        }
+      />
+      <div className="wrap review-page study-wrap">
       <div className="st-lead">
         <div className="st-copy">
           {result ? (
@@ -118,9 +127,6 @@ export function PracticeSession() {
           {!ready ? null : queue.length ? (
             result ? (
               <div className="st-actions">
-                <button type="button" className="btn btn-primary btn-lg" onClick={start}>
-                  Practise {queue.length} more
-                </button>
                 <Link className="btn-secondary" href="/dashboard">
                   See my progress
                 </Link>
@@ -144,9 +150,6 @@ export function PracticeSession() {
                   })}
                 </ul>
                 <div className="st-actions">
-                  <button type="button" className="btn btn-primary btn-lg" onClick={start}>
-                    Start practice
-                  </button>
                   <Link className="btn-secondary" href="/how-we-built-it#mastery">
                     How questions are chosen
                   </Link>
@@ -161,7 +164,6 @@ export function PracticeSession() {
                 comes up.
               </p>
               <div className="st-actions">
-                <StartCta />
                 <Link className="btn-secondary" href="/practice/flashcards">
                   Try flashcards now
                 </Link>
@@ -193,7 +195,8 @@ export function PracticeSession() {
           </li>
         </ul>
       </section>
-    </div>
+      </div>
+    </>
   );
 }
 

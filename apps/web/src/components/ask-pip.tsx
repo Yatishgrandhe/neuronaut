@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { LessonArt } from "./lesson-art";
 import { ConsentList } from "./pip-consent";
 import { PipChat } from "./pip/chat";
+import { SceneHead } from "./scene-head";
 import { useCore } from "./pip/core";
 import { usePipConsent, type PipTurn } from "./use-pip-chat";
 import { hasArt } from "@neuronaut/core";
@@ -15,6 +16,9 @@ function subscribeUrl(onChange: () => void) {
   return () => window.removeEventListener("popstate", onChange);
 }
 const useSearch = () => useSyncExternalStore(subscribeUrl, () => location.search, () => "");
+
+/** The band over both screens of the page; the chat or the consent text comes straight under it. */
+const head = <SceneHead name="desk" size="band" className="ask-head" title="Ask Pip" line="An AI tutor for the lessons. Pip explains; you do the work." />;
 
 export function AskPip() {
   const params = new URLSearchParams(useSearch());
@@ -34,26 +38,26 @@ export function AskPip() {
     );
   }
   return (
-    <PipChat
-      variant="page"
-      lesson={lesson}
-      seed={(params.get("q") ?? "").slice(0, 1000)}
-      intro={
-        <>
-          <h1>Ask Pip</h1>
+    <>
+      {head}
+      <PipChat
+        variant="page"
+        lesson={lesson}
+        seed={(params.get("q") ?? "").slice(0, 1000)}
+        intro={
           <p className="pip-sub">
             {lesson ? (
               <>
                 Ask about <strong>{lesson.title}</strong>, or anything else in the course.
               </>
             ) : (
-              "Questions about the lessons, writing prompts, or using AI honestly. Pip explains; you do the work."
+              "Ask about the lessons, writing prompts, or using AI honestly."
             )}
           </p>
-        </>
-      }
-      aside={(turns) => <Beside turns={turns} />}
-    />
+        }
+        aside={(turns) => <Beside turns={turns} />}
+      />
+    </>
   );
 }
 
@@ -98,17 +102,10 @@ function Beside({ turns }: { turns: PipTurn[] }) {
  */
 export function PipIntro({ onAccept }: { onAccept?: () => void }) {
   return (
-    <div className="wrap tutor-consent pip-consent">
-      <header className="page-head">
-        <div>
-          <h1>Ask Pip</h1>
-          <p className="lede">Pip is an AI tutor that answers questions about the lessons. Before you start, here&rsquo;s how it works:</p>
-        </div>
-        <figure className="pip-consent-art">
-          <LessonArt name="ask" sizes="(min-width: 1800px) 480px, 360px" priority loop />
-          <figcaption>3D paper model, built in Blender with AI help</figcaption>
-        </figure>
-      </header>
+    <>
+      {head}
+      <div className="wrap tutor-consent pip-consent">
+        <p className="pip-consent-lede">Pip is an AI tutor that answers questions about the lessons. Before you start, here&rsquo;s how it works:</p>
       <ConsentList />
       <button type="button" className="btn btn-primary btn-lg" onClick={onAccept}>
         I understand, start chatting
@@ -116,6 +113,7 @@ export function PipIntro({ onAccept }: { onAccept?: () => void }) {
       <p className="consent-note">
         See our <a href="/privacy">privacy page</a> for details.
       </p>
-    </div>
+      </div>
+    </>
   );
 }

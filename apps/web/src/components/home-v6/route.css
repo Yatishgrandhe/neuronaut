@@ -1,0 +1,18 @@
+.rt { display: none; }
+@media (min-width: 1280px) and (min-height: 600px) {
+  .rt { display: block; position: fixed; z-index: 30; right: 10px; top: 50%; translate: 0 -50%; visibility: hidden; opacity: 0; transition: opacity 300ms ease-out, visibility 0s 300ms; }
+  .rt[data-on] { visibility: visible; opacity: 1; transition-delay: 0s; }
+  .rt ol { list-style: none; margin: 0; padding: 0; display: grid; }
+  .rt li { position: relative; display: grid; justify-items: center; width: 44px; height: 88px; align-content: center; }
+  /* The copper line, joined stop to stop. */
+  .rt li::before { content: ""; position: absolute; top: 0; bottom: 0; left: 21px; width: 2px; background: #c47a50; }
+  .rt li:first-child::before { top: 50%; }
+  .rt li:last-child::before { bottom: 50%; }
+  .rt a { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+  .rt a::before { content: ""; width: 14px; height: 14px; border: 2px solid #c47a50; border-radius: 50%; background: var(--v6-dark); transition: scale 250ms var(--v6-ease), background-color 250ms ease-out; }
+  .rt li[data-past] a::before { background: #c47a50; }
+  .rt a[aria-current]::before { background: var(--v6-pip); border-color: #fff; scale: 1.35; }
+  .rt a span { position: absolute; right: 44px; padding: 4px 10px; border-radius: 8px; background: var(--v6-dark); color: #fff; font: 600 var(--v6-small)/1.4 var(--v6-sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 180ms ease-out; }
+  .rt a:is(:hover, :focus-visible) span { opacity: 1; }
+  .v6 .rt a:focus-visible { outline: 3px solid var(--v6-pip); outline-offset: 0; }
+}

@@ -401,6 +401,8 @@ body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-
   background: rgb(18 22 51 / calc(1 - var(--hd-p)));
   color: var(--v6-on-dark);
 }
+/* Over a photo there is no bar: the picture runs up under the links. */
+body:has(:is(.h6-hero, .scene-head)) .hd { background: transparent; }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-shell {
   background: rgb(29 34 80 / var(--hd-p));
   border-color: rgb(255 255 255 / calc(0.12 * var(--hd-p)));
@@ -417,3 +419,4 @@ body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-menu { color: #fff; }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-row :focus-visible,
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link:focus-visible { outline-color: var(--v6-accent-on-dark); }
+body:has(:is(.h6-hero, .scene-head)) .hd .hd-quiet { color: #fff; }

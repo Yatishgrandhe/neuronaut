@@ -1,0 +1,98 @@
+/* ---------- First-load screen (v10) ----------
+   Markup and flight: components/loader.tsx. Contract: lib/boot.ts. Only transform, opacity and clip-path
+   move. One pass: the signal crosses the N (0.2 to 1.2s), the goal dot pops (1.25 to 1.55s), then the
+   reveal (to 2.15s). Without JavaScript the whole screen fades at 1.75s. */
+.boot { position: fixed; inset: 0; z-index: 1000; touch-action: none; animation: boot-hold 1.55s linear, boot-out 350ms ease 1.75s forwards; }
+/* With the script running, the CSS fade is only a late safety net. */
+html[data-boot-js] .boot { animation-delay: 0s, 3.8s; }
+html[data-boot-js]:not([data-boot="on"]) .boot { pointer-events: none; }
+.boot-bg { position: absolute; inset: 0; background: #121633; }
+.boot-centre { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; }
+.boot-n { --n: 120px; --u: calc(var(--n) / 64); position: relative; width: var(--n); height: var(--n); }
+.boot-mark { position: absolute; inset: 0; color: #fff; }
+.boot-mark-ink { color: var(--boot-ink, #fff); opacity: 0; }
+.boot-mark i { position: absolute; display: block; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
+.boot-edge { width: calc((var(--len) + 6) * var(--u)); height: calc(6 * var(--u)); margin: calc(-3 * var(--u)) 0 0 calc(-3 * var(--u)); border-radius: 99px; background: currentColor; transform-origin: calc(3 * var(--u)) 50%; transform: rotate(var(--a)); }
+.boot-node, .boot-goal, .boot-ring { width: calc(13 * var(--u)); height: calc(13 * var(--u)); margin: calc(-6.5 * var(--u)) 0 0 calc(-6.5 * var(--u)); border-radius: 50%; background: currentColor; }
+.boot-goal { width: calc(15 * var(--u)); height: calc(15 * var(--u)); margin: calc(-7.5 * var(--u)) 0 0 calc(-7.5 * var(--u)); }
+.boot-mark .boot-track { opacity: 0.14; }
+.boot-mark .boot-goal:not(.boot-track) { background: var(--pip); }
+.boot-mark .boot-ring { background: none; border: 2px solid var(--pip); opacity: 0; }
+.boot-mark .boot-signal { left: 0; top: 0; width: calc(9 * var(--u)); height: calc(9 * var(--u)); margin: calc(-4.5 * var(--u)) 0 0 calc(-4.5 * var(--u)); border-radius: 50%; background: var(--pip); box-shadow: 0 0 calc(7 * var(--u)) calc(2 * var(--u)) rgb(255 90 31 / 0.55); }
+
+/* The signal and each edge share their times and easing, so the line follows the dot exactly. */
+.boot-draw-0 { animation: boot-draw-0 420ms cubic-bezier(0.55, 0, 0.8, 0.6) 200ms backwards; }
+.boot-draw-1 { animation: boot-draw-1 290ms linear 620ms backwards; }
+.boot-draw-2 { animation: boot-draw-2 320ms cubic-bezier(0.2, 0.5, 0.35, 1) 910ms backwards; }
+.boot-signal { opacity: 0; transform: translate(calc(48 * var(--u)), calc(50 * var(--u))); animation: boot-signal 1030ms linear 200ms both; }
+.boot-lit { animation: boot-lit 280ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.boot-lit-0 { animation-delay: 120ms; }
+.boot-lit-1 { animation-delay: 600ms; }
+.boot-lit-2 { animation-delay: 890ms; }
+.boot-lit-3 { animation-delay: 1200ms; }
+.boot-pop { animation: boot-pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 1230ms backwards; }
+.boot-ring { animation: boot-ring 420ms cubic-bezier(0.1, 0.7, 0.3, 1) 1290ms forwards; }
+.boot-name { margin-top: 20px; font: 800 1.75rem/1 var(--font-schibsted), "Schibsted Fallback", sans-serif; letter-spacing: -0.02em; color: #fff; animation: boot-name 500ms cubic-bezier(0.2, 0.8, 0.2, 1) 750ms backwards; }
+
+@keyframes boot-hold { to { z-index: 1000; } }
+@keyframes boot-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+@keyframes boot-draw-0 { from { transform: rotate(var(--a)) scaleX(0); } }
+@keyframes boot-draw-1 { from { transform: rotate(var(--a)) scaleX(0); } }
+@keyframes boot-draw-2 { from { transform: rotate(var(--a)) scaleX(0); } }
+/* 420 of 1030ms to the top, 290 to the middle, 320 to the end. */
+@keyframes boot-signal {
+  0% { opacity: 1; transform: translate(calc(16 * var(--u)), calc(50 * var(--u))); animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.6); }
+  40.8% { opacity: 1; transform: translate(calc(16 * var(--u)), calc(16 * var(--u))); }
+  68.9% { opacity: 1; transform: translate(calc(32 * var(--u)), calc(33 * var(--u))); animation-timing-function: cubic-bezier(0.2, 0.5, 0.35, 1); }
+  100% { opacity: 0; transform: translate(calc(48 * var(--u)), calc(50 * var(--u))); }
+}
+@keyframes boot-lit { from { opacity: 0; transform: scale(0.6); } 45% { opacity: 1; transform: scale(1.35); } }
+@keyframes boot-pop { from { opacity: 0; transform: scale(0.2); } 55% { opacity: 1; transform: scale(1.35); } }
+@keyframes boot-ring { from { opacity: 0.9; transform: scale(0.8); } to { opacity: 0; transform: scale(3.2); } }
+@keyframes boot-name { from { opacity: 0; transform: translateY(8px); } }
+
+/* Nothing in the page starts until the reveal does. */
+html[data-boot="on"] body > :not(.boot),
+html[data-boot="on"] body > :not(.boot) *,
+html[data-boot="on"] body > :not(.boot) *::before,
+html[data-boot="on"] body > :not(.boot) *::after { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) { .boot { display: none; } }
+@media print { .boot { display: none; } }
+
+/* ---------- Travel between pages (v10) ----------
+   components/route-fade.tsx wraps each route in <ViewTransition> and sets html[data-travel] to "in"
+   (deeper) or "out" (back towards home). One camera: the page you leave passes you or falls away, the
+   next one comes to meet it. --travel-old-y and --travel-new-y are the middle of the screen measured
+   inside each page, so a scrolled page scales about what you are looking at. */
+.hd, .site-header { view-transition-name: site-header; }
+::view-transition { pointer-events: none; }
+/* The page being left stays solid until the next one covers it, so two dark pages never flash light. */
+::view-transition-group(.travel) { z-index: 1; }
+::view-transition-group(site-header) { animation: none; z-index: 100; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+::view-transition-old(.travel) { transform-origin: 50% var(--travel-old-y, 50vh); animation: travel-gone 260ms cubic-bezier(0.4, 0, 0.7, 1) 180ms both, travel-past 520ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+::view-transition-new(.travel) { transform-origin: 50% var(--travel-new-y, 50vh); animation: travel-come 320ms cubic-bezier(0.3, 0, 0.4, 1) 30ms both, travel-near 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+html[data-travel="out"]::view-transition-old(.travel) { animation-name: travel-gone, travel-away; }
+html[data-travel="out"]::view-transition-new(.travel) { animation-name: travel-come, travel-back; }
+@keyframes travel-gone { to { opacity: 0; } }
+@keyframes travel-come { from { opacity: 0; } }
+@keyframes travel-past { to { transform: scale(1.16); } }
+@keyframes travel-near { from { transform: scale(0.88); } }
+@keyframes travel-away { to { transform: scale(0.88); } }
+@keyframes travel-back { from { transform: scale(1.14); } }
+
+/* A photo carried from one page to the next (<SharedPhoto>). */
+::view-transition-group(.shared-photo) { animation-duration: 560ms; animation-timing-function: cubic-bezier(0.6, 0, 0.16, 1); z-index: 50; }
+::view-transition-old(.shared-photo), ::view-transition-new(.shared-photo) { width: 100%; height: 100%; object-fit: cover; }
+
+/* Where view transitions exist they replace the short entry fade; elsewhere the fade stays. */
+@supports (view-transition-class: travel) { .route { animation: none; } }
+@supports not (view-transition-class: travel) { .route { animation-duration: 220ms; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  ::view-transition-old(*) { display: none; }
+}

@@ -67,10 +67,29 @@ export function NextUp() {
         <h2 id="next-h">{l.title}</h2>
         <p className="lnext-sum">{l.summary}</p>
       </div>
-      <Link className="btn btn-primary btn-lg lnext-go" href={`/lesson/${l.id}`}>
+      <Link className="btn btn-ghost btn-lg lnext-go" href={`/lesson/${l.id}`}>
         {started ? "Continue" : "Start"} lesson {l.n}
       </Link>
     </section>
+  );
+}
+
+/** The button on a picture header: the next lesson of the course, or of one unit. */
+export function LearnStart({ moduleId }: { moduleId?: string }) {
+  const { state, ready } = useProgress();
+  const unit = units.find((u) => u.id === moduleId);
+  const pool = unit ? unit.lessons : units.flatMap((u) => u.lessons);
+  const course = ready ? nextLesson(state) : undefined;
+  // The server and a first visit: the pool's first lesson.
+  const open = ready ? pool.find((l) => !state.lessons[l.id] && isLessonUnlocked(state, l.id)) : pool[0];
+  const done = ready && pool.every((l) => state.lessons[l.id]);
+  const l = (!moduleId && pool.find((x) => x.id === course?.id)) || open || pool[0];
+  const locked = ready && !done && !open;
+  const started = ready && Object.keys(state.lessons).length > 0;
+  return (
+    <Link className="btn btn-primary btn-lg" href={done && !moduleId ? "/practice" : locked ? "/learn" : `/lesson/${l.id}`}>
+      {done ? (moduleId ? `Open lesson ${l.n} again` : "Practise what you know least") : locked ? "See where you are" : `${started ? "Continue with" : "Start"} lesson ${l.n}`}
+    </Link>
   );
 }
 

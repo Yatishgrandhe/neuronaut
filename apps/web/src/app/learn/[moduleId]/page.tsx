@@ -5,7 +5,9 @@ import { Loader } from "@/components/loader";
 import { notFound } from "next/navigation";
 import { getModule, hasArt, modules } from "@neuronaut/core";
 import { LessonArt } from "@/components/lesson-art";
-import { ArtCredit, TRAIN_LESSONS, TrainExtra } from "@/components/path-bits";
+import { LearnStart } from "@/components/learn-path";
+import { SceneHead, UNIT_SCENES } from "@/components/scene-head";
+import { TRAIN_LESSONS, TrainExtra } from "@/components/path-bits";
 import { LessonStatus } from "@/components/lesson-status";
 import { preview } from "@/lib/preview";
 import "../../syllabus.css";
@@ -34,32 +36,26 @@ async function ModuleBody({ params }: { params: PageProps<"/learn/[moduleId]">["
   if (!m) notFound();
   const index = modules.indexOf(m);
   const nextUnit = modules[index + 1];
-  // The unit's own picture is its last lesson's: the first one is the next thing on the page.
-  const heroId = m.lessons[m.lessons.length - 1].id;
-  const heroArt = hasArt(heroId) ? heroId : null;
-
   return (
     <article className="module-page">
-      <header className="wrap module-hero">
-        <div className="module-hero-copy">
-          <Link href="/learn" className="back-link">
-            Back to the course
-          </Link>
-          <h1>
-            <span className="module-n">Unit {index + 1}</span> {m.title}
-          </h1>
-          <p className="lede">{m.description}</p>
-          <p className="module-hero-facts num">
-            {m.lessons.length} lessons, {m.lessons.reduce((t, l) => t + l.minutes, 0)} minutes, {m.lessons.reduce((t, l) => t + l.exercises.length, 0)} questions
-          </p>
-        </div>
-        {heroArt ? (
-          <div className="module-hero-art">
-            <LessonArt name={heroArt} sizes="(max-width: 767px) 1px, 42vw" priority loop />
-            <ArtCredit />
-          </div>
-        ) : null}
-      </header>
+      <SceneHead
+        name={UNIT_SCENES[index % UNIT_SCENES.length]}
+        above={
+          <>
+            <Link href="/learn" className="back-link">
+              Back to the course
+            </Link>
+            <p className="module-n">Unit {index + 1}</p>
+          </>
+        }
+        title={m.title}
+        line={m.description}
+        action={<LearnStart moduleId={m.id} />}
+      >
+        <p className="module-hero-facts num">
+          {m.lessons.length} lessons, {m.lessons.reduce((t, l) => t + l.minutes, 0)} minutes, {m.lessons.reduce((t, l) => t + l.exercises.length, 0)} questions
+        </p>
+      </SceneHead>
 
       <div className="wrap module-body">
         <div>

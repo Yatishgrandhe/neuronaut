@@ -63,6 +63,9 @@ export function MatchGame() {
   const [cleared, setCleared] = useState<Set<string>>(new Set());
   const [flash, setFlash] = useState<{ kind: "hit" | "miss"; keys: string[] } | null>(null);
   const [said, setSaid] = useState("");
+  // The copper rod drawn from a term to its meaning while the pair joins.
+  const board = useRef<HTMLDivElement>(null);
+  const [rod, setRod] = useState<{ d: string; ends: [number, number][] } | null>(null);
   const [misses, setMisses] = useState(0);
   const [showClock, setShowClock] = useState(true);
   const [running, setRunning] = useState(false);
@@ -72,7 +75,8 @@ export function MatchGame() {
   const [finalMs, setFinalMs] = useState<number | null>(null);
   const wonH = useRef<HTMLHeadingElement>(null);
   const pairs = tiles.length / 2;
-  const won = pairs > 0 && cleared.size === pairs;
+  // The last pair gets its moment before the result replaces the board.
+  const won = pairs > 0 && cleared.size === pairs && !flash;
 
   useEffect(() => {
     const id = requestAnimationFrame(() => {
@@ -85,7 +89,7 @@ export function MatchGame() {
   // The green flash or the shake ends by itself; a new pair, a new round or leaving the page cancels it.
   useEffect(() => {
     if (!flash) return;
-    const t = setTimeout(() => setFlash(null), 620);
+    const t = setTimeout(() => setFlash(null), 900);
     return () => clearTimeout(t);
   }, [flash]);
 
@@ -114,6 +118,21 @@ export function MatchGame() {
     setCleared(next);
     setFlash({ kind: "hit", keys: [a.key, t.key] });
     setSaid(`Matched. ${next.size} of ${pairs}.`);
+    const box = board.current;
+    const [from, to] = (a.side === "term" ? [a, t] : [t, a]).map((x) => box?.querySelector(`[data-key="${x.key}"]`)?.getBoundingClientRect());
+    if (box && from && to) {
+      // Out of the term, along the gap between the columns, into the meaning: it never crosses the words.
+      const o = box.getBoundingClientRect();
+      const x1 = from.right - o.left - 4;
+      const x2 = to.left - o.left + 4;
+      const y1 = from.top + from.height / 2 - o.top;
+      const y2 = to.top + to.height / 2 - o.top;
+      const mid = (x1 + x2) / 2;
+      const r = Math.min((x2 - x1) / 2, Math.abs(y2 - y1) / 2);
+      const down = Math.sign(y2 - y1);
+      const d = r < 1 ? `M${x1} ${y1}L${x2} ${y2}` : `M${x1} ${y1}H${mid - r}Q${mid} ${y1} ${mid} ${y1 + r * down}V${y2 - r * down}Q${mid} ${y2} ${mid + r} ${y2}H${x2}`;
+      setRod({ d, ends: [[x1, y1], [x2, y2]] });
+    }
     if (next.size === pairs) {
       const ms = clock() - (start.current ?? 0);
       setFinalMs(ms);
@@ -206,7 +225,7 @@ export function MatchGame() {
           <StudyArt name="practice" sizes="(min-width: 1024px) 480px, 100vw" />
         </section>
       ) : (
-        <div className="mg-board">
+        <div className="mg-board" ref={board}>
           {(["term", "meaning"] as const).map((side) => (
             <div key={side} className="mg-col">
               <h2 id={`mg-${side}`}>{side === "term" ? "Terms" : "Meanings"}</h2>
@@ -221,6 +240,7 @@ export function MatchGame() {
                         <button
                           type="button"
                           className="mg-tile"
+                          data-key={t.key}
                           data-gone={(gone && !marked(t.key, "hit")) || undefined}
                           data-hit={marked(t.key, "hit")}
                           data-miss={marked(t.key, "miss")}
@@ -237,6 +257,15 @@ export function MatchGame() {
               </ul>
             </div>
           ))}
+          {flash?.kind === "hit" && rod ? (
+            <svg key={flash.keys.join()} className="mg-rod" aria-hidden="true">
+              <path className="mg-rod-body" d={rod.d} pathLength={1} />
+              <path className="mg-rod-shine" d={rod.d} pathLength={1} />
+              {rod.ends.map(([x, y], n) => (
+                <circle key={n} cx={x} cy={y} r={5} />
+              ))}
+            </svg>
+          ) : null}
         </div>
       )}
       <p className="visually-hidden" aria-live="polite">
