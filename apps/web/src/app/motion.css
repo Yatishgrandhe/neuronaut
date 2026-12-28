@@ -189,11 +189,12 @@
     :root:root :is(.lp-main, .lp-thumb .lesson-art, .lp-unit-head, .ml-row, .pg-badges li, .pg-skill, .ab-rows > div, .ab-docs li, .ab-credits li, .src-list li, .ab-brand > *, .st-ways, .sp li) {
       animation: mo-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%;
     }
-    :root:root .pg-badges li:nth-child(even) { animation-range: entry 20% entry 110%; }
-    :root:root .sp li:nth-child(2) { animation-range: entry 15% entry 105%; }
-    :root:root .sp li:nth-child(3) { animation-range: entry 30% entry 120%; }
-    :root:root .sp li:nth-child(4) { animation-range: entry 45% entry 135%; }
-    :root:root .sp li:nth-child(5) { animation-range: entry 60% entry 150%; }
-    :root:root .sp li:nth-child(6) { animation-range: entry 75% entry 165%; }
+    /* Staggers end by "fully in view": a later end can be out of the scroll's reach at the foot of a page. */
+    :root:root .pg-badges li:nth-child(even) { animation-range: entry 20% entry 100%; }
+    :root:root .sp li:nth-child(2) { animation-range: entry 10% entry 100%; }
+    :root:root .sp li:nth-child(3) { animation-range: entry 20% entry 100%; }
+    :root:root .sp li:nth-child(4) { animation-range: entry 30% entry 100%; }
+    :root:root .sp li:nth-child(5) { animation-range: entry 40% entry 100%; }
+    :root:root .sp li:nth-child(6) { animation-range: entry 50% entry 100%; }
   }
 }

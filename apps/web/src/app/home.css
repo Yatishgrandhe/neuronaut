@@ -151,11 +151,13 @@
     .fm-view { display: block; position: absolute; inset: 0; }
     /* As wide as the screen. A tall window keeps the picture near the top; a flat one trims it top and bottom. */
     .fm-view :is(img, canvas) { position: absolute; left: 0; top: clamp(-100%, calc((100svh - 56.25vw) * 0.6 + 24px), 72px); width: 100%; height: auto; aspect-ratio: 16 / 9; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 66%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 66%, transparent); }
-    .fm-view canvas { opacity: 0; transition: opacity 300ms ease-out; }
+    .fm-view canvas { opacity: 0; transition: opacity 180ms ease-out; }
     .fm-view canvas[data-ready] { opacity: 1; }
     .fm-steps { position: absolute; inset: auto 0 76px; margin: 0 auto; gap: 0; align-items: end; }
     .fm-step { grid-area: 1 / 1; display: block; opacity: 0; translate: 0 10px; transition: opacity 120ms ease-out, translate 120ms ease-out; }
-    .fm-step[data-on] { opacity: 1; translate: none; transition: opacity 260ms ease-out 120ms, translate 260ms ease-out 120ms; }
+    .fm-step[data-on] { opacity: 1; translate: none; transition: opacity 180ms ease-out 40ms, translate 180ms ease-out 40ms; }
+    /* A fast pass shows the film alone: no run of five captions flashing by. */
+    .fm-steps[data-hush] .fm-step { opacity: 0; translate: none; transition: opacity 120ms ease-out; }
     .fm-step picture { display: none; }
     .fm-ctl { position: absolute; inset: auto 0 16px; display: flex; align-items: center; gap: var(--v6-s8); font-size: var(--v6-body); color: var(--v6-on-dark-2); }
     .fm-ctl span { min-width: 4em; text-align: center; }
@@ -235,6 +237,14 @@ button.pb-part { cursor: pointer; transition: border-color 150ms ease-out; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .home :is(.pc-grid > *, .h6-how .h6-h2, .h6-how-grid, .cx-head, .hc7-side, .hc7-row, .rv-week, .h6-faq-grid > *, .fm-end > *) { animation: h6-rise linear both; animation-timeline: view(); animation-range: entry 0% entry min(100%, 260px); }
+    /* The two sections that lap the end of a stage wait until its paper has covered the picture. */
+    @media (scripting: enabled) and (min-height: 500px) {
+      .home :is(#home-prompt, #home-check) .pc-grid > * { animation-range: entry 12svh entry 30svh; }
+      /* One column starts higher up the section, so on a narrow screen it waits a little longer. */
+      @media (max-width: 899px) {
+        .home :is(#home-prompt, #home-check) .pc-grid > * { animation-range: entry 20svh entry 32svh; }
+      }
+    }
   }
 }
 @keyframes h6-rise { from { opacity: 0; translate: 0 36px; } }

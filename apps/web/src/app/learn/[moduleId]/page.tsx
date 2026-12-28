@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
-import { Loader } from "@/components/loader";
 import { notFound } from "next/navigation";
 import { getModule, hasArt, modules } from "@neuronaut/core";
 import { LessonArt } from "@/components/lesson-art";
@@ -21,16 +19,11 @@ export async function generateMetadata({ params }: PageProps<"/learn/[moduleId]"
   return m ? { title: m.title, description: m.description, ...preview(m.id, `${m.title}, a free Neuronaut unit`) } : {};
 }
 
-export default function ModulePage({ params }: PageProps<"/learn/[moduleId]">) {
-  // URL data is read inside Suspense, as on the lesson page.
-  return (
-    <Suspense fallback={<Loader full />}>
-      <ModuleBody params={params} />
-    </Suspense>
-  );
-}
+// No Suspense fallback: the page you are on stays until this one is whole, so the camera travels onto
+// real content. Every id is prerendered (generateStaticParams), so the wait is one static file.
+export const instant = false;
 
-async function ModuleBody({ params }: { params: PageProps<"/learn/[moduleId]">["params"] }) {
+export default async function ModulePage({ params }: PageProps<"/learn/[moduleId]">) {
   const { moduleId } = await params;
   const m = getModule(moduleId);
   if (!m) notFound();

@@ -40,15 +40,16 @@
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 500px) {
-  .st { height: 200svh; }
+  .st { height: 180svh; }
   .st-pin { position: sticky; top: 0; height: 100svh; min-height: 0; }
   /* What a picture opened into carries straight on: the next section starts on the end of the stage, see
      through there, so its words come up over the paper (or the midnight) without an empty screen. */
   .home :is(#home-film, #home-prompt, #home-check) { --lap: 58svh; position: relative; z-index: 2; margin-top: calc(-1 * var(--lap)); background: linear-gradient(transparent var(--lap), var(--v6-sand) 0); }
-  .home #home-film { --lap: 46svh; background: linear-gradient(transparent var(--lap), var(--v6-dark) 0); }
+  /* The film's words rise over the foot of the picture, so its midnight comes up softly under them. */
+  .home #home-film { --lap: 46svh; background: linear-gradient(transparent, rgb(18 22 51 / 0.9) 7svh, var(--v6-dark) 34svh); }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 500px) and (max-width: 767px) {
-  .st { height: 185svh; }
+  .st { height: 172svh; }
 }
 
 /* The notebook's pages are the brightest thing on any of the three, so its midnight reaches further. */

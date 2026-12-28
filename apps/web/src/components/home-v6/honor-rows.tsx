@@ -60,8 +60,10 @@ export function HonorRows({ rows }: { rows: HonorRow[] }) {
             aria-expanded={i === active}
             aria-controls={`hc7-why-${i}`}
             onClick={() => onClick(i)}
-            onPointerEnter={() => {
-              if (!pinned) setActive(i);
+            // Only when the pointer itself moves: rows that scroll past a resting pointer must not open,
+            // because their height would push the page around in the middle of a scroll.
+            onPointerMove={(e) => {
+              if (!pinned && (e.movementX || e.movementY)) setActive(i);
             }}
             onFocus={() => setActive(i)}
           >

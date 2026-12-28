@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { damp, onScrollFrame, track } from "@/lib/scroll-clock";
 
 /**
  * Drives the camera of the scene inside it (`data-scene-progress`, components/scene.tsx) from the moment
@@ -11,24 +12,24 @@ export function Climb({ children, className }: { children: ReactNode; className:
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let frame = 0;
-    const draw = () => {
-      frame = 0;
-      const top = el.getBoundingClientRect().top + scrollY;
-      const start = top - innerHeight;
-      const end = Math.min(top + el.offsetHeight, document.documentElement.scrollHeight) - innerHeight * 0.5;
-      el.style.setProperty("--p", Math.min(1, Math.max(0, (scrollY - start) / (end - start || 1))).toFixed(4));
-    };
-    const wake = () => {
-      frame ||= requestAnimationFrame(draw);
-    };
-    wake();
-    addEventListener("scroll", wake, { passive: true });
-    addEventListener("resize", wake);
+    const spot = track(el);
+    let at: number | null = null;
+    let drawn = "";
+    const stop = onScrollFrame({
+      write({ y, dt, vh, max }) {
+        const { top, height } = spot.box;
+        const start = top - vh;
+        const end = Math.min(top + height, max + vh) - vh * 0.5;
+        const to = Math.min(1, Math.max(0, (y - start) / (end - start || 1)));
+        at = at === null ? to : damp(at, to, dt);
+        const p = at.toFixed(4);
+        if (p !== drawn) el.style.setProperty("--p", (drawn = p));
+        return at !== to;
+      },
+    });
     return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener("scroll", wake);
-      removeEventListener("resize", wake);
+      stop();
+      spot.release();
     };
   }, []);
   return (

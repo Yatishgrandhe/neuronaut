@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
+import { whenReady } from "@/lib/boot";
 import { SCENES, type SceneName } from "@/lib/scenes";
 import "./scene.css";
 
@@ -16,8 +17,8 @@ const set = (n: string, ext: string) => [640, 1280, 1920].map((w) => `/scenes/${
  *   `stage.style.setProperty("--p", String(n))`. It is read from the style attribute, so a value that only
  *   comes from a stylesheet or a CSS animation is not seen. No events or refs into the scene are needed.
  *
- * The <img> is the picture; the depth renderer is a canvas faded in over it, loaded only when the scene is
- * near the screen. Reduced motion, Save-Data, no WebGL 2 or a lost context keep the still (of `name`, so a
+ * The <img> is the picture; the page's one depth renderer (scene-gl.ts) fades a canvas in over it, nearest
+ * scenes first. Reduced motion, Save-Data, no WebGL 2 or a lost context keep the still (of `name`, so a
  * page must not depend on `to` being visible). Decorative unless `described`.
  */
 export function Scene({ name, to, sizes = "100vw", priority = false, travel = 0.5, pointer = true, described = false, className }: {
@@ -33,18 +34,32 @@ export function Scene({ name, to, sizes = "100vw", priority = false, travel = 0.
     if (still.matches || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
     let stop: (() => void) | undefined;
     let gone = false;
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      import("./scene-gl").then(
+    let cancel = () => {};
+    // Every scene joins the renderer once the page has opened and has a moment to spare; it decides which
+    // pictures to fetch and draw first.
+    const ready = whenReady(() => {
+      const go = () => import("./scene-gl").then(
         (gl) => { if (!gone) stop = gl.mount(el, { name, to, travel, pointer }); },
         () => {}, // the chunk did not load: the still stays
       );
-    }, { rootMargin: "60% 0px" });
-    io.observe(el);
-    const off = () => { if (still.matches) { io.disconnect(); stop?.(); gone = true; } };
+      if (typeof requestIdleCallback === "function") {
+        const id = requestIdleCallback(go, { timeout: 600 });
+        cancel = () => cancelIdleCallback(id);
+      } else {
+        const id = setTimeout(go, 60);
+        cancel = () => clearTimeout(id);
+      }
+    });
+    const quit = () => {
+      gone = true;
+      ready();
+      cancel();
+      stop?.();
+      stop = undefined;
+    };
+    const off = () => { if (still.matches) quit(); };
     still.addEventListener("change", off);
-    return () => { gone = true; io.disconnect(); still.removeEventListener("change", off); stop?.(); };
+    return () => { still.removeEventListener("change", off); quit(); };
   }, [name, to, travel, pointer]);
 
   return (

@@ -53,11 +53,17 @@ class Direction extends Component<{ path: string; children: ReactNode }> {
     // A hash-only step stays on this page and must not count for the next navigation.
     this.popped = window.location.pathname !== this.props.path;
   };
+  // A click after a Back or Forward that changed nothing must not inherit its animation.
+  onClick = () => {
+    this.popped = false;
+  };
   componentDidMount() {
     window.addEventListener("popstate", this.onPop);
+    window.addEventListener("click", this.onClick, true);
   }
   componentWillUnmount() {
     window.removeEventListener("popstate", this.onPop);
+    window.removeEventListener("click", this.onClick, true);
   }
   getSnapshotBeforeUpdate(prev: { path: string }) {
     return prev.path === this.props.path ? null : middle();

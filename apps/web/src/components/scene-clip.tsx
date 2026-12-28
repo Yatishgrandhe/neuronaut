@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { stopped } from "./loop-video";
+import { stopped, useTurn } from "./loop-video";
 import "./scene-clip.css";
 
 /**
@@ -35,58 +35,25 @@ export function SceneClip({ name, className, described = false, sizes = "100vw" 
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [calm, setCalm] = useState(true);
-  const [near, setNear] = useState(false);
-  const [seen, setSeen] = useState(false);
-  const [tab, setTab] = useState(true);
   const [want, setWant] = useState(true);
   const [shown, setShown] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const el = box.current;
-    if (!el) return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    const prefer = () => setCalm(reduce.matches || conn?.saveData === true);
-    const visible = () => setTab(document.visibilityState === "visible");
-    const observers: IntersectionObserver[] = [];
-    const begin = () => {
-      prefer();
-      visible();
-      setWant(!stopped.byVisitor);
-      const soon = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "50% 0px" });
-      const on = new IntersectionObserver(([e]) => {
-        setSeen(e.isIntersecting);
-        // A picture stopped elsewhere on the page since this one mounted starts still too.
-        if (e.isIntersecting && stopped.byVisitor) setWant(false);
-      }, { threshold: 0.2 });
-      soon.observe(el);
-      on.observe(el);
-      observers.push(soon, on);
+    const prefer = () => {
+      setCalm(reduce.matches || conn?.saveData === true);
+      if (stopped.byVisitor) setWant(false);
     };
-    if (document.readyState === "complete") begin();
-    else window.addEventListener("load", begin, { once: true });
+    prefer();
     reduce.addEventListener("change", prefer);
-    document.addEventListener("visibilitychange", visible);
-    return () => {
-      el.querySelector("video")?.pause(); // a page kept in the background must not go on playing
-      observers.forEach((o) => o.disconnect());
-      window.removeEventListener("load", begin);
-      reduce.removeEventListener("change", prefer);
-      document.removeEventListener("visibilitychange", visible);
-    };
+    return () => reduce.removeEventListener("change", prefer);
   }, []);
 
+  // A picture stopped elsewhere on the page since this one mounted starts still too.
+  const near = useTurn(box, video, want && !calm && !failed, () => stopped.byVisitor && setWant(false));
   const load = near && !calm && !failed;
-
-  useEffect(() => {
-    const el = video.current;
-    if (!el) return;
-    if (want && seen && tab) {
-      // Refused (low-power mode, or paused again before it began): the still picture stays.
-      el.play().catch(() => {});
-    } else el.pause();
-  }, [load, want, seen, tab]);
 
   // The video is removed under `calm`, so the next one has to fade in again.
   if (shown && calm) setShown(false);

@@ -1058,6 +1058,11 @@ copy rules, accessibility rules and the centred one-screen hero with its next-wo
   sit beside the photos. They replace flat paper models and flat CSS shapes as they are redone.
 - **Travel.** Scenes hand over to each other: the camera arrives, stops while there is something to read, and moves on.
   Scrolling is never taken over; pinned stages use `position: sticky`.
+- **Scrolling holds up at any speed** (2026-12-28). One shared clock (`lib/scroll-clock.ts`) and time-based damping of about
+  40 ms, so motion lags the same at any frame rate. One WebGL context for all scenes, never one each. Decoding, uploading
+  and starting videos wait until a flick is over, and at most two videos play. There is always a right picture to show (the
+  still, or the film's small copy); detail gives way, never time. Content that was flicked past is simply there. Nothing
+  changes height because the page scrolled under a resting pointer. Check with `apps/web/scripts/scroll-stress.mjs`.
 - **Text on a picture** sits on its dark part, or on a flat or fading midnight scrim (allowed here): 4.5:1 measured at the
   brightest pixel behind it. Display type may go up to 9rem on a scene.
 - **Disclosure.** These are AI-made pictures on a site that teaches disclosure: every page that uses one says "Pictures made

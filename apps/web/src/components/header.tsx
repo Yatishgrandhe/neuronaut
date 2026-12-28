@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { allLessons, dayKey, hasArt, levelForXp, visibleStreak } from "@neuronaut/core";
+import { onScrollFrame } from "@/lib/scroll-clock";
 import { Pip, Wordmark } from "./brand";
 import { units } from "./home-sky/content";
 import { LessonArt } from "./lesson-art";
@@ -193,7 +194,7 @@ export function Header() {
     return () => watch.disconnect();
   }, [menu]);
 
-  // Scroll-linked morph. On every animation frame with a scroll, one CSS variable is written straight
+  // Scroll-linked morph. On every frame of the scroll clock that changes it, one CSS variable is written straight
   // to the header (no React re-render); nav.css turns it into the capsule, the links and the logo, so
   // the header keeps its height and the page never reflows:
   //  --hd-p: 0..1, how far the bar has become a capsule over the first 48px of scroll.
@@ -204,23 +205,16 @@ export function Header() {
     if (!header) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     const RAMP = 48;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const y = Math.max(0, window.scrollY);
-      const p = still.matches ? (y > 24 ? 1 : 0) : Math.min(1, y / RAMP);
-      header.style.setProperty("--hd-p", p.toFixed(3));
-      header.toggleAttribute("data-moved", p >= 0.5);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-    };
+    let drawn = "";
+    return onScrollFrame({
+      write({ y }) {
+        const p = (still.matches ? (y > 24 ? 1 : 0) : Math.min(1, y / RAMP)).toFixed(3);
+        if (p === drawn) return;
+        drawn = p;
+        header.style.setProperty("--hd-p", p);
+        header.toggleAttribute("data-moved", Number(p) >= 0.5);
+      },
+    });
   }, [path]);
 
   // While the menu is open: the rest of the page is inert, Tab cycles inside the header and the

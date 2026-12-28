@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { SceneName } from "@/lib/scenes";
+import { damp, onScrollFrame, track, wake } from "@/lib/scroll-clock";
 import { Scene } from "../scene";
 import "./stage.css";
 
@@ -40,9 +41,9 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
  * with a portal, when the still takes over, when the camera flies in and when the surface opens.
  */
 const BEATS = {
-  1: { travel: [0.04, 0.72], leave: [0.3, 0.42], veil: [0.62, 0.78], still: [1, 1], fly: [1, 1], open: [1, 1] },
-  2: { travel: [0.02, 0.32], leave: [0.18, 0.28], veil: [1, 1], still: [0.27, 0.35], fly: [0.33, 0.56], open: [0.42, 0.62] },
-  3: { travel: [0.04, 0.52], leave: [0.22, 0.34], veil: [1, 1], still: [1, 1], fly: [1, 1], open: [0.45, 0.63] },
+  1: { travel: [0.04, 0.74], leave: [0.28, 0.42], veil: [0.72, 0.96], still: [1, 1], fly: [1, 1], open: [1, 1] },
+  2: { travel: [0.02, 0.4], leave: [0.22, 0.34], veil: [1, 1], still: [0.3, 0.39], fly: [0.37, 0.6], open: [0.45, 0.66] },
+  3: { travel: [0.04, 0.58], leave: [0.26, 0.38], veil: [1, 1], still: [1, 1], fly: [1, 1], open: [0.47, 0.68] },
 } as const;
 
 /**
@@ -64,10 +65,24 @@ export function Stage({ n, id, lines, about, href, lessons, from, to, portal }: 
     if (!el || !box) return;
     const moving = matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 500px)");
     const beat = BEATS[n];
-    let frame = 0;
-    let near = false;
+    const section = track(el);
+    const view = track(box);
+    const picture = still.current?.querySelector("img");
+    const near = new IntersectionObserver(([x]) => {
+      if (!x.isIntersecting || !picture) return;
+      near.disconnect();
+      // Decode the still before the camera needs it, not on the frame it first shows.
+      picture.loading = "eager";
+      picture.decode().catch(() => {});
+    }, { rootMargin: "150% 0px" });
+    near.observe(el);
+    /** The damped scroll into the stage, in pixels: -one screen (arriving) to the end of the pin. */
+    let at: number | null = null;
+    let drawn = "";
 
     const reset = () => {
+      drawn = "";
+      at = null;
       el.removeAttribute("data-live");
       for (const v of ["--e", "--out", "--veil"]) el.style.removeProperty(v);
       driver.current?.style.removeProperty("--p");
@@ -76,14 +91,10 @@ export function Stage({ n, id, lines, about, href, lessons, from, to, portal }: 
       sheet.current?.removeAttribute("style");
     };
 
-    const draw = () => {
-      frame = 0;
-      if (!moving.matches) return reset();
-      const r = el.getBoundingClientRect();
-      const W = box.clientWidth;
-      const H = box.clientHeight;
-      const e = clamp((innerHeight - r.top) / innerHeight);
-      const p = clamp(-r.top / (r.height - H || 1));
+    /** Everything on the stage, from one number, in one frame. */
+    const draw = (pos: number, W: number, H: number, vh: number, h: number) => {
+      const e = clamp((vh + pos) / vh);
+      const p = clamp(pos / (h - H || 1));
       el.dataset.live = "";
       el.style.setProperty("--e", e.toFixed(4));
       el.style.setProperty("--out", ease(span(p, beat.leave[0], beat.leave[1])).toFixed(4));
@@ -154,23 +165,33 @@ export function Stage({ n, id, lines, about, href, lessons, from, to, portal }: 
       s.style.clipPath = `polygon(${points.join(",")})`;
     };
 
-    const wake = () => {
-      if (near && !frame) frame = requestAnimationFrame(draw);
-    };
-    const io = new IntersectionObserver(([x]) => {
-      near = x.isIntersecting;
-      if (!frame) frame = requestAnimationFrame(draw);
-    }, { rootMargin: "20% 0px" });
-    io.observe(el);
-    addEventListener("scroll", wake, { passive: true });
-    addEventListener("resize", wake);
-    moving.addEventListener("change", draw);
+    const stop = onScrollFrame({
+      write({ y, dt, vh }) {
+        if (!moving.matches) {
+          if (drawn) reset();
+          return;
+        }
+        const { top, height } = section.box;
+        const { width: W, height: H } = view.box;
+        if (!height || !H) return;
+        // Past either end nothing changes, so a jump from far away is only ever one quick camera move.
+        const to = Math.min(height - H, Math.max(-vh, y - top));
+        at = at === null ? to : damp(at, to, dt, 40, 0.4);
+        const key = `${at} ${W} ${H} ${vh} ${height}`;
+        if (key !== drawn) {
+          drawn = key;
+          draw(at, W, H, vh, height);
+        }
+        return at !== to;
+      },
+    });
+    moving.addEventListener("change", wake);
     return () => {
-      io.disconnect();
-      cancelAnimationFrame(frame);
-      removeEventListener("scroll", wake);
-      removeEventListener("resize", wake);
-      moving.removeEventListener("change", draw);
+      stop();
+      near.disconnect();
+      section.release();
+      view.release();
+      moving.removeEventListener("change", wake);
       reset();
     };
   }, [n, portal]);

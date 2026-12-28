@@ -31,23 +31,20 @@ body .hd .hd-row.w6 {
 }
 
 /* ---------- Capsule: the layer behind the bar ----------
-   Inset, radius, fill, border and shadow all follow --hd-p. It is absolutely placed, so moving it
-   repaints the header only. At --hd-p 0 it is invisible and the bar is a plain transparent strip. */
+   Drawn once at its final shape; only its opacity and transform follow --hd-p, so scrolling composites it
+   without repainting. At --hd-p 0 it is invisible and the bar is a plain transparent strip. */
 .hd .hd-shell {
-  --x: calc(var(--hd-p) * max(12px, (100cqw - 1120px) / 2));
-  --y: calc(var(--hd-p) * 8px);
+  --x: max(12px, (100cqw - 1120px) / 2);
   position: absolute;
   z-index: -1;
-  top: 0;
-  left: 0;
-  box-sizing: border-box;
-  width: calc(100% - 2 * var(--x));
-  height: calc(100% - 2 * var(--y));
-  translate: var(--x) var(--y);
-  border-radius: calc(var(--hd-p) * 999px);
-  background: rgb(255 255 255 / var(--hd-p)); /* a strip of paper, not frosted glass */
-  border: 1px solid rgb(20 23 28 / calc(0.08 * var(--hd-p)));
-  box-shadow: 4px 8px 24px -4px rgb(18 22 51 / calc(0.18 * var(--hd-p)));
+  inset: 8px var(--x);
+  border-radius: 999px;
+  background: #fff; /* a strip of paper, not frosted glass */
+  border: 1px solid rgb(20 23 28 / 0.08);
+  box-shadow: 4px 8px 24px -4px rgb(18 22 51 / 0.18);
+  opacity: var(--hd-p);
+  transform: scale(calc(1.08 - 0.08 * var(--hd-p)), calc(1.3 - 0.3 * var(--hd-p)));
+  will-change: transform, opacity;
   pointer-events: none;
 }
 
@@ -277,7 +274,7 @@ body .hd .hd-row.w6 {
   }
   /* Same capsule on a phone and a tablet, with a narrower inset. */
   .hd .hd-shell {
-    --x: calc(var(--hd-p) * 10px);
+    --x: 10px;
   }
 }
 
@@ -404,9 +401,9 @@ body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-
 /* Over a photo there is no bar: the picture runs up under the links. */
 body:has(:is(.h6-hero, .scene-head)) .hd { background: transparent; }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-shell {
-  background: rgb(29 34 80 / var(--hd-p));
-  border-color: rgb(255 255 255 / calc(0.12 * var(--hd-p)));
-  box-shadow: 4px 8px 24px -4px rgb(10 14 38 / calc(0.6 * var(--hd-p)));
+  background: #1d2250;
+  border-color: rgb(255 255 255 / 0.12);
+  box-shadow: 4px 8px 24px -4px rgb(10 14 38 / 0.6);
 }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-brand .wordmark-text { color: #fff; }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link { color: var(--v6-on-dark); }
@@ -420,3 +417,17 @@ body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-row :focus-visible,
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link:focus-visible { outline-color: var(--v6-accent-on-dark); }
 body:has(:is(.h6-hero, .scene-head)) .hd .hd-quiet { color: #fff; }
+
+/* ---------- Overscroll ----------
+   Every page starts on a dark band and ends on the dark footer, so what shows past either end of a bounce
+   or a hard flick is midnight, not a white strip. The body keeps its own paper (and its own stacking
+   context, so layers behind the content still paint above that paper). */
+html:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) { background: var(--v6-dark); }
+html:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) > body { min-height: 100svh; isolation: isolate; }
+@media print { html { background: none !important; } }
+
+/* Without JavaScript nothing tells the bar the page has moved, so it is the capsule from the start and
+   its words stay readable over the light sections. */
+@media (scripting: none) {
+  .hd { --hd-p: 1; }
+}

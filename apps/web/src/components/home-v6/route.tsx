@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { onScrollFrame, track } from "@/lib/scroll-clock";
 import { units } from "../home-sky/content";
 import "./route.css";
 
@@ -11,23 +12,24 @@ import "./route.css";
 export function Route() {
   const [at, setAt] = useState(0);
   useEffect(() => {
-    let frame = 0;
-    const draw = () => {
-      frame = 0;
-      const mid = innerHeight / 2;
-      const end = document.getElementById("home-how")?.getBoundingClientRect().top ?? 0;
-      let now = 0;
-      for (const u of units) if ((document.getElementById(`home-unit-${u.n}`)?.getBoundingClientRect().top ?? Infinity) < mid) now = u.n;
-      setAt(end < mid ? 0 : now);
+    const find = (id: string) => {
+      const el = document.getElementById(id);
+      return el ? track(el) : null;
     };
-    const wake = () => {
-      frame ||= requestAnimationFrame(draw);
-    };
-    wake();
-    addEventListener("scroll", wake, { passive: true });
+    const stops = units.map((u) => ({ n: u.n, spot: find(`home-unit-${u.n}`) }));
+    const after = find("home-how");
+    const stop = onScrollFrame({
+      write({ y, vh }) {
+        const mid = y + vh / 2;
+        let now = 0;
+        for (const u of stops) if (u.spot && u.spot.box.top < mid) now = u.n;
+        setAt(after && after.box.top < mid ? 0 : now);
+      },
+    });
     return () => {
-      cancelAnimationFrame(frame);
-      removeEventListener("scroll", wake);
+      stop();
+      for (const u of stops) u.spot?.release();
+      after?.release();
     };
   }, []);
 

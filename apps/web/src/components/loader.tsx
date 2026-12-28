@@ -106,7 +106,7 @@ el.animate([{opacity:1,visibility:"visible"},{opacity:1,visibility:"visible",off
 ready()}
 el.addEventListener("animationstart",function(e){if(e.animationName==="boot-hold")setTimeout(ready,4000)});
 el.addEventListener("animationend",function(e){if(e.animationName==="boot-hold")fly()});
-setTimeout(ready,9000);
+(function safety(){if(d.hidden){document.addEventListener("visibilitychange",safety,{once:true});return}setTimeout(ready,9000)})();
 }catch(e){document.documentElement.removeAttribute("data-boot")}})()`;
 
 /**
