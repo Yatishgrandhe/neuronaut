@@ -66,7 +66,7 @@ export default function SourcesPage() {
                   <li key={a.item}>
                     {a.source ? <a href={a.source}>{a.item}</a> : a.item}
                     <span>
-                      {a.creator}. {a.license}.{!a.source ? ` Source link: ${TEAM_GAP.toLowerCase()}.` : null}
+                      {a.creator}. {a.license}.{!a.source && !a.madeForSite ? ` Source link: ${TEAM_GAP.toLowerCase()}.` : null}
                     </span>
                   </li>
                 ))}

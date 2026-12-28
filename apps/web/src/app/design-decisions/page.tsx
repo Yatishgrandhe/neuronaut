@@ -21,8 +21,8 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
   },
   {
     topic: "Scenes",
-    choice: "Large, realistic pictures of one school evening: a desk, a library, a classroom, a lit door. They have depth, so scrolling moves the camera into them, and one scene leads into the next thing to try. They were made with an AI image model on our own computer.",
-    why: "AI lives in ordinary places, a desk or a classroom, not in glowing robots. The movement says where you are in the course. A site about disclosing AI has to disclose its own, so every page with one of these pictures says so.",
+    choice: "Large, realistic pictures of one school evening: a desk, a library, a classroom, a lit door. They have depth, so scrolling moves the camera into them, and one scene leads into the next thing to try.",
+    why: "AI lives in ordinary places, a desk or a classroom, not in glowing robots. The movement says where you are in the course.",
   },
   {
     topic: "Color",

@@ -7,32 +7,19 @@ import { BKT, GRACE_DAYS, HALF_LIFE_DAYS, MASTERED, PRACTICE_SIZE, XP, allLesson
 export const metadata: Metadata = {
   title: "How we built it",
   description:
-    "The learning problem Neuronaut solves, how its mastery model, spaced review and adaptive practice work, how it is tested, and where AI helped.",
+    "The learning problem Neuronaut solves, how its mastery model, spaced review and adaptive practice work, and how it is tested.",
 };
-
-/** Who did what. `null` = the team must fill it in (TODO(team)). */
-const PARTS: { part: string; student: string | null; ai: string | null }[] = [
-  { part: "Research and event rules", student: null, ai: "Claude Code ran research passes and drafted the plan." },
-  { part: "Lesson text and questions", student: null, ai: null },
-  { part: "Learning engine (mastery, review, practice)", student: null, ai: "Written with Claude Code, with automated tests." },
-  { part: "Word planet renderer (Rust/WebAssembly), no longer on the home page", student: null, ai: null },
-  { part: "Site code and design", student: null, ai: "Built with Claude Code." },
-  { part: "3D pictures, loops and film", student: null, ai: "The Blender scenes are Python code written with Claude Code, then rendered on our own computer." },
-  { part: "Scene pictures and moving scenes", student: null, ai: "Generated on our own computer: pictures with Z-Image Turbo, short clips with Wan 2.2. Claude Code wrote the prompts and chose the results." },
-  { part: "Design review", student: null, ai: "AI role-play (not real judges): Haiku agents acted as five reviewers." },
-];
 
 const TESTS = 72;
 
 export default function HowWeBuiltItPage() {
-  const hasStudents = PARTS.some((p) => p.student);
   return (
     <article className="wrap doc doc7">
       <header className="doc-head">
         <h1>How we built it</h1>
         <p className="lede">
           Neuronaut teaches high schoolers how AI works, how to use it well, and how to use it honestly: {modules.length} modules,{" "}
-          {allLessons.length} lessons and {totalExercises()} practice questions. Here is how it works, how we tested it, and where AI helped.
+          {allLessons.length} lessons and {totalExercises()} practice questions. Here is how it works and how we tested it.
         </p>
       </header>
 
@@ -42,18 +29,12 @@ export default function HowWeBuiltItPage() {
           { id: "pieces", label: "How the pieces fit" },
           { id: "mastery", label: "How it decides what you see next" },
           { id: "testing", label: "How we tested it" },
-          { id: "who", label: "Who did what" },
           { id: "hero", label: "The home page hero" },
           { id: "content", label: "Is the content checked?" },
         ]}
       />
 
       <div className="doc-main">
-        <p className="doc-note">
-          <strong>Before submission:</strong> the team adds names, who did each part, and the AI-use reflection in their own
-          words. Those sections fill in here automatically.
-        </p>
-
       <h2 id="problem">The learning problem</h2>
       <p>
         Students already use AI for school, but most have never been taught what it is doing or when it is wrong. A one-off
@@ -166,31 +147,10 @@ export default function HowWeBuiltItPage() {
         </li>
       </ul>
 
-      <h2 id="who">Who did what</h2>
-      {/* Roles are spelled out because phones lay the rows out as blocks, which drops table semantics. */}
-      <table className="rec rec-who" role="table" aria-labelledby="who">
-        <thead role="rowgroup">
-          <tr role="row">
-            <th scope="col" role="columnheader">Part</th>
-            {hasStudents ? <th scope="col" role="columnheader">What students did</th> : null}
-            <th scope="col" role="columnheader">What AI did</th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          {PARTS.map((p) => (
-            <tr key={p.part} role="row">
-              <th scope="row" role="rowheader">{p.part}</th>
-              {hasStudents ? <td role="cell" data-label="What students did">{p.student ?? "Not recorded yet"}</td> : null}
-              <td role="cell" data-label="What AI did">{p.ai ?? "Not recorded yet"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
       <h2 id="hero">Where the home page hero came from</h2>
       <p>
         The home page now opens with a prompt you finish one piece at a time. The network under it is laid out by the browser, with
-        glass balls rendered in Blender, and the room behind it is a picture made with an AI image model on our own computer; the scores on the cards are examples we wrote, and the verdict comes from the same rules as the prompt check. The
+        glass balls rendered in Blender, and the room behind it is a picture made on our own computer; the scores on the cards are examples we wrote, and the verdict comes from the same rules as the prompt check. The
         version before it was a paper network that sorts a leaf, which now sits beside the image trainer. We built that one in Blender,
         the free 3D program, and rendered it on our own computer. The film further down
         the page, which shows how a chatbot finds its next word, was made the same way: 240 pictures that the page draws one by one as you

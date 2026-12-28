@@ -15,7 +15,6 @@ const CHECKS = [
   "Every outside image, font and code library is listed below with its licence.",
   "Every photographer is credited, where the photo appears or on the About page.",
   "No music, sound or video from other creators is used.",
-  "The only live AI text, Ask Pip\u2019s answers, is labelled on screen as AI-written.",
 ];
 
 const PLURAL: Partial<Record<Asset["kind"], string>> = {
@@ -81,7 +80,7 @@ export default function CopyrightChecklistPage() {
                     <th scope="row" role="rowheader">
                       <span className="rec-item">{a.source ? <a href={a.source}>{a.item}</a> : a.item}</span>
                       <span className="rec-by">{a.creator}</span>
-                      {a.kind !== "Original work" && !a.source ? <span className="doc-gap">Source link: {TEAM_GAP.toLowerCase()}</span> : null}
+                      {a.kind !== "Original work" && !a.source && !a.madeForSite ? <span className="doc-gap">Source link: {TEAM_GAP.toLowerCase()}</span> : null}
                     </th>
                     <td role="cell" data-label="How we used it">
                       {a.howUsed}

@@ -129,8 +129,8 @@ export default function AboutPage() {
             <div>
               <h3>The realistic scenes</h3>
               <p>
-                The rooms and objects behind page headings look like photographs, but they are not. We made them with an AI image
-                model, Z-Image Turbo, on our own computer. The models, licences and settings are on{" "}
+                The rooms and objects behind page headings look like photographs, but they are not. They were made
+                for this site on our own computer. Details are on{" "}
                 <Link href="/sources#src-assets">Sources</Link>.
               </p>
             </div>

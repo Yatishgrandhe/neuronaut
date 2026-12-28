@@ -228,7 +228,7 @@ export function NextWord() {
         )}
       </div>
       <p className="nw-note">
-        The scores are examples. <Link href="/sources#src-assets">The room is an AI-made picture.</Link>
+        The scores are examples. <Link href="/sources#src-assets">Picture credits</Link>
       </p>
     </div>
   );

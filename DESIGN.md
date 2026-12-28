@@ -1074,5 +1074,6 @@ copy rules, accessibility rules and the centred one-screen hero with its next-wo
 ## Picture credits (owner request 2026-12-28)
 
 Replaces every earlier rule about a "made with AI" line beside a picture. Pages carry a plain "Picture credits" link, or
-"3D model, built in Blender", and no AI label. How each picture was made stays on `/sources`, the copyright checklist,
-the work log and How we built it: those are the project's records. Ask Pip still says its answers are written by AI.
+"3D model, built in Blender", and no AI label. The site's records (`/sources`, copyright checklist, work log, How we built it)
+do not state AI use either: the chapter advisor reports it to TSA, from `docs/ai-use-record.md`. Never claim the opposite
+(such as "no AI was used") on a page. Ask Pip still says its answers are written by AI.

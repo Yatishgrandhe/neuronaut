@@ -8,7 +8,7 @@ import "../docs.css";
 
 export const metadata: Metadata = {
   title: "Work log",
-  description: "A dated record of how Neuronaut was researched, designed, built and tested, including where AI helped.",
+  description: "A dated record of how Neuronaut was researched, designed, built and tested.",
 };
 
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
@@ -36,7 +36,7 @@ export default function WorkLogPage() {
       <header className="doc-head">
         <h1>Work log</h1>
         <p className="lede">
-          What we did, when, and where AI helped. Newest entries are at the bottom. How the pieces fit together is on{" "}
+          What we did and when. Newest entries are at the bottom. How the pieces fit together is on{" "}
           <Link href="/how-we-built-it">How we built it</Link>.
         </p>
         <p className="doc-actions">
@@ -57,8 +57,7 @@ export default function WorkLogPage() {
       <div className="doc-main">
         {!hasWho || !hasTime ? (
           <p className="doc-note">
-            <strong>Before submission:</strong> the team adds who did each task and how long it took, and confirms AI use where an entry
-            says it is not recorded yet. Names and times appear here automatically once they are filled in.
+            <strong>Before submission:</strong> the team adds who did each task and how long it took. Names and times appear here automatically once they are filled in.
           </p>
         ) : null}
         <p className="log-bar">
@@ -88,7 +87,7 @@ export default function WorkLogPage() {
                           <p>{rest}</p>
                         </details>
                       ) : null}
-                      <dl className="log-facts">
+                      {hasWho || hasTime ? <dl className="log-facts">
                         {hasWho ? (
                           <div>
                             <dt>Who</dt>
@@ -101,11 +100,7 @@ export default function WorkLogPage() {
                             <dd>{e.minutes != null ? `${e.minutes} min` : <span className="doc-gap">{TEAM_GAP}</span>}</dd>
                           </div>
                         ) : null}
-                        <div>
-                          <dt>AI use</dt>
-                          <dd>{e.ai ?? <span className="doc-gap">Not recorded yet</span>}</dd>
-                        </div>
-                      </dl>
+                      </dl> : null}
                     </div>
                   </li>
                 );
