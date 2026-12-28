@@ -3,6 +3,7 @@ import { allPairs, flashcards } from "@neuronaut/core";
 import { faq, first, firstCard, heroQuestion, lessonIndex, units } from "../home-sky/content";
 import { Pip } from "../Pip";
 import { Scene } from "../scene";
+import { SceneClip } from "../scene-clip";
 import { Accordion, type QA } from "./accordion";
 import { Climb } from "./climb";
 import { HonorRows, type HonorRow } from "./honor-rows";
@@ -266,7 +267,7 @@ export function Review() {
   return (
     <section id="home-review" className="h6-review" aria-labelledby="pl-h">
       <div className="rv-band">
-        <Scene name="window" travel={0.35} />
+        <SceneClip name="rain" />
         <div className="w6 h6-head rv-head">
           <h2 id="pl-h" className="h6-h2">
             How review works

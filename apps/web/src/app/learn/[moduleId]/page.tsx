@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { getModule, hasArt, modules } from "@neuronaut/core";
 import { LessonArt } from "@/components/lesson-art";
 import { LearnStart } from "@/components/learn-path";
-import { SceneHead, UNIT_SCENES } from "@/components/scene-head";
+import { SceneHead, UNIT_CLIPS, UNIT_SCENES } from "@/components/scene-head";
 import { TRAIN_LESSONS, TrainExtra } from "@/components/path-bits";
 import { LessonStatus } from "@/components/lesson-status";
 import { preview } from "@/lib/preview";
@@ -40,6 +40,7 @@ async function ModuleBody({ params }: { params: PageProps<"/learn/[moduleId]">["
     <article className="module-page">
       <SceneHead
         name={UNIT_SCENES[index % UNIT_SCENES.length]}
+        clip={UNIT_CLIPS[index]}
         above={
           <>
             <Link href="/learn" className="back-link">

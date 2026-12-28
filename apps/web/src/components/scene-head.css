@@ -19,6 +19,12 @@
     radial-gradient(ellipse 80% 115% at 0% 100%, rgb(12 16 38 / 0.94) 20%, rgb(12 16 38 / 0.76) 56%, rgb(12 16 38 / 0) 96%),
     linear-gradient(to bottom, rgb(12 16 38 / 0.62), rgb(12 16 38 / 0.55) 64px, rgb(12 16 38 / 0) 180px);
 }
+/* A moving scene stands to the right of the words and fades into the midnight behind them. */
+@media (min-width: 1024px) {
+  .scene-head[data-scene="clip"].page-head .sh-line { max-width: 25em; }
+  .scene-head .sh-pic .clip { left: 36%; background: none; }
+  .scene-head .sh-pic .clip :is(img, video) { -webkit-mask-image: linear-gradient(to right, transparent, #000 46%); mask-image: linear-gradient(to right, transparent, #000 46%); }
+}
 /* Pictures with bright paper or metal where the words end: the midnight reaches further. */
 @media (min-width: 768px) {
   .scene-head:is([data-scene="desk"], [data-scene="classroom"], [data-scene="leaves"], [data-scene="hallway"]) .sh-pic::after {

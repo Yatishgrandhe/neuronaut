@@ -88,6 +88,7 @@ export function PracticeSession() {
     <>
       <SceneHead
         name="cards"
+        clip="cards"
         title="Practice"
         line={`${PRACTICE_SIZE} questions from the lessons you know least. Each answer updates your mastery, and a miss goes into Review.`}
         action={

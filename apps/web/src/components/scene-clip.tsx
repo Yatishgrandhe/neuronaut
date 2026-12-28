@@ -7,15 +7,15 @@ import "./scene-clip.css";
 /**
  * The moving scenes (made with Wan 2.2 on our own Mac, see scripts/clips/PROMPTS.md).
  * Files: public/scenes/clip-<name>.<webm|mp4> and clip-<name>-<640|1280|1920>.<avif|webp>, 16:9.
- * Each poster is the clip's first frame. `focus` is the point, in percent, that a crop keeps.
+ * Each poster is the clip's first frame. `focus` is the point, in percent, that a crop keeps (x, y).
  */
 export const CLIPS = {
   neurons: { alt: "Frosted glass spheres joined by copper rods, with warm light passing between them.", focus: [50, 50] },
   rain: { alt: "Rain running down a window at night, with one warm window lit across the street.", focus: [50, 50] },
-  cards: { alt: "Blank index cards falling slowly onto a stack on a dark wooden table.", focus: [50, 50] },
-  pencil: { alt: "A pencil lying on a blank open notebook in lamp light.", focus: [50, 50] },
+  cards: { alt: "Blank index cards falling slowly onto a stack on a dark wooden table.", focus: [46, 60] },
+  pencil: { alt: "A pencil lying on a blank open notebook in lamp light.", focus: [40, 62] },
   library: { alt: "A walk down a dark library aisle towards an open book lit by a lamp.", focus: [50, 50] },
-  stairs: { alt: "Wide stone steps leading up to an open, lit door at night.", focus: [50, 40] },
+  stairs: { alt: "Wide stone steps leading up to an open, lit door at night.", focus: [50, 30] },
 } as const satisfies Record<string, { alt: string; focus: readonly [number, number] }>;
 
 export type ClipName = keyof typeof CLIPS;

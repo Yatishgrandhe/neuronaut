@@ -8,6 +8,9 @@ import "./scene-head.css";
 /** Each unit's photo, in course order: its unit page, its test-out and its lessons' finish. */
 export const UNIT_SCENES = ["neurons", "desk", "classroom"] as const satisfies readonly SceneName[];
 
+/** The moving version, where a unit has one. */
+export const UNIT_CLIPS: readonly (ClipName | undefined)[] = ["neurons", "pencil", undefined];
+
 /** The honest label on every page with a scene photo (DESIGN.md v10). */
 export function AiLine({ className = "" }: { className?: string }) {
   return (
@@ -38,7 +41,7 @@ export function SceneHead({ name, clip, title, line, action, above, children, si
 }) {
   return (
     // .page-head: the navbar goes dark over it (nav.css) and its links are light (inner.css).
-    <header className={`page-head scene-head ${className}`} data-size={size} data-scene={name}>
+    <header className={`page-head scene-head ${className}`} data-size={size} data-scene={clip ? "clip" : name}>
       <div className="sh-pic">
         {clip ? <SceneClip name={clip} /> : <Scene name={name} priority sizes="100vw" travel={size === "full" ? 0.7 : 0.4} />}
       </div>

@@ -81,6 +81,7 @@ export function ReviewSession() {
     <>
       <SceneHead
         name="window"
+        clip="rain"
         title="Review"
         line="Questions you missed, back on the day you&rsquo;re about to forget them."
         action={

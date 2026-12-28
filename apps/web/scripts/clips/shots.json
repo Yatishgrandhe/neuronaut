@@ -74,6 +74,16 @@
    "id": "neurons_d",
    "seed": 57,
    "prompt": "A wide network of many frosted white glass spheres joined by thin copper rods, floating in front of a plain deep navy blue background. At first only the one sphere on the left glows warm orange and all the others are cool and unlit. A bright bead of orange light runs along a copper rod from the glowing sphere to the next sphere, which then lights up orange, then the light runs on to another sphere. The camera dollies forward very slowly."
+  },
+  {
+   "id": "cards_c",
+   "seed": 63,
+   "prompt": "A neat stack of blank white paper index cards resting on a dark wooden desk, against a plain navy blue background. One single blank card drifts slowly down through the air, tilting gently, and lands flat on top of the stack. A warm orange light from the right side catches the falling card. Slow motion, the camera is still."
+  },
+  {
+   "id": "cards_d",
+   "seed": 88,
+   "prompt": "A neat stack of blank white paper index cards resting on a dark wooden desk, against a plain navy blue background. One single blank card drifts slowly down through the air, tilting gently, and lands flat on top of the stack. A warm orange light from the right side catches the falling card. Slow motion, the camera is still."
   }
  ]
 }

@@ -154,8 +154,8 @@
     .fm-view canvas { opacity: 0; transition: opacity 300ms ease-out; }
     .fm-view canvas[data-ready] { opacity: 1; }
     .fm-steps { position: absolute; inset: auto 0 76px; margin: 0 auto; gap: 0; align-items: end; }
-    .fm-step { grid-area: 1 / 1; display: block; opacity: 0; translate: 0 10px; transition: opacity 260ms ease-out, translate 260ms ease-out; }
-    .fm-step[data-on] { opacity: 1; translate: none; }
+    .fm-step { grid-area: 1 / 1; display: block; opacity: 0; translate: 0 10px; transition: opacity 120ms ease-out, translate 120ms ease-out; }
+    .fm-step[data-on] { opacity: 1; translate: none; transition: opacity 260ms ease-out 120ms, translate 260ms ease-out 120ms; }
     .fm-step picture { display: none; }
     .fm-ctl { position: absolute; inset: auto 0 16px; display: flex; align-items: center; gap: var(--v6-s8); font-size: var(--v6-body); color: var(--v6-on-dark-2); }
     .fm-ctl span { min-width: 4em; text-align: center; }

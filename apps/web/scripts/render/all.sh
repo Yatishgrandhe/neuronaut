@@ -8,7 +8,7 @@ L="f1-what-is-ai f2-learning-from-data f3-how-llms-work f4-limits t1-prompt-basi
 for s in $L; do r $s "$O/still/$s" 1440 960 160 120 0; done
 r hero "$O/hero" 1920 1080 64 432
 TALL=1 r hero "$O/hero-tall" 900 900 64 432
-r film "$O/wide" 1600 900 64 240
-TALL=1 r film "$O/tall" 800 1000 64 240
+r film "$O/wide" 1600 900 56 240
+TALL=1 r film "$O/tall" 800 1000 56 240
 for s in $L; do r $s "$O/loop/$s" 1080 720 48 120; done
 echo done

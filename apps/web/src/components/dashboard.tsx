@@ -100,6 +100,7 @@ export function Dashboard() {
     <>
       <SceneHead
         name="library"
+        clip="library"
         size="compact"
         title="My progress"
         line={

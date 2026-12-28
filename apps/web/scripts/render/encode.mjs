@@ -78,7 +78,7 @@ if (doing("film"))
     let total = 0;
     for (const f of frames(join(OUT, set))) {
       const dest = join(PUB, "film", set, `${f.slice(1, 4)}.webp`);
-      const q = f === "0000.png" ? "92" : "70"; // the first frame is the poster
+      const q = f === "0000.png" ? "90" : "56"; // the first frame is the poster
       execFileSync("cwebp", ["-quiet", "-q", q, "-m", "6", "-sharp_yuv", join(OUT, set, f), "-o", dest]);
       total += kb(dest);
     }
