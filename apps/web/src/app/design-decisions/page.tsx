@@ -36,8 +36,8 @@ const DECISIONS: { topic: string; choice: string; why: string }[] = [
   },
   {
     topic: "Hero",
-    choice: "The home page opens with one centred column that fits one screen: a headline, one start button, and a prompt you finish one piece at a time. A network of glass and copper scores what could come next, you pick, and the page says whether your prompt crosses the line.",
-    why: "It is the whole course in one toy: how a chatbot chooses words, and how to use one without cheating. The scores are examples, and the page says so. The headline is plain text that paints on the first frame.",
+    choice: "The home page opens on a dark room you can draw in. Your pen leaves light, and a small neural network, running on the page, guesses the shape while you draw. Then you draw something it has never seen.",
+    why: "The network only knows circles, triangles and squares, so it calls a star a triangle and is over 99% sure. Seeing that happen to your own drawing explains why you check what AI tells you better than a paragraph can. The dots, balls and threads show its real values, and the headline is plain text that paints on the first frame.",
   },
   {
     topic: "Film",

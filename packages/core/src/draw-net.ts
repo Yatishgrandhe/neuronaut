@@ -249,6 +249,17 @@ export function classify(net: DrawNet, x: Floats, offset = 0): number[] {
   return [...s.out];
 }
 
+/** Every unit's value for one drawing (the home page hero draws them): the pooled filters, the hidden layer, the shares. */
+export function activations(net: DrawNet, x: Floats): { flat: Float64Array; hidden: Float64Array; shares: number[] } {
+  const s = scratchFor(net.k);
+  forward(net, x, 0, s);
+  softmax(s.out);
+  return { flat: s.flat, hidden: s.hidden, shares: [...s.out] };
+}
+/** How strongly filter value `i` feeds hidden unit `h`, and hidden unit `h` feeds label `c`. */
+export const flatToHidden = (net: DrawNet, i: number, h: number) => net.p[HW + h * FLAT + i];
+export const hiddenToLabel = (net: DrawNet, h: number, c: number) => net.p[OW + c * H + h];
+
 export const topIndex = (v: ArrayLike<number>) => {
   let b = 0;
   for (let i = 1; i < v.length; i++) if (v[i] > v[b]) b = i;

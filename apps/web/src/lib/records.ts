@@ -385,4 +385,11 @@ export const WORK_LOG: LogEntry[] = [
     who: null,
     minutes: null,
   },
+  {
+    date: "2026-12-29",
+    task: "A hero you draw in",
+    detail: "The top of the home page is now a dark room to draw in with light. A small neural network, running on the page, guesses while the pen moves. It learned circles, triangles and squares only, so a star gets a confident wrong answer, which is the point: AI can be sure and wrong. The dots, glass balls and threads around the drawing show the network's real values. It was taught on 4,200 drawings made by a formula and got 3,000 of 3,000 new ones right; its weights take about 10 KB. Buttons draw a shape for anyone who can't or doesn't want to. With reduced motion it still guesses, without the moving light. It replaces the next-word cards.",
+    who: null,
+    minutes: null,
+  },
 ];

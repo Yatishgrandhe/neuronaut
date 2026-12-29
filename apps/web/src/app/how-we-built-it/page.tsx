@@ -149,8 +149,13 @@ export default function HowWeBuiltItPage() {
 
       <h2 id="hero">Where the home page hero came from</h2>
       <p>
-        The home page now opens with a prompt you finish one piece at a time. The network under it is laid out by the browser, with
-        glass balls rendered in Blender, and the room behind it is a picture made on our own computer; the scores on the cards are examples we wrote, and the verdict comes from the same rules as the prompt check. The
+        The home page now opens on a room you draw in. The network that guesses your drawing is the same kind you can train on{" "}
+        <Link href="/train">Train</Link>: 7,307 weights, taught on 4,200 circles, triangles and squares made by a formula. On 3,000 new
+        drawings from that formula it got every one right, but real hands are messier. We taught it nothing else on purpose, so a star
+        gets a confident wrong answer. The small dots are its 288 filter values, the glass balls its 24 hidden units, and the threads
+        the strongest links between them for your drawing. It runs in your browser, and drawings are not sent or saved. The glass balls
+        were rendered in Blender, and the room is a picture made on our own computer. The version before it had you finish a prompt one
+        piece at a time over a network that was only an illustration. The
         version before it was a paper network that sorts a leaf, which now sits beside the image trainer. We built that one in Blender,
         the free 3D program, and rendered it on our own computer. The film further down
         the page, which shows how a chatbot finds its next word, was made the same way: 240 pictures that the page draws one by one as you

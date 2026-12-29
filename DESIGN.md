@@ -1077,3 +1077,14 @@ Replaces every earlier rule about a "made with AI" line beside a picture. Pages 
 "3D model, built in Blender", and no AI label. The site's records (`/sources`, copyright checklist, work log, How we built it)
 do not state AI use either: the chapter advisor reports it to TSA, from `docs/ai-use-record.md`. Never claim the opposite
 (such as "no AI was used") on a page. Ask Pip still says its answers are written by AI.
+
+## v11: the hero you draw in (owner request 2026-12-29)
+
+Replaces the next-word toy of v9. The centred one-screen column, the headline and the table scene stay.
+
+- **One idea:** draw with light, a real network guesses live, then draw something it never learned and see it be sure and wrong.
+- **Nothing is faked.** `hero-light.ts` runs `lib/hero-net.ts` (made by `scripts/train-hero-net.mjs`). Dots = 288 filter values,
+  balls = 24 hidden units, threads = strongest links. Never script an answer or a percentage.
+- **The light is allowed** here only: orange strokes and what they throw on the room. No other glows, no other colour.
+- The answers are three words, not cards. One opening turn, then it rests; the canvas draws only while something changes.
+- Buttons draw for keyboard users; the result is announced once, when the drawing is finished. Reduced motion: still, but it guesses.

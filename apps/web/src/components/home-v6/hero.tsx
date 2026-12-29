@@ -4,13 +4,12 @@ import { countWord, courseStats } from "../home-sky/content";
 import { Scene } from "../scene";
 import { StartCta } from "../onboarding/start-cta";
 import { HeroLead } from "./hero-lead";
-import { NextWord } from "./next-word";
+import { LightDraw } from "./light-draw";
 
 /**
- * The hero (DESIGN.md v9, v10): one centred column that fits one screen. The promise, one orange button, and the
- * course's two halves in one toy: pick the next word the way a chatbot does, and see whether the request you
- * end up with crosses the line. It stands on a table in the evening room the rest
- * of the page travels through. The headline is plain server text and nothing about it animates.
+ * The hero (DESIGN.md v11): one centred column that fits one screen. The promise, one orange button, and below
+ * them the dark room itself, which is the instrument: draw with light and watch a real network read it.
+ * The headline is plain server text and nothing about it animates.
  */
 export function Hero() {
   return (
@@ -30,7 +29,7 @@ export function Hero() {
             </Link>
           </div>
         </Suspense>
-        <NextWord />
+        <LightDraw />
       </div>
     </section>
   );
