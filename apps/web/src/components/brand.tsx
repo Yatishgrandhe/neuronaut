@@ -1,7 +1,5 @@
 import type { SVGProps } from "react";
 
-import { PipSticker } from "./notebook/pip-sticker";
-
 export { Pip, type PipPose, type PipHandle } from "./Pip";
 
 /** Nodes of the Neuronaut "N": a tiny neural network shaped like an N. */
@@ -37,11 +35,11 @@ export function Mark({ size = 32, ...rest }: { size?: number } & SVGProps<SVGSVG
   );
 }
 
-/** The nav wordmark: Pip as a small sticker, then lowercase "neuronaut" in the heading face. */
-export function Wordmark({ size = 28 }: { size?: number }) {
+/** The logo: the same N the loading screen draws and flies into the header, then lowercase "neuronaut". */
+export function Wordmark({ size = 36 }: { size?: number }) {
   return (
     <span className="wordmark">
-      <PipSticker size={size} rotate={-6} />
+      <Mark size={size} className="wordmark-mark" />
       <span className="wordmark-text">neuronaut</span>
     </span>
   );

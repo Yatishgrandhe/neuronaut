@@ -307,7 +307,7 @@ html[data-pip-ok] .tutor-consent { visibility: hidden; }
 /* ---------- v6.5: no scrapbook props ----------
    The notebook motif (highlighter swipes, handwritten red-pen notes, tilted stamps, taped photos,
    Pip stickers peeking from card corners, uppercase eyebrows) read as decoration for its own sake.
-   Every one now renders as plain type and straight edges. The nav wordmark keeps its tilted Pip. */
+   Every one now renders as plain type and straight edges. */
 .mark { padding: 0; margin: 0; background: none; font-weight: 600; animation: none !important; }
 .nb-note, .nb-note.q-why, .nb-note.runner-again, .nb-note.rc-note, .nb-note.q-xp {
   font: 500 var(--v6-small)/1.45 var(--v6-sans); transform: none; color: var(--v6-muted);
@@ -319,7 +319,7 @@ html[data-pip-ok] .tutor-consent { visibility: hidden; }
 .taped-tape { display: none; }
 .taped-cap { padding-left: 0; transform: none; }
 .taped-caption { font: 500 var(--v6-small)/1.4 var(--v6-sans); }
-.pip-sticker:not(.wordmark .pip-sticker) { transform: none !important; }
+.pip-sticker { transform: none !important; }
 .t6-meta { letter-spacing: 0; text-transform: none; }
 .ft-h { letter-spacing: 0; text-transform: none; font-size: var(--v6-small); }
 .sy-goal { font: 600 var(--v6-small)/1.2 var(--v6-sans); transform: none; color: var(--v6-muted); }

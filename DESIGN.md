@@ -438,7 +438,7 @@ every page.** The copy is unchanged except for the elements the brief names ("Se
 
 **Revised the same day (2026-12-10) by two later owner briefs and one owner decision:**
 - **Palette = the live site's palette** (white page, mist, cobalt, Pip-orange button with an ink
-  label, midnight dark variant). **Logo = the Pip sticker + "neuronaut"** in Schibsted Grotesk 800.
+  label, midnight dark variant). **Logo = the N mark + "neuronaut"** (was the Pip sticker until 2026-12-31) in Schibsted Grotesk 800.
 - **Brief A, centred hero**: one centred column, a prompt bar with a deterministic line check, a
   verdict card, and a hand-rolled canvas globe of the twelve lessons (see "Home page" below).
 - **Brief B, tactile UI**: no tilts. The pills, lips and no-shadow rules below are superseded by
@@ -504,9 +504,10 @@ Recompute any new pair.
 
 - Display: **Source Serif 4** (variable, optical-size axis), weight 500, for h1 and h2, plus the
   places the brief names: the stats numbers, unit titles, and the lesson title in the syllabus preview.
-- **Logo**: the Pip sticker (rotated -6deg, the one tilt left on a v6 page) + lowercase "neuronaut"
+- **Logo** (owner request 2026-12-31): the N from the loading screen (`Mark`: four nodes, an orange dot) + lowercase "neuronaut"
   in **Schibsted Grotesk 800** (`Wordmark` in `components/brand.tsx`), in the header and the footer.
-  The favicon, `icon.svg` and the Apple icon are Pip. Do not change the logo.
+  The loading screen flies its N into this one, so both must stay the same drawing. The N takes the
+  colour of the word beside it. The favicon, `icon.svg` and the Apple icon are Pip.
 - Keycaps, the scale's tick labels and the globe's lesson buttons use the system monospace stack
   (`--v6-mono`): no font is downloaded for them.
   Always drawn at optical size 60 (`font-variation-settings`, see v6.css) so its width is a fixed
@@ -553,8 +554,7 @@ replaces the fallback. `text-wrap: balance` on every heading.
   other v6 surface casts a shadow, and nothing has a solid bottom border any more.
 - **Press.** Pressing scales the control: 98% for buttons and answer rows, 97% for chips and tags.
   No translate, no margin trick.
-- **No tilts.** No rotated cards, notes or feedback on a v6 route. The Pip sticker in the logo keeps
-  its slight rotation; nothing else is rotated.
+- **No tilts.** No rotated cards, notes or feedback on a v6 route. Nothing is rotated.
 - Motion: 200ms ease-out (150 to 250). Hover changes a border to ink (and the orange button's fill a
   step lighter); nothing lifts. Reduced motion: final states at once (global rule in chrome.css),
   and the globe draws still frames.
@@ -903,7 +903,7 @@ the brief's royal-blue "selected" is now Pip orange on the warm tint.
 - Ask Pip: chat-app layout (centred empty state with example cards, composer card with the send button inside, right-aligned question bubbles, avatar answers, typing dots).
 - Loader: the N mark with a travelling orange signal. First page of a visit shows it on midnight for one full pass (~1.9s); this costs Speed Index (home 98/97) and was chosen by the owner.
 - Setup (/start) is three steps: goal, daily pace, plan. The intro, AI-use question, reflection and warm-up quiz were removed. White page, one progress line, heading on the page with a small Pip byline, hairline cards.
-- No scrapbook props anywhere: highlighter swipes, handwritten notes, tilted stamps and taped photos, peeking Pip stickers, uppercase eyebrows, code-style type and zero-padded numbers ("01") are gone. The handwriting and mono fonts are no longer loaded. Only the nav wordmark keeps its tilted Pip.
+- No scrapbook props anywhere: highlighter swipes, handwritten notes, tilted stamps and taped photos, peeking Pip stickers, uppercase eyebrows, code-style type and zero-padded numbers ("01") are gone. The handwriting and mono fonts are no longer loaded.
 
 ## v7: paper models, and room to use them (owner request 2026-12-24)
 

@@ -55,7 +55,7 @@ export function SiteFooter() {
     <footer className="ft">
       <div className="w6 ft-grid">
         <div className="ft-brand">
-          <Link href="/" className="ft-logo" aria-label="Neuronaut home"><Wordmark size={26} /></Link>
+          <Link href="/" className="ft-logo" aria-label="Neuronaut home"><Wordmark size={38} /></Link>
           {/* TODO(owner): name the people who made Neuronaut here if you want to; /about names nobody yet. */}
           <p className="ft-mission">Neuronaut is a free course that helps students understand how AI works and use it honestly.</p>
         </div>

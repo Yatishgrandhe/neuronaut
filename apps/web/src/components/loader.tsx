@@ -85,7 +85,7 @@ function fly(){if(flown)return;flown=true;
 if(done||+getComputedStyle(el).opacity<1){ready();return}
 var T=560,E="cubic-bezier(.62,0,.16,1)",f={duration:T,easing:E,fill:"forwards"};
 var n=el.querySelector(".boot-n"),bg=el.querySelector(".boot-bg"),name=el.querySelector(".boot-name");
-var logo=document.querySelector("#nav-logo .pip-sticker, header .brand-link .pip-sticker");
+var logo=document.querySelector("#nav-logo .wordmark-mark, header .brand-link .wordmark-mark");
 var a=n.getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2;
 var b=logo&&logo.getBoundingClientRect();
 function hole(r){var p="0 0,100% 0,100% 100%,0 100%,0 0",i,t;for(i=0;i<=48;i++){t=-i/48*2*Math.PI;p+=","+(cx+r*Math.cos(t)).toFixed(1)+"px "+(cy+r*Math.sin(t)).toFixed(1)+"px"}return"polygon(evenodd,"+p+")"}
@@ -95,12 +95,12 @@ name.animate([{opacity:1},{opacity:0}],{duration:160,fill:"forwards"});
 if(b&&b.width){
 var word=logo.parentNode.querySelector(".wordmark-text"),ink=el.querySelector(".boot-mark-ink"),white=el.querySelector(".boot-mark-white");
 if(word)ink.style.setProperty("--boot-ink",getComputedStyle(word).color);
-var x=b.left+b.width/2-cx,y=b.top+b.height/2-cy,s=b.width*1.12/a.width;
+var x=b.left+b.width/2-cx,y=b.top+b.height/2-cy,s=b.width/a.width;
 n.animate([{transform:"none"},{transform:"translate("+x+"px,"+y+"px) scale("+s+")"}],f);
 ink.animate([{opacity:0},{opacity:1,offset:.6},{opacity:1}],{duration:T,fill:"forwards"});
 white.animate([{opacity:1},{opacity:1,offset:.25},{opacity:0,offset:.65},{opacity:0}],{duration:T,fill:"forwards"});
-logo.animate([{opacity:0},{opacity:0,offset:.8},{opacity:1}],{duration:T+160});
-n.animate([{opacity:1},{opacity:0}],{duration:160,delay:T,fill:"forwards"});
+logo.animate([{opacity:0},{opacity:0}],{duration:T});
+n.animate([{opacity:1},{opacity:0}],{duration:80,delay:T,fill:"forwards"});
 }else{n.animate([{transform:"none",opacity:1},{transform:"scale(1.6)",opacity:0}],f)}
 el.animate([{opacity:1,visibility:"visible"},{opacity:1,visibility:"visible",offset:.99},{opacity:0,visibility:"hidden"}],{duration:T+180,fill:"forwards"});
 ready()}

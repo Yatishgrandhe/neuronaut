@@ -96,6 +96,7 @@
 .brand-link { color: inherit; display: inline-flex; min-height: 44px; align-items: center; border-radius: var(--r-xs); }
 .brand-link:hover { text-decoration: none; }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; }
+.wordmark-mark { flex: none; margin: -4px -3px -4px -5px; } /* the drawing has space round it: this lines the N up with the page edge */
 .wordmark-text { font: 800 1.375rem/1 var(--font-schibsted), sans-serif; letter-spacing: -0.02em; } /* the logo face, on every page */
 .header-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 

@@ -405,7 +405,7 @@ body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-
   border-color: rgb(255 255 255 / 0.12);
   box-shadow: 4px 8px 24px -4px rgb(10 14 38 / 0.6);
 }
-body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-brand .wordmark-text { color: #fff; }
+body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-brand .wordmark { color: #fff; }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-nav .hd-link { color: var(--v6-on-dark); }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-pill { background: rgb(255 255 255 / 0.12); }
 body:has(:is(.h6-hero, .page-head, .doc-head, .about-hero, .study-head, .module-hero)) .hd .hd-quiet { color: var(--v6-on-dark-2); }

@@ -385,7 +385,7 @@ export function Header() {
         <span className="hd-shell" aria-hidden="true" />
         <div className="w6 hd-row">
           <Link href="/" className="hd-brand" id="nav-logo" aria-label="Neuronaut home" onClick={done}>
-            <Wordmark size={30} />
+            <Wordmark size={38} />
           </Link>
           <nav ref={navRef} aria-label="Main" className="hd-nav" onPointerLeave={() => setHover(null)} onBlur={onBlur}>
             <span ref={pillRef} className="hd-pill" aria-hidden="true" />
@@ -535,7 +535,7 @@ function SetupHeader() {
     <header className="site-header setup-header v5 v5-nav v5-setup">
       <div className="wrap header-row">
         <Link href="/" className="brand-link" aria-label="Neuronaut home">
-          <Wordmark size={28} />
+          <Wordmark size={36} />
         </Link>
         <div className="header-right">
           {leaving ? (

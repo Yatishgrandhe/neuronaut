@@ -245,7 +245,7 @@ button.tag6:active { transform: scale(0.97); }
   font: 600 var(--v6-h3)/1 var(--v6-serif); letter-spacing: -0.02em; color: var(--v6-ink); text-decoration: none;
 }
 .hd-brand:hover { text-decoration: none; }
-.hd-brand .wordmark-text { color: var(--v6-ink); }
+.hd-brand .wordmark { color: var(--v6-ink); }
 .hd-nav { display: flex; gap: 4px; }
 .hd-nav a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
@@ -311,7 +311,8 @@ html.menu-open { overflow: clip; }
 .ft-grid { display: grid; gap: var(--v6-s16); }
 .ft-logo { display: inline-flex; align-items: center; min-height: 44px; color: var(--v6-on-dark); text-decoration: none; }
 .ft-logo:hover { text-decoration: none; }
-.ft-logo .wordmark-text { font-size: 1.375rem; color: var(--v6-on-dark); }
+.ft-logo .wordmark { color: var(--v6-on-dark); }
+.ft-logo .wordmark-text { font-size: 1.375rem; }
 .ft-mission { max-width: 44ch; margin: var(--v6-s4) 0 0; }
 .ft-cols { display: grid; grid-template: "learn practice" auto "about practice" 1fr "records records" auto / minmax(0, 1fr) minmax(0, 1fr); gap: var(--v6-s12) var(--v6-s24); }
 .ft-col[data-col="Learn"] { grid-area: learn; }
