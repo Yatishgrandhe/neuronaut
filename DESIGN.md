@@ -1088,3 +1088,16 @@ Replaces the next-word toy of v9. The centred one-screen column, the headline an
 - **The light is allowed** here only: orange strokes and what they throw on the room. No other glows, no other colour.
 - The answers are three words, not cards. One opening turn, then it rests; the canvas draws only while something changes.
 - Buttons draw for keyboard users; the result is announced once, when the drawing is finished. Reduced motion: still, but it guesses.
+
+## v12: Ask Pip is a chat, not a page with a chat in it (owner request 2026-12-30)
+
+Replaces the Ask Pip parts of v6.5 and v7: no photo band, no picture column, no site footer on /ask.
+
+- **One column** of 768px (840px from 1800px). The page scrolls; there is no scroll box inside it. The lesson drawer has the same parts.
+- **Empty:** Pip, the title, one line, the composer, four starters. On phones the composer is at the bottom.
+- **Chatting:** a slim bar under the navbar (Ask Pip, New chat), the messages, the composer.
+- **Scrolling:** a new question goes to the top and the answer is written under it. The page never moves while someone reads.
+  A round button takes them to the end; on wide screens it stands beside the column, never over words.
+- **Composer:** one box: text, then the four modes and the send button. One note under it, one line on a laptop.
+- **Lessons used** are small links under the answer they belong to. "Written by AI (Claude)" stays on every answer.
+- **Speed:** the draft lives in the composer, and only the last block of the last answer is drawn while it streams.

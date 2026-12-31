@@ -32,7 +32,7 @@ export interface PipError {
 }
 
 /** Shown, always visible, under every Ask Pip input. */
-export const PIP_NOTICE = "Pip sends your question to Anthropic to answer it. Skip personal details. For ages 13+.";
+export const PIP_NOTICE = "Questions go to Anthropic, so skip personal details. Ages 13+.";
 
 const CONSENT_KEY = "neuronaut.ai-consent";
 /** The conversation, kept for this tab only, so the lesson drawer and /ask share it. */

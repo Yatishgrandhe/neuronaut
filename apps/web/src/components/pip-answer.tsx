@@ -56,25 +56,22 @@ export const PipAnswer = memo(function PipAnswer({ turn, last, busy, actions }: 
               ) : null}
             </p>
           ) : null}
-          <div className="pip-meta">
-            <p>
-              Written by AI (Claude)
-              {turn.lessons?.length ? (
-                <>
-                  . Lesson text used:{" "}
-                  {turn.lessons.slice(0, 2).map((l, i) => (
-                    <span key={l.id}>
-                      {i > 0 ? " and " : ""}
-                      <Link href={`/lesson/${l.id}`}>{l.title}</Link>
-                    </span>
-                  ))}
-                </>
-              ) : null}
-            </p>
+          <div className="pip-foot">
+            {turn.lessons?.length ? (
+              <div className="pip-used">
+                <span>From the lessons</span>
+                {turn.lessons.slice(0, 3).map((l) => (
+                  <Link key={l.id} href={`/lesson/${l.id}`} className="pip-chip">
+                    {l.title}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
             <div className="pip-tools">
+              <span className="pip-by">Written by AI (Claude)</span>
               <CopyButton text={turn.content} />
               {last && !turn.cut ? (
-                <button type="button" onClick={actions.onRetry} disabled={busy} aria-label="Ask again for a different answer">
+                <button type="button" className="pip-tool" onClick={actions.onRetry} disabled={busy} aria-label="Ask again for a different answer">
                   <RotateCcw size={14} aria-hidden />
                   Retry
                 </button>
@@ -111,7 +108,7 @@ function CopyButton({ text }: { text: string }) {
   };
   return (
     <>
-      <button type="button" onClick={copy} aria-label="Copy answer">
+      <button type="button" className="pip-tool" onClick={copy} aria-label="Copy answer">
         {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
         {copied ? "Copied" : "Copy"}
       </button>

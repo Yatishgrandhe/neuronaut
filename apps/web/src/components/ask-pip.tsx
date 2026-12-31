@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { LessonArt } from "./lesson-art";
 import { ConsentList } from "./pip-consent";
+import { Pip } from "./Pip";
 import { PipChat } from "./pip/chat";
-import { SceneHead } from "./scene-head";
 import { useCore } from "./pip/core";
-import { usePipConsent, type PipTurn } from "./use-pip-chat";
-import { hasArt } from "@neuronaut/core";
+import { usePipConsent } from "./use-pip-chat";
 
 /** The page's query string, read on the client only, so the page itself can be prerendered whole. */
 function subscribeUrl(onChange: () => void) {
@@ -16,9 +15,6 @@ function subscribeUrl(onChange: () => void) {
   return () => window.removeEventListener("popstate", onChange);
 }
 const useSearch = () => useSyncExternalStore(subscribeUrl, () => location.search, () => "");
-
-/** The band over both screens of the page; the chat or the consent text comes straight under it. */
-const head = <SceneHead name="desk" clip="desk" size="band" className="ask-head" title="Ask Pip" line="An AI tutor for the lessons. Pip explains; you do the work." />;
 
 export function AskPip() {
   const params = new URLSearchParams(useSearch());
@@ -38,13 +34,16 @@ export function AskPip() {
     );
   }
   return (
-    <>
-      {head}
-      <PipChat
-        variant="page"
-        lesson={lesson}
-        seed={(params.get("q") ?? "").slice(0, 1000)}
-        intro={
+    <PipChat
+      variant="page"
+      lesson={lesson}
+      seed={(params.get("q") ?? "").slice(0, 1000)}
+      intro={
+        <>
+          <div className="pip-hello-pip">
+            <Pip size={112} pose="wave" lookAtCursor />
+          </div>
+          <h1>Ask Pip</h1>
           <p className="pip-sub">
             {lesson ? (
               <>
@@ -54,45 +53,9 @@ export function AskPip() {
               "Ask about the lessons, writing prompts, or using AI honestly."
             )}
           </p>
-        }
-        aside={(turns) => <Beside turns={turns} />}
-      />
-    </>
-  );
-}
-
-/** Wide screens only: the lessons behind the latest reply, or a picture before the first question. */
-function Beside({ turns }: { turns: PipTurn[] }) {
-  const core = useCore();
-  const last = turns.findLast((t) => t.role === "assistant" && (t.lessons?.length || t.quiz || t.passages?.length));
-  const ids = [...new Set(last?.quiz ? [last.quiz.lessonId] : last?.passages?.map((p) => p.lessonId) ?? last?.lessons?.map((l) => l.id) ?? [])];
-  const lessons = ids.slice(0, 3).flatMap((id) => core?.getLesson(id) ?? []);
-  if (!lessons.length) {
-    return (
-      <figure className="pip-aside-art">
-        <LessonArt name="ask" sizes="(min-width: 1800px) 480px, 340px" loop />
-        <figcaption>3D model, built in Blender</figcaption>
-      </figure>
-    );
-  }
-  return (
-    <section aria-labelledby="pip-aside-h">
-      <h2 id="pip-aside-h">{lessons.length > 1 ? "Lessons behind this reply" : "Lesson behind this reply"}</h2>
-      {hasArt(lessons[0].id) ? (
-        <figure className="pip-aside-art">
-          <LessonArt name={lessons[0].id} sizes="(min-width: 1800px) 480px, 340px" decorative />
-          <figcaption>3D model, built in Blender</figcaption>
-        </figure>
-      ) : null}
-      <ul>
-        {lessons.map((l) => (
-          <li key={l.id}>
-            <Link href={`/lesson/${l.id}`}>{l.title}</Link>
-            <p>{l.summary}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
+        </>
+      }
+    />
   );
 }
 
@@ -102,18 +65,24 @@ function Beside({ turns }: { turns: PipTurn[] }) {
  */
 export function PipIntro({ onAccept }: { onAccept?: () => void }) {
   return (
-    <>
-      {head}
-      <div className="wrap tutor-consent pip-consent">
+    <div className="wrap tutor-consent pip-consent">
+      <div className="pip-consent-text">
+        <h1>Ask Pip</h1>
         <p className="pip-consent-lede">Pip is an AI tutor that answers questions about the lessons. Before you start, here&rsquo;s how it works:</p>
-      <ConsentList />
-      <button type="button" className="btn btn-primary btn-lg" onClick={onAccept}>
-        I understand, start chatting
-      </button>
-      <p className="consent-note">
-        See our <a href="/privacy">privacy page</a> for details.
-      </p>
+        <ConsentList />
+        <button type="button" className="btn btn-primary btn-lg" onClick={onAccept}>
+          I understand, start chatting
+        </button>
+        <p className="consent-note">
+          See our <a href="/privacy">privacy page</a> for details.
+        </p>
       </div>
-    </>
+      <figure className="pip-consent-art">
+        <LessonArt name="ask" priority sizes="(min-width: 1024px) 560px, 100vw" loop />
+        <figcaption>
+          <Link href="/sources#src-assets">Picture credits</Link>
+        </figcaption>
+      </figure>
+    </div>
   );
 }

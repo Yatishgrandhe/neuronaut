@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 
 /**
  * Draws the little markdown Pip writes: paragraphs, lists, bold, italic, inline code and code
@@ -6,7 +6,17 @@ import type { ReactNode } from "react";
  * can never run. Links are drawn as their text only: Pip's web addresses can't be trusted.
  */
 export function Markdown({ text }: { text: string }) {
-  return <>{blocks(text).map((b, i) => draw(b, i))}</>;
+  return (
+    <>
+      {blocks(text).map((b, i) =>
+        "items" in b ? (
+          <Piece key={i} kind={b.kind} text={b.items.join("\n")} start={b.start} />
+        ) : (
+          <Piece key={i} kind={b.kind} text={b.text} />
+        ),
+      )}
+    </>
+  );
 }
 
 type Block = { kind: "p" | "code"; text: string } | { kind: "ul" | "ol"; items: string[]; start?: number };
@@ -54,25 +64,22 @@ export function blocks(text: string): Block[] {
   return out;
 }
 
-function draw(b: Block, key: number): ReactNode {
-  if (b.kind === "code")
+/**
+ * One block of an answer. Its props are only strings and numbers, so while an answer streams the
+ * blocks that have not changed are not drawn again; only the last one is.
+ * List items are passed as one string joined with "\n" (an item never contains a line break).
+ */
+const Piece = memo(function Piece({ kind, text, start }: { kind: "p" | "code" | "ul" | "ol"; text: string; start?: number }) {
+  if (kind === "code")
     return (
-      <pre key={key} tabIndex={0}>
-        <code>{b.text}</code>
+      <pre tabIndex={0}>
+        <code>{text}</code>
       </pre>
     );
-  if ("items" in b) {
-    const items = b.items.map((t, i) => <li key={i}>{inline(t)}</li>);
-    return b.kind === "ul" ? (
-      <ul key={key}>{items}</ul>
-    ) : (
-      <ol key={key} start={b.start}>
-        {items}
-      </ol>
-    );
-  }
-  return <p key={key}>{inline(b.text)}</p>;
-}
+  if (kind === "p") return <p>{inline(text)}</p>;
+  const items = text.split("\n").map((t, i) => <li key={i}>{inline(t)}</li>);
+  return kind === "ul" ? <ul>{items}</ul> : <ol start={start}>{items}</ol>;
+});
 
 const INLINE = /`([^`\n]+)`|\*\*([^*\n](?:[^\n]*?[^*\n])?)\*\*|(?<![\w*])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?![\w*])|\[([^\]\n]+)\]\((?:[^()\s]+)\)/g;
 

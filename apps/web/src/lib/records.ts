@@ -392,4 +392,11 @@ export const WORK_LOG: LogEntry[] = [
     who: null,
     minutes: null,
   },
+  {
+    date: "2026-12-30",
+    task: "Ask Pip rebuilt as a chat",
+    detail: "Ask Pip had a photo banner and a picture column that left little room for the conversation. Now it is one column: messages, then one box with the question, the four modes and the send button. A new question moves to the top and the answer is written under it, so the page stays still while you read. The lessons an answer used are links under that answer. The chat in the lesson drawer has the same parts.",
+    who: null,
+    minutes: null,
+  },
 ];

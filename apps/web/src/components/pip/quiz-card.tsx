@@ -60,7 +60,10 @@ export function QuizCard({ turn, quiz, last, busy, actions }: { turn: PipTurn; q
         </ul>
       ) : null}
       <p className="pip-quiz-note">
-        Practice only: this doesn&rsquo;t change your progress. Lesson: <Link href={`/lesson/${quiz.lessonId}`}>{quiz.lesson}</Link>
+        Practice only. Lesson:{" "}
+        <Link href={`/lesson/${quiz.lessonId}`} className="pip-chip">
+          {quiz.lesson}
+        </Link>
       </p>
     </div>
   );
