@@ -14,7 +14,7 @@ const docs = [
 ];
 
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage();
 for (const [route, file] of docs) {
   await page.goto(base + route, { waitUntil: "networkidle" });
