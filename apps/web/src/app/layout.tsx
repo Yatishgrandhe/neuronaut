@@ -59,7 +59,7 @@ export const metadata: Metadata = {
   description:
     "Free five-minute lessons for high schoolers: how AI works, how to prompt it, and how to use it for school without cheating. No account needed.",
   applicationName: "Neuronaut",
-  ...preview("home", "Neuronaut: how AI works, and how to use it without cheating. Beside it, a small neural network made of paper."),
+  ...preview("home", "Neuronaut: how AI works, and how to use it without cheating. Above it, word blocks reading Sun flowers make food from, joined by lines of orange light."),
 };
 
 export const viewport: Viewport = {

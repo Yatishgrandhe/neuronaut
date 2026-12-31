@@ -507,7 +507,8 @@ Recompute any new pair.
 - **Logo** (owner request 2026-12-31): the N from the loading screen (`Mark`: four nodes, an orange dot) + lowercase "neuronaut"
   in **Schibsted Grotesk 800** (`Wordmark` in `components/brand.tsx`), in the header and the footer.
   The loading screen flies its N into this one, so both must stay the same drawing. The N takes the
-  colour of the word beside it. The favicon, `icon.svg` and the Apple icon are Pip.
+  colour of the word beside it. The favicon, `icon.svg` and the Apple icon are the same N in white on a midnight tile, a little bolder
+  so it reads at 16px on light and dark tabs.
 - Keycaps, the scale's tick labels and the globe's lesson buttons use the system monospace stack
   (`--v6-mono`): no font is downloaded for them.
   Always drawn at optical size 60 (`font-variation-settings`, see v6.css) so its width is a fixed

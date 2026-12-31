@@ -174,7 +174,7 @@ export const ASSETS: Asset[] = [
     creator: "Neuronaut team",
     source: null,
     license: "Ours",
-    howUsed: "Brand mark, guide character, and favicon.",
+    howUsed: "The N mark is the logo and the browser tab icon. Pip is the guide character.",
     permission: "Original work.",
   },
   {
