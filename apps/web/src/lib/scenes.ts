@@ -5,7 +5,7 @@
  * `reach` (default 1) shortens the camera's travel where thin things (chains, rods, chair legs) would smear.
  */
 export const SCENES = {
-  table: { alt: "An empty wooden table in a dark room, with one lamp on at the left.", focus: [6, 70], reach: 0.6 },
+  table: { alt: "An empty wooden table in a dark room, with one lamp on at the left.", focus: [6, 38], reach: 0.6 },
   desk: { alt: "A desk by a window at night: an open laptop, a notebook, a pencil and an orange lamp.", focus: [50, 55], reach: 0.85 },
   chip: { alt: "A computer chip up close, with a few of its fine lines lit orange.", focus: [54, 46] },
   neurons: { alt: "Frosted glass spheres joined by thin copper rods. The one in the middle glows orange.", focus: [41, 47], reach: 0.55 },

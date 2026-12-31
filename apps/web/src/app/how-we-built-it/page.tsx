@@ -149,16 +149,18 @@ export default function HowWeBuiltItPage() {
 
       <h2 id="hero">Where the home page hero came from</h2>
       <p>
-        The home page now opens on a room you draw in. The network that guesses your drawing is the same kind you can train on{" "}
-        <Link href="/train">Train</Link>: 7,307 weights, taught on 4,200 circles, triangles and squares made by a formula. On 3,000 new
-        drawings from that formula it got every one right, but real hands are messier. We taught it nothing else on purpose, so a star
-        gets a confident wrong answer. The small dots are its 288 filter values, the glass balls its 24 hidden units, and the threads
+        The home page opens on a large picture you draw on. The network that guesses your drawing is the same kind you can train on{" "}
+        <Link href="/train">Train</Link>, a little bigger: 19,452 weights. It learned twelve shapes from 168,000 real people&rsquo;s
+        drawings in Google&rsquo;s <a href="https://github.com/googlecreativelab/quickdraw-dataset">Quick, Draw! set</a>. On 8,400
+        drawings it had never seen, it got 94.6% right. Moons are its weakest shape (77%), mostly because many people draw a moon as
+        a plain circle. It never learned hearts, so a heart gets the closest shape it knows. An earlier version knew only three
+        shapes, made by a formula. The small dots are the 36 places it looks at, the glass balls its 32 hidden units, and the threads
         the strongest links between them for your drawing. It runs in your browser, and drawings are not sent or saved. The glass balls
         were rendered in Blender, and the room is a picture made on our own computer. The version before it had you finish a prompt one
         piece at a time over a network that was only an illustration. The
         version before it was a paper network that sorts a leaf, which now sits beside the image trainer. We built that one in Blender,
         the free 3D program, and rendered it on our own computer. The film further down
-        the page, which shows how a chatbot finds its next word, was made the same way: 240 pictures that the page draws one by one as you
+        the page, which shows how a chatbot finds its next word, was made the same way: 480 pictures that the page draws one by one as you
         scroll. An earlier version opened with the prompt check, which now has its own section, over a canvas that drew the twelve
         lessons as a network. An earlier version showed Pip and the first question of lesson 1. Before that (until December 9, 2026) it was an animated particle field, the React Bits Particles background by
         David Haz, licensed MIT with the Commons Clause, drawn in raw WebGL2; it now lives only in the design lab. Before it, the hero was a NASA photograph of the

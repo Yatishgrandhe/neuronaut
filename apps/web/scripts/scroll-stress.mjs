@@ -141,7 +141,7 @@ async function filmFrame() {
   const run = r.height - innerHeight;
   const p = -r.top / run;
   if (p < 0.01 || p > 0.99) return null;
-  const want = Math.round(p * 239);
+  const want = Math.round(p * 479);
   if (cv.dataset.ready !== "true" || !cv.width) return { want, problem: "film canvas is not drawn" };
   const set = matchMedia("(max-aspect-ratio: 1/1)").matches ? "tall" : "wide";
   const small = document.createElement("canvas");
@@ -150,11 +150,11 @@ async function filmFrame() {
   const pixels = (src) => { c.drawImage(src, 0, 0, 96, 96); return c.getImageData(0, 0, 96, 96).data; };
   const got = pixels(cv);
   const near = [];
-  for (let i = Math.max(0, want - 14); i <= Math.min(239, want + 14); i++) near.push(i);
+  for (let i = Math.max(0, want - 28); i <= Math.min(479, want + 28); i++) near.push(i);
   near.push(0);
   const scores = [];
   for (const i of near) {
-    const res = await fetch(`/film/${set}/${String(i).padStart(3, "0")}.webp`, { cache: "force-cache" });
+    const res = await fetch(`/film/${set}-480/${String(i).padStart(3, "0")}.webp`, { cache: "force-cache" });
     if (!res.ok) continue;
     const bmp = await createImageBitmap(await res.blob());
     const ref = pixels(bmp);
@@ -166,7 +166,7 @@ async function filmFrame() {
   if (!scores.length) return null;
   const best = scores.reduce((a, b) => (b[1] < a[1] ? b : a));
   const mine = scores.find((s) => s[0] === want);
-  if (mine && Math.abs(best[0] - want) > 2 && mine[1] - best[1] > 1.2) return { want, problem: `film shows frame ~${best[0]}, this place is frame ${want}` };
+  if (mine && Math.abs(best[0] - want) > 4 && mine[1] - best[1] > 1.2) return { want, problem: `film shows frame ~${best[0]}, this place is frame ${want}` };
   return { want };
 }
 
@@ -614,7 +614,7 @@ async function torture(url, full) {
   if (wanted("missing files")) {
     t = await open(url, { net: async (route) => {
       const u = route.request().url();
-      if (/-depth\.webp|\/film\/\w+\/\d*[369]\.webp|\.(mp4|webm)/.test(u)) await route.fulfill({ status: 404, body: "" }).catch(() => {});
+      if (/-depth\.webp|\/film\/[\w-]+\/\d*[369]\.webp|\.(mp4|webm)/.test(u)) await route.fulfill({ status: 404, body: "" }).catch(() => {});
       else await route.continue().catch(() => {});
     } });
     // no moving scenes without their depth maps, so only blankness, text and the film are judged

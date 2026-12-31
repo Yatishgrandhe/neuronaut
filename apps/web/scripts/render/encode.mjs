@@ -47,7 +47,7 @@ function loop(dir, dest, width, vp9, h264, more = []) {
   console.log(dest.split("/").pop(), `${kb(`${dest}.webm`)}K webm, ${kb(`${dest}.mp4`)}K mp4`);
 }
 
-for (const d of ["art/loop", "hero", "film/wide", "film/tall"]) mkdirSync(join(PUB, d), { recursive: true });
+for (const d of ["art/loop", "hero", "film/wide-480", "film/tall-480"]) mkdirSync(join(PUB, d), { recursive: true });
 
 // The lesson pictures are written to out/art-new first and copied over public/art only when a whole set is there,
 // so the site never shows a mix (all.sh).
@@ -80,7 +80,7 @@ if (doing("hero"))
   }
 
 if (doing("film"))
-  for (const set of ["wide", "tall"]) {
+  for (const set of ["wide-480", "tall-480"]) {
     let total = 0;
     for (const f of frames(join(OUT, set))) {
       const dest = join(PUB, "film", set, `${f.slice(1, 4)}.webp`);
@@ -91,13 +91,13 @@ if (doing("film"))
     console.log(set, `${total}K`);
   }
 
-// The whole film once more, small, in one file: film-engine.ts keeps it all decoded, so there is always a
+// Every second frame once more, small, in one file: film-engine.ts keeps it all decoded, so there is always a
 // right picture to paint. Made from the served frames, so it needs no render. Layout, little endian:
 // frame count, each frame's length, then the frames (WebP).
 if (doing("film") || doing("pack"))
-  for (const [set, width, quality] of [["wide", 320, 40], ["tall", 240, 35]]) {
+  for (const [set, width, quality] of [["wide-480", 480, 38], ["tall-480", 240, 35]]) {
     const small = [];
-    for (let i = 0; ; i++) {
+    for (let i = 0; ; i += 2) {
       const from = join(PUB, "film", set, `${String(i).padStart(3, "0")}.webp`);
       if (!existsSync(from)) break;
       small.push(await sharp(from).resize(width).webp({ quality, effort: 6 }).toBuffer());

@@ -1102,3 +1102,17 @@ Replaces the Ask Pip parts of v6.5 and v7: no photo band, no picture column, no 
 - **Composer:** one box: text, then the four modes and the send button. One note under it, one line on a laptop.
 - **Lessons used** are small links under the answer they belong to. "Written by AI (Claude)" stays on every answer.
 - **Speed:** the draft lives in the composer, and only the last block of the last answer is drawn while it streams.
+
+## v13: the centred hero (owner request 2026-12-31)
+
+Replaces the layout of v11; its idea and its rules on honesty stay. Never split the hero into columns.
+
+- **One centre line:** headline, one line, the actions, one large picture (full content width, 20px corners), twelve answers in a
+  row, the answer in words, one line of help, one note. The page behind is flat midnight; the photo is only in the picture.
+- **The picture is the instrument.** You draw on it with light. The network runs along its bottom edge: 36 places, 32 hidden units,
+  threads down to the winning answer. Nothing crosses the drawing.
+- **The answers are the buttons:** pick one and a real person's drawing of it is played. No row of pills under the hero.
+- **The network** (`scripts/hero-net/`: data.mjs, train.py, export.mjs) learned 12 shapes from Quick, Draw! (CC BY 4.0, credited on
+  /sources) and its percentages are calibrated on held-back drawings. Under 60% it says "Not sure". A heart stays unlearned on purpose.
+- **The film** has 480 frames; sharp frames up to 1,400 a second, blended when slow, so it glides.
+- **Scroll moves** (end of `home-motion.css`): CSS timelines, transform, opacity and clip-path only, finished by a third of the screen.

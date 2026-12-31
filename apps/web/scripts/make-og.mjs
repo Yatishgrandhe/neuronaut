@@ -11,7 +11,7 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), "../public/og");
 mkdirSync(OUT, { recursive: true });
 
 const cards = [
-  { name: "home", title: "How AI works, and how to use it without cheating", note: "Twelve free lessons for high schoolers", img: "/film/wide/149.webp", home: true },
+  { name: "home", title: "How AI works, and how to use it without cheating", note: "Twelve free lessons for high schoolers", img: "/film/wide-480/298.webp", home: true },
   ...modules.map((m, i) => ({ name: m.id, title: m.title, note: `Unit ${i + 1}, ${m.lessons.length} free lessons`, img: `/art/${m.lessons[m.lessons.length - 1].id}-960.webp` })),
   ...allLessons.map((l) => ({ name: l.id, title: l.title, note: `Free lesson, ${l.minutes} minutes`, img: `/art/${l.id}-960.webp` })),
 ];

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  DRAW_PIXELS, DRAW_SIZE, SAMPLE_SHAPES, centreDrawing, classify, createNet, drawRng, lossAndGradient, occlusionMap, paramCount,
+  DRAW_PIXELS, DRAW_SIZE, SAMPLE_SHAPES, activations, centreDrawing, classify, createNet, drawRng, flatToHidden, hiddenToLabel, lossAndGradient, occlusionMap, paramCount,
   rasterize, roundsFor, sampleDrawing, skewSet, splitExamples, toPixels, topIndex, trainSteps,
   type Drawing, type SkewGroup, type SkewKind, type TrainJob, type TrainRound,
 } from "./draw-net.ts";
@@ -114,4 +114,51 @@ test("the bias experiment is real: leaving a group out costs accuracy on it, add
     assert.ok(score(skewed, "seen") - score(skewed, "missing") > 0.1, `${kind}: missing ${score(skewed, "missing")}`);
     assert.ok(score(mixed, "missing") > score(skewed, "missing") + 0.1, `${kind}: mixed ${score(mixed, "missing")}`);
   }
+});
+
+test("a net can have its own filter and hidden counts; without them it is the default 8 and 24", () => {
+  assert.equal(paramCount(3), 7307);
+  assert.equal(paramCount(3, 8, 24), paramCount(3));
+  const def = createNet(2, 5, 64), same = createNet(2, 5, 64, 8, 24);
+  assert.deepEqual(def.p, same.p);
+  assert.equal(paramCount(12, 4, 12), 4 * 36 + 4 + 6 * 6 * 4 * 12 + 12 + 12 * 12 + 12);
+  const own = createNet(12, 1, 32, 4, 12);
+  assert.equal(own.p.length, paramCount(12, 4, 12));
+  assert.equal(own.f, 4);
+  assert.equal(own.h, 12);
+});
+
+test("the gradient is right for a net with its own sizes too", () => {
+  const net = createNet(3, 4, 64, 4, 12), x = Float64Array.from(rasterize(sampleDrawing("square", drawRng(4))));
+  const { gradient } = lossAndGradient(net, x, 2), rng = drawRng(6), e = 1e-5;
+  let moved = 0;
+  for (let t = 0; t < 300; t++) {
+    const i = Math.floor(rng() * net.p.length), keep = net.p[i];
+    net.p[i] = keep + e;
+    const up = lossAndGradient(net, x, 2).loss;
+    net.p[i] = keep - e;
+    const down = lossAndGradient(net, x, 2).loss;
+    net.p[i] = keep;
+    const numeric = (up - down) / (2 * e);
+    if (Math.abs(numeric) > 1e-6) moved++;
+    assert.ok(Math.abs(numeric - gradient[i]) < 1e-5 + 1e-3 * Math.abs(numeric), `weight ${i}: ${numeric} vs ${gradient[i]}`);
+  }
+  assert.ok(moved > 50, `only ${moved} weights had a gradient to compare`);
+});
+
+test("the readouts of a custom-size net read the right weights, and its shares add up", () => {
+  const net = createNet(3, 2, 64, 4, 12), F = 4, FLAT = 36 * F, HW = 36 * F + F, HB = HW + FLAT * 12, OW = HB + 12;
+  net.p.forEach((_, i) => { net.p[i] = i; });
+  assert.equal(flatToHidden(net, 5, 3), HW + 3 * FLAT + 5);
+  assert.equal(hiddenToLabel(net, 2, 1), OW + 1 * 12 + 2);
+  assert.equal(hiddenToLabel(net, 11, 2), OW + 2 * 12 + 11);
+  const d = createNet(3, 2, 64, 4, 12);
+  const x = Float32Array.from(rasterize(sampleDrawing("circle", drawRng(8))));
+  const shares = classify(d, x);
+  assert.equal(shares.length, 3);
+  assert.ok(Math.abs(shares.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  const act = activations(d, x);
+  assert.equal(act.flat.length, FLAT);
+  assert.equal(act.hidden.length, 12);
+  assert.deepEqual(act.shares, shares);
 });

@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { whenReady } from "@/lib/boot";
 
 /** Frames in each set (scripts/render/encode.mjs writes them to public/film). */
-export const FILM_FRAMES = 240;
-const src = (set: "wide" | "tall", i: number) => `/film/${set}/${String(i).padStart(3, "0")}.webp`;
+export const FILM_FRAMES = 480;
+const src = (set: "wide" | "tall", i: number) => `/film/${set}-480/${String(i).padStart(3, "0")}.webp`;
 
 /** Each step: the place in the film where its idea is on show, and the place where the next one takes over. */
 const STEPS = [
@@ -48,10 +48,10 @@ const STEPS = [
 ];
 
 /** Captions step aside while the picture runs faster than this, and come back once it has slowed (frames a second). */
-const HUSH = 160;
-const CALM = 120;
+const HUSH = 320;
+const CALM = 240;
 /** Back and Next move the film at this pace (frames a second), easing only as they arrive. */
-const PACE = 90;
+const PACE = 150;
 
 // The same three conditions as the pinned layout in home.css (.fm). Everyone else gets five pictures.
 const PINNED = "(prefers-reduced-motion: no-preference) and (min-height: 480px)";
@@ -101,7 +101,7 @@ export function Film() {
           width: set === "tall" ? 800 : 1600,
           height: set === "tall" ? 1000 : 900,
           frame: (i) => src(set, i),
-          pack: `/film/${set}.pack`,
+          pack: `/film/${set}-480.pack`,
           onShow: (i, speed) => {
             const p = i / (FILM_FRAMES - 1);
             const k = STEPS.findIndex((s) => p < s.until);

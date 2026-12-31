@@ -128,3 +128,49 @@
   55% { translate: calc(var(--dx) * 0.4) -22px; }
   100% { opacity: 1; translate: 0 0; }
 }
+
+/* ---------- Scroll animations (2026-12-31) ----------
+   CSS scroll timelines only. Every range ends within 240px of the element's entry, so each piece is
+   fully visible once it is about a third of the way up the screen. Each keyframe starts from a value
+   and ends at the element's normal state, with `both`, so nothing ever ends hidden. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes mm-settle { from { scale: 1.12; } }
+    @keyframes mm-bright { from { opacity: 0.3; } }
+    @keyframes mm-rise { from { opacity: 0; translate: 0 24px; } }
+    @keyframes mm-from-left { from { opacity: 0; translate: -24px 0; } }
+    @keyframes mm-from-right { from { opacity: 0; translate: 24px 0; } }
+
+    /* 1. Honor: the scales photo settles from 12% large inside its own clipped frame. */
+    .hc7-art { overflow: clip; }
+    .home .hc7-art > * { animation: mm-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 240px; }
+
+    /* 2. Big lines brighten as they reach the middle: the honor line, the closing line, the prompt check's quote. */
+    .home :is(.h6-dark-h, .h6-next-h, .lc-quote) { animation: mm-bright linear both; animation-timeline: view(); animation-range: entry 0% entry 200px; }
+
+    /* 3. Where to next: the three links arrive one after another. */
+    .home .h6-next-list > li { animation: mm-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 120px; }
+    .home .h6-next-list > li:nth-child(2) { animation-range: entry 40px entry 160px; }
+    .home .h6-next-list > li:nth-child(3) { animation-range: entry 80px entry 200px; }
+
+    /* 4. Trainer heading: the title, then its lead a line later. */
+    .home .pn-head > h2 { animation: mm-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 140px; }
+    .home .pn-head > .pn-lead { animation: mm-rise linear both; animation-timeline: view(); animation-range: entry 50px entry 200px; }
+
+    /* 5. Review heading, block by block. */
+    .home .rv-head > .h6-h2 { animation: mm-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 140px; }
+    .home .rv-head > .t6-lead { animation: mm-rise linear both; animation-timeline: view(); animation-range: entry 50px entry 200px; }
+
+    /* 6. The course list: each unit slides in from the left, and the open lesson's picture is uncovered beside it. */
+    .home .cx { overflow-x: clip; }
+    .home .cx-unit { animation: mm-slide linear both; animation-timeline: view(); animation-range: entry 0% entry 220px; }
+    .home .cx-art { animation: mm-uncover linear both; animation-timeline: view(); animation-range: entry 0% entry 300px; }
+    @keyframes mm-slide { from { opacity: 0; translate: -48px 0; } }
+    @keyframes mm-uncover { from { clip-path: inset(0 0 60% 0 round 14px); scale: 1.06; } to { clip-path: inset(0 round 14px); } }
+
+    /* 7. A pair of blocks from left and right, 24px each, inside the lesson card's clip. */
+    .home .ld-two { overflow: clip; overflow-clip-margin: 8px; }
+    .home .ld-two > :first-child { animation: mm-from-left linear both; animation-timeline: view(); animation-range: entry 0% entry 200px; }
+    .home .ld-two > :last-child { animation: mm-from-right linear both; animation-timeline: view(); animation-range: entry 0% entry 200px; }
+  }
+}

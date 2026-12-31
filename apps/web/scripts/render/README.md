@@ -37,12 +37,12 @@ Raw frames are in `out/art-raw`, finished ones in `out/art`, encoded files in `o
 `t = 0` is the still; the camera drifts and every motion returns to it, so each loop is seamless. Each loop file has
 a size budget in `encode.mjs`.
 
-The film is 240 frames wide (1600x900) and tall (800x1000), 56 samples, denoised: about 2 to 3 s a frame.
+The film is 480 frames wide (1600x900) and tall (800x1000), 56 samples, denoised: about 2 to 3 s a frame.
 Its five captions sit at fixed places in the take (`home-v6/film.tsx`), so keep those beats where they are.
 To look at single frames first:
 
 ```bash
-blender -b -P render.py -- film /tmp/look 1600 900 48 240 0,41,91,146,186,232   # TALL=1 and 800 1000 for tall
+blender -b -P render.py -- film /tmp/look 1600 900 48 480 0,82,182,292,372,464   # TALL=1 and 800 1000 for tall
 ```
 
 The hero pieces take a few seconds:

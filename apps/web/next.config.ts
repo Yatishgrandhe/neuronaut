@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  // A day in the browser cache for the rendered pictures, loops and film frames (240 of them), then a
+  // A day in the browser cache for the rendered pictures, loops and film frames (480 of them), then a
   // quiet recheck. Their names carry no version, so not "immutable".
   async headers() {
     return ["/film/:path*", "/art/:path*", "/hero/:path*"].map((source) => ({

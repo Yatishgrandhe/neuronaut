@@ -134,40 +134,52 @@ export function sampleDrawing(shape: SampleShape, rng: () => number, at?: Placem
 
 /* ---------- The network ---------- */
 
-// 8 filters of 6 x 6, step 2 -> 12 x 12 x 8, max pool 2 -> 6 x 6 x 8 = 288, hidden 24, then one score per label.
-const F = 8, K = 6, STEP = 2, C = 12, POOLED = 6, FLAT = POOLED * POOLED * F, H = 24;
-const CB = F * K * K, HW = CB + F, HB = HW + FLAT * H, OW = HB + H;
+// Default: 8 filters of 6 x 6, step 2 -> 12 x 12 x 8, max pool 2 -> 6 x 6 x 8 = 288, hidden 24, then one score per label.
+// A net can say its own filter and hidden counts (f, h); a net that does not gets these.
+const K = 6, STEP = 2, C = 12, POOLED = 6, DEF_F = 8, DEF_H = 24;
 
 type Floats = Float32Array | Float64Array;
 export interface DrawNet {
   /** How many labels it chooses between. */
   k: number;
-  /** Every weight, in one block. */
+  /** Every weight, in one block: filters, filter biases, hidden weights, hidden biases, label weights, label biases. */
   p: Floats;
+  /** Filters (default 8). */
+  f?: number;
+  /** Hidden units (default 24). */
+  h?: number;
 }
-export const paramCount = (k: number) => OW + H * k + k;
 
-export function createNet(k: number, seed: number, precision: 32 | 64 = 32): DrawNet {
-  const n = paramCount(k), p = precision === 64 ? new Float64Array(n) : new Float32Array(n), rng = drawRng(seed);
+/** Where each block starts in p, for k labels, f filters and h hidden units. */
+interface Layout { k: number; f: number; h: number; FLAT: number; CB: number; HW: number; HB: number; OW: number }
+function layout(k: number, f: number, h: number): Layout {
+  const FLAT = POOLED * POOLED * f, CB = f * K * K, HW = CB + f, HB = HW + FLAT * h, OW = HB + h;
+  return { k, f, h, FLAT, CB, HW, HB, OW };
+}
+export const paramCount = (k: number, f = DEF_F, h = DEF_H) => { const L = layout(k, f, h); return L.OW + h * k + k; };
+
+export function createNet(k: number, seed: number, precision: 32 | 64 = 32, f = DEF_F, h = DEF_H): DrawNet {
+  const L = layout(k, f, h), n = paramCount(k, f, h), p = precision === 64 ? new Float64Array(n) : new Float32Array(n), rng = drawRng(seed);
   const fill = (from: number, to: number, scale: number) => { for (let i = from; i < to; i++) p[i] = (rng() * 2 - 1) * scale; };
-  fill(0, CB, Math.sqrt(6 / (K * K)) * 0.6);
-  p.fill(0.01, CB, HW);
-  fill(HW, HB, Math.sqrt(6 / FLAT));
-  p.fill(0.01, HB, OW);
-  fill(OW, OW + H * k, Math.sqrt(3 / H));
-  return { k, p };
+  fill(0, L.CB, Math.sqrt(6 / (K * K)) * 0.6);
+  p.fill(0.01, L.CB, L.HW);
+  fill(L.HW, L.HB, Math.sqrt(6 / L.FLAT));
+  p.fill(0.01, L.HB, L.OW);
+  fill(L.OW, L.OW + h * k, Math.sqrt(3 / h));
+  return { k, p, f, h };
 }
 
 /** Working memory for one pass, reused between passes. */
-interface Scratch { flat: Float64Array; from: Int32Array; hidden: Float64Array; out: Float64Array; dh: Float64Array }
-const scratchFor = (k: number): Scratch => ({
-  flat: new Float64Array(FLAT), from: new Int32Array(FLAT), hidden: new Float64Array(H), out: new Float64Array(k), dh: new Float64Array(H),
-});
+interface Scratch extends Layout { flat: Float64Array; from: Int32Array; hidden: Float64Array; out: Float64Array; dh: Float64Array }
+const scratchFor = (net: DrawNet): Scratch => {
+  const L = layout(net.k, net.f ?? DEF_F, net.h ?? DEF_H);
+  return { ...L, flat: new Float64Array(L.FLAT), from: new Int32Array(L.FLAT), hidden: new Float64Array(L.h), out: new Float64Array(L.k), dh: new Float64Array(L.h) };
+};
 
 /** Leaves the raw scores in s.out. */
-function forward({ k, p }: DrawNet, x: Floats, o: number, s: Scratch) {
-  const { flat, from, hidden, out } = s;
-  for (let f = 0; f < F; f++) {
+function forward({ p }: DrawNet, x: Floats, o: number, s: Scratch) {
+  const { k, f: nf, h: nh, FLAT, CB, HW, HB, OW, flat, from, hidden, out } = s;
+  for (let f = 0; f < nf; f++) {
     const w = f * K * K, bias = p[CB + f];
     for (let gy = 0; gy < POOLED; gy++) for (let gx = 0; gx < POOLED; gx++) {
       let best = -Infinity, at = 0;
@@ -180,20 +192,20 @@ function forward({ k, p }: DrawNet, x: Floats, o: number, s: Scratch) {
         }
         if (sum > best) { best = sum; at = top; }
       }
-      const i = (gy * POOLED + gx) * F + f;
+      const i = (gy * POOLED + gx) * nf + f;
       flat[i] = best > 0 ? best : 0;
       from[i] = at - o;
     }
   }
-  for (let h = 0; h < H; h++) {
+  for (let h = 0; h < nh; h++) {
     let sum = p[HB + h];
     const w = HW + h * FLAT;
     for (let i = 0; i < FLAT; i++) sum += p[w + i] * flat[i];
     hidden[h] = sum > 0 ? sum : 0;
   }
   for (let c = 0; c < k; c++) {
-    let sum = p[OW + H * k + c];
-    for (let h = 0; h < H; h++) sum += p[OW + c * H + h] * hidden[h];
+    let sum = p[OW + nh * k + c];
+    for (let h = 0; h < nh; h++) sum += p[OW + c * nh + h] * hidden[h];
     out[c] = sum;
   }
 }
@@ -208,17 +220,17 @@ function softmax(v: Float64Array) {
 
 /** Cross-entropy loss of one drawing; adds its gradient, times `scale`, to g. */
 function backward(net: DrawNet, x: Floats, o: number, y: number, g: Floats, scale: number, s: Scratch): number {
-  const { k, p } = net, { flat, from, hidden, out, dh } = s;
+  const { p } = net, { k, f: nf, h: nh, FLAT, CB, HW, HB, OW, flat, from, hidden, out, dh } = s;
   forward(net, x, o, s);
   softmax(out);
   const loss = -Math.log(Math.max(out[y], 1e-12));
   dh.fill(0);
   for (let c = 0; c < k; c++) {
     const d = (out[c] - (c === y ? 1 : 0)) * scale;
-    g[OW + H * k + c] += d;
-    for (let h = 0; h < H; h++) { g[OW + c * H + h] += d * hidden[h]; dh[h] += d * p[OW + c * H + h]; }
+    g[OW + nh * k + c] += d;
+    for (let h = 0; h < nh; h++) { g[OW + c * nh + h] += d * hidden[h]; dh[h] += d * p[OW + c * nh + h]; }
   }
-  for (let h = 0; h < H; h++) {
+  for (let h = 0; h < nh; h++) {
     if (hidden[h] <= 0) { dh[h] = 0; continue; }
     g[HB + h] += dh[h];
     const w = HW + h * FLAT, d = dh[h];
@@ -227,8 +239,8 @@ function backward(net: DrawNet, x: Floats, o: number, y: number, g: Floats, scal
   for (let i = 0; i < FLAT; i++) {
     if (flat[i] <= 0) continue;
     let d = 0;
-    for (let h = 0; h < H; h++) d += dh[h] * p[HW + h * FLAT + i];
-    const f = i % F, top = o + from[i], w = f * K * K;
+    for (let h = 0; h < nh; h++) d += dh[h] * p[HW + h * FLAT + i];
+    const f = i % nf, top = o + from[i], w = f * K * K;
     g[CB + f] += d;
     for (let ky = 0; ky < K; ky++) for (let kx = 0; kx < K; kx++) g[w + ky * K + kx] += d * x[top + ky * DRAW_SIZE + kx];
   }
@@ -238,12 +250,12 @@ function backward(net: DrawNet, x: Floats, o: number, y: number, g: Floats, scal
 /** Loss and gradient of one drawing. Training uses the same code; this is the entry the tests check. */
 export function lossAndGradient(net: DrawNet, x: Floats, y: number): { loss: number; gradient: Float64Array } {
   const gradient = new Float64Array(net.p.length);
-  return { loss: backward(net, x, 0, y, gradient, 1, scratchFor(net.k)), gradient };
+  return { loss: backward(net, x, 0, y, gradient, 1, scratchFor(net)), gradient };
 }
 
 /** One share per label; they always add up to 1, whatever was drawn. */
 export function classify(net: DrawNet, x: Floats, offset = 0): number[] {
-  const s = scratchFor(net.k);
+  const s = scratchFor(net);
   forward(net, x, offset, s);
   softmax(s.out);
   return [...s.out];
@@ -251,14 +263,22 @@ export function classify(net: DrawNet, x: Floats, offset = 0): number[] {
 
 /** Every unit's value for one drawing (the home page hero draws them): the pooled filters, the hidden layer, the shares. */
 export function activations(net: DrawNet, x: Floats): { flat: Float64Array; hidden: Float64Array; shares: number[] } {
-  const s = scratchFor(net.k);
+  const s = scratchFor(net);
   forward(net, x, 0, s);
   softmax(s.out);
   return { flat: s.flat, hidden: s.hidden, shares: [...s.out] };
 }
-/** How strongly filter value `i` feeds hidden unit `h`, and hidden unit `h` feeds label `c`. */
-export const flatToHidden = (net: DrawNet, i: number, h: number) => net.p[HW + h * FLAT + i];
-export const hiddenToLabel = (net: DrawNet, h: number, c: number) => net.p[OW + c * H + h];
+// The two below repeat layout()'s arithmetic without allocating, because the page calls them in loops.
+/** How strongly filter value `i` feeds hidden unit `h`. */
+export function flatToHidden(net: DrawNet, i: number, h: number) {
+  const f = net.f ?? DEF_F, FLAT = POOLED * POOLED * f, HW = f * K * K + f;
+  return net.p[HW + h * FLAT + i];
+}
+/** How strongly hidden unit `h` feeds label `c`. */
+export function hiddenToLabel(net: DrawNet, h: number, c: number) {
+  const f = net.f ?? DEF_F, nh = net.h ?? DEF_H, HB = f * K * K + f + POOLED * POOLED * f * nh, OW = HB + nh;
+  return net.p[OW + c * nh + h];
+}
 
 export const topIndex = (v: ArrayLike<number>) => {
   let b = 0;
@@ -271,10 +291,14 @@ export const topIndex = (v: ArrayLike<number>) => {
  * fell. One value per pixel, 0 to 1 against the largest fall; all zero if hiding never lowered the lead.
  */
 export function occlusionMap(net: DrawNet, x: Floats): Float32Array {
-  const s = scratchFor(net.k), copy = Float32Array.from(x), map = new Float32Array(DRAW_PIXELS), hits = new Uint8Array(DRAW_PIXELS);
+  const s = scratchFor(net), copy = Float32Array.from(x), map = new Float32Array(DRAW_PIXELS), hits = new Uint8Array(DRAW_PIXELS);
   forward(net, copy, 0, s);
   const win = topIndex(s.out);
-  const lead = () => { let other = -Infinity; s.out.forEach((v, c) => { if (c !== win && v > other) other = v; }); return s.out[win] - other; };
+  const lead = () => {
+    let other = -Infinity;
+    for (let c = 0; c < s.k; c++) if (c !== win && s.out[c] > other) other = s.out[c];
+    return s.out[win] - other;
+  };
   const full = lead(), P = 4;
   for (let y = 0; y <= DRAW_SIZE - P; y += 2) for (let x0 = 0; x0 <= DRAW_SIZE - P; x0 += 2) {
     let ink = 0;
@@ -332,7 +356,7 @@ export const roundsFor = (n: number) => Math.min(80, Math.max(25, Math.ceil(300 
  */
 export function* trainSteps(job: TrainJob): Generator<TrainRound | null, TrainResult, void> {
   const { x, y, k, train, test, seed } = job;
-  const net = createNet(k, seed), p = net.p, n = p.length, s = scratchFor(k), rng = drawRng(seed ^ 0x9e3779b9);
+  const net = createNet(k, seed), p = net.p, n = p.length, s = scratchFor(net), rng = drawRng(seed ^ 0x9e3779b9);
   const g = new Float32Array(n), m = new Float32Array(n), v = new Float32Array(n);
   const order = [...train], rounds = roundsFor(train.length);
   let step = 0;
